@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to Lakehouse Daily. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions follow [Semantic Versioning](https://semver.org/) while below 1.0:
+
+- **0.MINOR.0**: new feature or behaviour change in the app (new screen, storage change, new format).
+- **0.x.PATCH**: content-only changes (questions, sources, fixes) and small bug fixes.
+- **1.0.0**: the release checklist in [#21](https://github.com/michaelgroeger/lakehouse-daily/issues/21) is green.
+
+Write user-visible changes under **Unreleased** in every PR that touches the app or the content (CI checks this).
+To cut a release: `npm run release -- patch|minor|major`, open a PR; merging it tags and publishes the release.
+The version and build id are shown at the bottom of the home screen.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-02
+
+First versioned release. Everything built so far:
+
+### Added
+- Offline practice PWA: daily drill, spaced repetition (Leitner boxes), XP, levels, streaks; multiple choice, ordering and matching questions.
+- 198 questions in three domains: Databricks & lakehouse (93), PostgreSQL & SQL (54), Python (51). 22 are sourced and verified, the rest are marked `draft` until audited.
+- Content schema v2: questions as JSON files under `content/<domain>/<unit>.json` with `schema.json`, `units.json` and a generated `manifest.json`. "Go deeper" opens the question's source.
+- Progress durability: IndexedDB storage with a localStorage mirror, append-only review log, persistent-storage request, a snapshot of each day's starting state (last 7), backup reminder after 14 days, validated import/restore with an undo copy.
+- Version and build id on the home screen, an update banner when a new version has been installed, and a "Check for updates" button.
+- CI: content validation, coverage report, source link check (weekly scan opens a `link-rot` issue), Claude Code PR review.
+- Release process: this changelog, `npm run release`, and an automatic GitHub release when a version bump merges.

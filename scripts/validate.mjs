@@ -4,7 +4,7 @@ import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { CONTENT, ROOT, contentFiles, loadUnits, readJSON } from './lib.mjs';
-import { execFileSync } from 'node:child_process';
+import { build } from './build.mjs';
 
 const errors = [];
 const err = (where, msg) => errors.push(`${where}: ${msg}`);
@@ -54,18 +54,18 @@ for (const f of contentFiles()) {
   }
 }
 
-// The committed manifest must match the files
+// Stamped files (manifest, app version/build in index.html, service-worker cache name) must be up to date
 try {
-  const before = fs.readFileSync(path.join(CONTENT, 'manifest.json'), 'utf8');
-  execFileSync('node', [path.join(ROOT, 'scripts/build-manifest.mjs')], { stdio: 'pipe' });
-  const after = fs.readFileSync(path.join(CONTENT, 'manifest.json'), 'utf8');
-  if (before !== after) {
-    fs.writeFileSync(path.join(CONTENT, 'manifest.json'), before);
-    err('content/manifest.json', 'out of date: run `node scripts/build-manifest.mjs` and commit');
-  }
-} catch (e) { err('content/manifest.json', `could not rebuild: ${e.message}`); }
+  const r = build({ write: false });
+  for (const [f, text] of Object.entries(r.out))
+    if (fs.readFileSync(path.join(ROOT, f), 'utf8') !== text) err(f, 'out of date: run `npm run build` and commit');
+} catch (e) { err('build', e.message); }
 
-// sw.js VERSION must be bumped when content changes: checked in CI via the PR diff, see content.yml
+// Version and changelog
+const version = readJSON(path.join(ROOT, 'package.json')).version;
+const changelog = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
+if (!/^## \[Unreleased\]/m.test(changelog)) err('CHANGELOG.md', 'missing "## [Unreleased]" section');
+if (!new RegExp(`^## \\[${version.replace(/\./g, '\\.')}\\] - \\d{4}-\\d{2}-\\d{2}`, 'm').test(changelog)) err('CHANGELOG.md', `no section "## [${version}] - YYYY-MM-DD" for the current version (run \`npm run release -- <patch|minor|major>\`)`);
 
 if (errors.length) {
   console.error(`\n${errors.length} problem(s):\n` + errors.map(e => ' ✗ ' + e).join('\n'));

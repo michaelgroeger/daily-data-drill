@@ -68,6 +68,11 @@ h2.sec{font-size:20px;margin:28px 0 10px;line-height:1.2}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.stat span{font-size:13px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin:16px 0 0}.note.bad{color:var(--bad);font-weight:600}
+.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:24px}
+h3.sub2{font-size:15px;margin:14px 0 2px}
+details.tools select{flex:1;min-height:48px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px;color:inherit}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:9;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;box-shadow:0 4px 20px rgba(0,0,0,.3)}.upd .lnk{color:inherit;font-weight:700}
 details.tools{margin:28px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
 details.tools summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 details.tools p{font-size:14px;color:var(--mut);margin:6px 0}
@@ -122,9 +127,9 @@ pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-r
 (async()=>{
 // Content v2: content/manifest.json lists the files; content/units.json names the domains and units.
 const getJSON=async p=>{const r=await fetch('content/'+p);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
-let Q,TOP={},DOM=[],UNIT_DOM={};
+let Q,TOP={},DOM=[],UNIT_DOM={},MAN={};
 try{
- const [man,units]=await Promise.all([getJSON('manifest.json'),getJSON('units.json')]);
+ const [man,units]=await Promise.all([getJSON('manifest.json'),getJSON('units.json')]);MAN=man;
  const files=await Promise.all(man.files.map(f=>getJSON(f.path)));
  for(const [dk,d] of Object.entries(units.domains)){DOM.push([dk,d.title]);for(const [uk,u] of Object.entries(d.units)){TOP[uk]=u.title;UNIT_DOM[uk]=dk}}
  // Internal short names: t=format, tp=unit, lv=difficulty, s=source_url, st=source_title
@@ -134,6 +139,7 @@ try{
  return;
 }
 const BY=Object.fromEntries(Q.map(q=>[q.id,q]));
+const APP={version:'0.1.0',build:'7711cba2'};//@stamp
 const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -145,10 +151,41 @@ const dn=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5);
 const fromDn=n=>new Date(n*864e5).toISOString().slice(0,10);
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({v:1,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null});
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards)return Object.assign(fresh(),s)}catch(e){}return fresh()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-let S=load(),ses=null,cur=null;
+/* ---------- progress storage ----------
+   Primary: IndexedDB ('lakedrill'): state (current), log (append-only review log), snap (daily snapshots + 'safety').
+   Mirror: localStorage[KEY], written synchronously on every save. On load the copy with the higher `rev` wins,
+   so a failure of either store cannot lose progress. Schema 1 = old localStorage-only shape (migrated on first load). */
+const SCHEMA=2,SNAPS=7,BACKUP_DAYS=14;
+const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null});
+function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
+const DB={db:null,ok:false,
+ open(){return new Promise(res=>{try{const r=indexedDB.open('lakedrill',1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('state');d.createObjectStore('log',{autoIncrement:true});d.createObjectStore('snap')};
+  r.onsuccess=()=>{DB.db=r.result;DB.ok=true;res(true)};r.onerror=r.onblocked=()=>res(false)}catch(e){res(false)}})},
+ run(store,mode,fn){return new Promise(res=>{if(!DB.ok)return res(null);try{const t=DB.db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&'result' in r?r.result:true);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}})},
+ get:(st,k)=>DB.run(st,'readonly',o=>o.get(k)),
+ put:(st,v,k)=>DB.run(st,'readwrite',o=>o.put(v,k)),
+ add:(st,v)=>DB.run(st,'readwrite',o=>o.add(v)),
+ all:st=>DB.run(st,'readonly',o=>o.getAll()),
+ keys:st=>DB.run(st,'readonly',o=>o.getAllKeys()),
+ del:(st,k)=>DB.run(st,'readwrite',o=>o.delete(k)),
+ clear:st=>DB.run(st,'readwrite',o=>o.clear())};
+const store={persisted:null,saveFail:false};
+async function loadState(){
+ await DB.open();
+ let a=null;try{a=upgrade(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+ const b=DB.ok?upgrade(await DB.get('state','current')):null;
+ const s=(b&&(!a||b.rev>=a.rev))?b:a||fresh();
+ try{store.persisted=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():null}catch(e){}
+ return s}
+let snapDay=null;
+async function ensureSnapshot(){const d=today();if(snapDay===d||!DB.ok||!Object.keys(S.cards).length)return;snapDay=d;
+ if(!await DB.get('snap',d))await DB.put('snap',{date:d,rev:S.rev,state:S},d);
+ const ks=((await DB.keys('snap'))||[]).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();for(const k of ks.slice(0,-SNAPS))await DB.del('snap',k)}
+function save(){S.rev=(S.rev||0)+1;let lsOk=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){lsOk=false}
+ DB.put('state',S,'current').then(ok=>{store.saveFail=!lsOk&&ok===null})}
+let S=await loadState(),ses=null,cur=null;
+ensureSnapshot();
 const card=id=>S.cards[id];
 const dueIds=()=>{const t=dn(today());return Q.filter(q=>card(q.id)&&card(q.id).due<=t).sort((a,b)=>card(a.id).due-card(b.id).due).map(q=>q.id)};
 const unseen=()=>Q.filter(q=>!card(q.id)).map(q=>q.id);
@@ -156,7 +193,7 @@ function dailyId(){const t=today();if(S.daily&&S.daily.d===t&&BY[S.daily.id])ret
 function level(xp){let i=0;while(i<LV.length-1&&xp>=LV[i+1][0])i++;return{name:LV[i][1],lo:LV[i][0],hi:LV[i+1]?LV[i+1][0]:null,next:LV[i+1]?LV[i+1][1]:null}}
 function curStreak(){const t=today(),y=fromDn(dn(t)-1);return S.last===t||S.last===y?S.streak:0}
 function bump(){const t=today();if(S.last===t)return;S.streak=S.last===fromDn(dn(t)-1)?S.streak+1:1;S.best=Math.max(S.best,S.streak);S.last=t}
-function grade(id,ok){const c=S.cards[id]||{b:0,n:0,ok:0};c.b=ok?Math.min(c.b+1,INT.length-1):0;c.due=dn(today())+INT[c.b];c.n++;if(ok)c.ok++;c.l=today();S.cards[id]=c;
+function grade(id,ok,ms){ensureSnapshot();DB.add('log',{id,ts:Date.now(),ok:ok?1:0,ms:ms||0});const c=S.cards[id]||{b:0,n:0,ok:0};c.b=ok?Math.min(c.b+1,INT.length-1):0;c.due=dn(today())+INT[c.b];c.n++;if(ok)c.ok++;c.l=today();S.cards[id]=c;
  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;bump();if(S.daily&&S.daily.id===id&&S.daily.d===today())S.daily.done=true;save()}
 const mastered=id=>(card(id)?.b||0)>=3;
 const lvDots=n=>'●'.repeat(n)+'○'.repeat(3-n);
@@ -190,17 +227,55 @@ function home(){ses=null;cur=null;
   <div class="stats"><div class="stat"><b>${seen}/${Q.length}</b><span>seen</span></div><div class="stat"><b>${mast}</b><span>mastered</span></div><div class="stat"><b>${S.best}</b><span>best streak</span></div></div>
   <h2 class="sec">Last 13 weeks</h2><div class="heat">${cells.join('')}</div>
   <h2 class="sec">Practice by subject</h2><div class="topics">${tops}</div>
-  <details class="tools"><summary>Back up or move progress</summary>
+  ${store.saveFail?'<p class="note bad" role="alert">Progress could not be saved on this device. Use Copy progress below now.</p>':backupDue()?`<p class="note">No backup for ${backupAge()} days. <button class="lnk" data-act="dl">Download one</button></p>`:''}
+  <details class="tools"><summary>Backup &amp; storage</summary>
    <p>Progress lives only on this device. Copy it to move it to another device or keep a backup.</p>
    <div class="row2"><button class="btn alt" data-act="copy">Copy progress</button><button class="btn alt" data-act="dl">Download file</button></div>
-   <p>Paste a backup to restore it (this replaces current progress):</p>
+   <p>Paste a backup to restore it (this replaces current progress; the current one is kept as a safety snapshot):</p>
    <textarea id="imp" aria-label="Paste backup"></textarea>
    <div class="row2"><button class="btn alt" data-act="imp">Restore</button><button class="btn alt" data-act="reset">Reset all</button></div>
    <p id="msg" role="status"></p>
+   <h3 class="sub2">Version</h3>
+   <p>Lakehouse Daily <b>${verLine()}</b></p>
+   <div class="row2"><button class="btn alt" data-act="upd">Check for updates</button></div>
+   <h3 class="sub2">Storage</h3>
+   <p id="stor">Checking…</p>
+   <p>Automatic snapshots (last ${SNAPS} days, taken before the first answer of a day):</p>
+   <div class="row2"><select id="snaps" aria-label="Snapshots"></select><button class="btn alt" data-act="snap">Restore snapshot</button></div>
   </details>
-  <div class="foot">${Q.length} questions · ${Object.keys(TOP).length} topics · works offline${standalone?'':' · Install: Share → Add to Home Screen (iOS) or ⋮ → Install app (Android)'}</div>
+  <div class="foot"><b>${verLine()}</b><br>${Q.length} questions · ${Object.keys(TOP).length} topics · works offline${standalone?'':' · Install: Share → Add to Home Screen (iOS) or ⋮ → Install app (Android)'}</div>
  </div>`;
+ fillStorage();
 }
+const verLine=()=>'v'+APP.version+' · build '+APP.build+' · content '+String(MAN.version||'?').slice(0,7);
+const backupAge=()=>dn(today())-dn(S.lastBackup||S.since||today());
+const backupDue=()=>Object.keys(S.cards).length>0&&backupAge()>=BACKUP_DAYS;
+const mb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function fillStorage(){const el=document.getElementById('stor');if(!el)return;
+ let used='unknown',pers='not supported';try{const e=await navigator.storage.estimate();used=mb(e.usage||0)}catch(e){}
+ try{if(navigator.storage&&navigator.storage.persisted)pers=(await navigator.storage.persisted())?'granted (the browser will not evict it)':'not granted (the browser may clear it when space is low; keep backups)'}catch(e){}
+ const n=DB.ok?((await DB.all('log'))||[]).length:0;
+ if(!el.isConnected)return;
+ el.innerHTML='Database: '+(DB.ok?'IndexedDB + localStorage mirror':'<b>localStorage only (IndexedDB unavailable)</b>')+'<br>Persistent storage: '+pers+'<br>Used by this app: '+used+' · '+n+' reviews logged<br>Last backup: '+(S.lastBackup||'never');
+ const sel=document.getElementById('snaps');if(!sel)return;const ks=DB.ok?(((await DB.keys('snap'))||[]).sort().reverse()):[];
+ sel.innerHTML=ks.length?ks.map(k=>'<option value="'+esc(k)+'">'+(k==='safety'?'Safety copy (before last restore/reset)':esc(k))+'</option>').join(''):'<option value="">No snapshots yet</option>'}
+function parseBackup(text){let j;try{j=JSON.parse(text)}catch(e){return{err:'That is not valid backup text.'}}
+ if(!j||typeof j!=='object')return{err:'That does not look like a Lakehouse Daily backup.'}
+ const st=j.state&&typeof j.state==='object'?j.state:j,ver=+(j.schemaVersion||st.schemaVersion||1);
+ if(ver>SCHEMA)return{err:'This backup is from a newer version of the app. Update the app first.'}
+ const x=upgrade(st);if(!x)return{err:'That does not look like a Lakehouse Daily backup.'}
+ for(const [id,c] of Object.entries(x.cards))if(!c||typeof c!=='object'||!Number.isInteger(c.b)||c.b<0||c.b>=INT.length||![c.n,c.ok,c.due].every(Number.isFinite))return{err:'Card "'+id+'" in the backup is damaged. Nothing was changed.'}
+ for(const k of ['xp','streak','best'])if(!Number.isFinite(x[k])||x[k]<0)return{err:'Field "'+k+'" in the backup is invalid. Nothing was changed.'}
+ if(!x.days||typeof x.days!=='object'||Array.isArray(x.days))return{err:'The history in the backup is invalid. Nothing was changed.'}
+ const log=Array.isArray(j.log)?j.log:[];
+ if(!log.every(r=>r&&typeof r.id==='string'&&Number.isFinite(r.ts)&&(r.ok===0||r.ok===1)))return{err:'The review log in the backup is invalid. Nothing was changed.'}
+ return{s:x,log}}
+async function applyState(x,log,note){ // replace progress; the old state is kept as the 'safety' snapshot
+ if(DB.ok)await DB.put('snap',{date:today(),rev:S.rev,state:S,note},'safety');
+ x.rev=Math.max(S.rev||0,x.rev||0);S=x;save();
+ if(DB.ok&&log){await DB.clear('log');for(const r of log)await DB.add('log',r)}}
+async function makeBackup(){const log=(await DB.all('log'))||[];return JSON.stringify({app:'lakehouse-daily',schemaVersion:SCHEMA,exportedAt:new Date().toISOString(),state:S,log})}
+function markBackup(){S.lastBackup=today();save()}
 
 /* ---------- sessions ---------- */
 function start(kind,arg){let ids=[];
@@ -213,7 +288,7 @@ function start(kind,arg){let ids=[];
  else if(kind==='list')ids=arg.slice();
  if(!ids.length){home();return}
  ses={ids,i:0,ok:0,combo:0,max:0,xp:0,wrong:[]};prep();quiz();scrollTo(0,0)}
-function prep(){const q=BY[ses.ids[ses.i]];cur={q,checked:false,ok:false,isNew:!card(q.id)};
+function prep(){const q=BY[ses.ids[ses.i]];cur={q,checked:false,ok:false,isNew:!card(q.id),t0:performance.now()};
  if(q.t==='mcq'){cur.perm=shuffle(q.o.map((_,i)=>i));cur.sel=null}
  if(q.t==='ord'){cur.pool=shuffle(q.it.map((_,i)=>i));cur.seq=[]}
  if(q.t==='mat'){cur.rights=shuffle(q.p.map((_,i)=>i));cur.pick=q.p.map(()=>'')}}
@@ -245,7 +320,7 @@ function check(){const c=cur,q=c.q;if(c.checked||!ready())return;
  if(q.t==='mat')c.ok=c.pick.every((v,i)=>+v===i);
  c.checked=true;
  if(c.ok){ses.ok++;ses.combo++;ses.max=Math.max(ses.max,ses.combo);c.gain=5+5*(q.lv||1)+Math.min(ses.combo-1,5)*2}else{ses.combo=0;ses.wrong.push(q.id);c.gain=2}
- ses.xp+=c.gain;S.xp+=c.gain;grade(q.id,c.ok);quiz();
+ ses.xp+=c.gain;S.xp+=c.gain;grade(q.id,c.ok,Math.round(performance.now()-c.t0));quiz();
  const a=app.querySelector('.act');a&&a.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function next(){ses.i++;if(ses.i<ses.ids.length){prep();quiz();scrollTo(0,0)}else done()}
 function done(){const n=ses.ids.length,L=level(S.xp);
@@ -268,10 +343,13 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='pick'){cur.seq.push(+b.dataset.i);quiz()}
  else if(a==='unpick'){cur.seq.splice(+b.dataset.j,1);quiz()}
  else if(a==='check')check();else if(a==='next')next();
- else if(a==='copy'){const t=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Copied. Paste it somewhere safe.'),()=>{const ta=document.getElementById('imp');ta.value=t;ta.select();msg('Copy blocked here; the backup is selected in the box above.')})}
- else if(a==='dl'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='lakehouse-daily-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg('Download started.')}catch(err){msg('Download not available here; use Copy.')}}
- else if(a==='imp'){try{const s=JSON.parse(document.getElementById('imp').value);if(!s||typeof s.cards!=='object')throw 0;S=Object.assign(fresh(),s);save();home();msg('Progress restored.')}catch(err){msg('That does not look like a Lakehouse Daily backup.')}}
- else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to reset';setTimeout(()=>{resetArm=false;if(b.isConnected)b.textContent='Reset all'},4000)}else{resetArm=false;S=fresh();save();home()}}
+ else if(a==='upd'){if(!navigator.serviceWorker){msg('Updates are not supported in this browser.');return}msg('Checking…');navigator.serviceWorker.getRegistration().then(r=>r?r.update().then(()=>setTimeout(()=>{if(!document.getElementById('upd'))msg('You are on the latest version: '+verLine())},2500)):msg('Not installed as an app yet; reload the page.')).catch(()=>msg('Could not check right now. Are you online?'))}
+ else if(a==='copy'){makeBackup().then(t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{markBackup();msg('Copied. Paste it somewhere safe.');fillStorage()},()=>{const ta=document.getElementById('imp');ta.value=t;ta.select();msg('Copy blocked here; the backup is selected in the box above.')})})}
+ else if(a==='dl'){makeBackup().then(t=>{try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='lakehouse-daily-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);markBackup();msg('Download started.');fillStorage()}catch(err){msg('Download not available here; use Copy.')}})}
+ else if(a==='imp'){const r=parseBackup(document.getElementById('imp').value);if(r.err){msg(r.err);return}
+  applyState(r.s,r.log,'before import').then(()=>{home();msg('Restored '+Object.keys(r.s.cards).length+' cards and '+r.log.length+' reviews.')})}
+ else if(a==='snap'){const k=document.getElementById('snaps').value;if(!k)return;DB.get('snap',k).then(r=>{const x=r&&upgrade(r.state);if(!x){msg('That snapshot could not be read.');return}applyState(x,null,'before snapshot restore').then(()=>{home();msg('Restored the snapshot from '+k+'.')})})}
+ else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to reset';setTimeout(()=>{resetArm=false;if(b.isConnected)b.textContent='Reset all'},4000)}else{resetArm=false;applyState(fresh(),[],'before reset').then(home)}}
 });
 app.addEventListener('change',e=>{const s=e.target.closest('select[data-act=mat]');if(!s||!cur)return;cur.pick[+s.dataset.i]=s.value;const btn=app.querySelector('[data-act=check]');if(btn)btn.disabled=!ready()});
 document.addEventListener('keydown',e=>{if(!cur||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA')return;
@@ -279,6 +357,8 @@ document.addEventListener('keydown',e=>{if(!cur||e.target.tagName==='SELECT'||e.
  else if(cur.q.t==='mcq'&&!cur.checked&&/^[1-4]$/.test(e.key)&&+e.key<=cur.q.o.length){cur.sel=+e.key-1;quiz()}
  else if(e.key==='Escape')home()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ses)home()});
+function showUpdate(){if(document.getElementById('upd'))return;const b=document.createElement('div');b.id='upd';b.className='upd';b.setAttribute('role','status');b.innerHTML='A new version was installed. <button class="lnk" id="updgo">Reload now</button>';document.body.appendChild(b);document.getElementById('updgo').onclick=()=>location.reload()}
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpdate()})}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 home();
 })();

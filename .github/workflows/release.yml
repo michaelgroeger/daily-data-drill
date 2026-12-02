@@ -1,0 +1,48 @@
+name: Release
+
+# Merging a PR that bumps "version" in package.json (npm run release -- patch|minor|major) tags vX.Y.Z
+# and publishes a GitHub release with the CHANGELOG section as notes and a zip of the deployable files.
+# No tag is created when the version already has one, so ordinary merges do nothing.
+
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Is this version already released?
+        id: v
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then echo "exists=true" >> "$GITHUB_OUTPUT"; echo "v$version already released, nothing to do."; fi
+      - name: Validate
+        if: steps.v.outputs.exists != 'true'
+        run: npm run validate
+      - name: Publish release
+        if: steps.v.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          node scripts/release.mjs notes "$VERSION" > notes.md
+          git archive --format=zip -o "lakehouse-daily-v$VERSION.zip" HEAD \
+            index.html sw.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png content
+          gh release create "v$VERSION" "lakehouse-daily-v$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md --latest

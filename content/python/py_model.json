@@ -91,7 +91,7 @@
     "Only for string keys"
    ],
    "x": "OrderedDict is still useful for its extra methods (move_to_end, order-sensitive equality), but not needed just to keep order.",
-   "source_url": "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict",
+   "source_url": "https://docs.python.org/3/builtins/stdtypes.html#typesmapping",
    "source_title": "Python docs: dict",
    "draft": true
   },

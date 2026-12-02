@@ -1,0 +1,47 @@
+name: Link check
+
+# PRs that touch content: fail on broken source links (404/410, DNS, 5xx). Redirects, 403/429, timeouts and missing
+# #anchors are warnings in the job summary.
+# Weekly (Monday 06:00 UTC): full check; opens or updates ONE issue labelled "link-rot", and closes it when all is clean.
+
+on:
+  pull_request:
+    paths: ['content/**', 'scripts/check-links.mjs', '.github/workflows/link-check.yml']
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check source links
+        id: check
+        run: node scripts/check-links.mjs --report link-report.md
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+      - name: Open, update or close the link-rot issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.check.outcome }}
+        run: |
+          gh label create link-rot --description "Broken or moved source links" --color d93f0b 2>/dev/null || true
+          existing=$(gh issue list --label link-rot --state open --json number -q '.[0].number')
+          if [ "$OUTCOME" = "failure" ] || grep -q '^### Warnings' link-report.md; then
+            body="$(cat link-report.md)"$'\n\n'"_Updated by the weekly link check: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}_"
+            if [ -n "$existing" ]; then gh issue edit "$existing" --body "$body"
+            else gh issue create --title "Source links need attention" --label link-rot --body "$body"; fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "All source links are healthy again."
+          fi
