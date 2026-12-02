@@ -1,5 +1,5 @@
 // Bump VERSION whenever you change index.html or anything under content/ so phones pick up the update.
-const VERSION = 'lakedrill-v4';
+const VERSION = 'lakedrill-v5';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './content/manifest.json', './content/units.json'];
 self.addEventListener('install', e => {
   // Precache the shell plus every content file listed in content/manifest.json, so all decks work offline.

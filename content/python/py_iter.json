@@ -35,7 +35,7 @@
     "Repeat next() until it raises StopIteration, which ends the loop"
    ],
    "x": "Iterables return a fresh iterator from __iter__; iterators return themselves. That is why a list can be looped over many times and a generator only once.",
-   "source_url": "https://docs.python.org/3/library/stdtypes.html#iterator-types",
+   "source_url": "https://docs.python.org/3/builtins/stdtypes.html#iterator-types",
    "source_title": "Python docs: Iterator types",
    "draft": true
   },
