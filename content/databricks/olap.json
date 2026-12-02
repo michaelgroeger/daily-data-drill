@@ -15,8 +15,10 @@
     "It supports more concurrent writes",
     "It avoids the need for indexes on primary keys"
    ],
-   "x": "OLAP scans few columns over many rows. Columnar formats also allow vectorized execution and per-column statistics.",
-   "draft": true
+   "x": "Analytical queries scan a few columns over many rows. A columnar layout stores each column's values together, so a query reads only the columns it needs, and similar values next to each other compress and encode well (dictionary, run-length).",
+   "source_url": "https://parquet.apache.org/docs/overview/motivation/",
+   "source_title": "Apache Parquet: Motivation",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o2",
@@ -31,8 +33,10 @@
     "It has no fact table",
     "Facts are stored inside dimensions"
    ],
-   "x": "Star schemas keep denormalized dimensions for simpler, faster joins. Snowflaking saves some space but adds joins.",
-   "draft": true
+   "x": "A snowflaked dimension normalizes a hierarchy into several related tables. Kimball's star schemas keep flattened, denormalized dimensions for simpler, faster joins; snowflaking saves some space but adds joins.",
+   "source_url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/snowflake-dimension/",
+   "source_title": "Kimball Group: Snowflaked dimensions",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o3",
@@ -48,7 +52,9 @@
     "Identify the facts"
    ],
    "x": "The grain (what one fact row means) comes before dimensions and facts. Mixing grains in one fact table is a classic mistake.",
-   "draft": true
+   "source_url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/four-4-step-design-process/",
+   "source_title": "Kimball Group: Four-step dimensional design process",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o4",
@@ -64,7 +70,9 @@
     "Derived"
    ],
    "x": "Across time you take the last value or an average. Ratios such as margin % are non-additive: compute them from additive parts.",
-   "draft": true
+   "source_url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/",
+   "source_title": "Kimball Group: Additive, semi-additive and non-additive facts",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o5",
@@ -92,7 +100,9 @@
     ]
    ],
    "x": "Type 2 is the usual choice when history matters; it needs surrogate keys and current/validity columns.",
-   "draft": true
+   "source_url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+   "source_title": "Kimball Group: Dimensional modeling techniques (slowly changing dimension types 0 to 3)",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o6",
@@ -107,8 +117,10 @@
     "They are required by Delta",
     "They replace the need for a fact table"
    ],
-   "x": "The business key stays as an attribute. On Databricks, identity columns (GENERATED ... AS IDENTITY) or hashes are common choices.",
-   "draft": true
+   "x": "A surrogate key is a meaningless key owned by the warehouse. SCD type 2 needs several rows per business key, and surrogate keys protect you from source key changes or collisions. The natural business key stays as an attribute of the dimension.",
+   "source_url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/dimension-surrogate-key/",
+   "source_title": "Kimball Group: Dimension surrogate keys",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o7",
@@ -124,7 +136,9 @@
     "6"
    ],
    "x": "CUBE gives every subset: 2^3 = 8, including the grand total. ROLLUP(region, product, year) gives only the 4 hierarchical levels.",
-   "draft": true
+   "source_url": "https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-groupby",
+   "source_title": "Databricks docs: GROUP BY clause (CUBE and ROLLUP)",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o8",
@@ -139,8 +153,10 @@
     "1, 2, 3",
     "1, 2, 2"
    ],
-   "x": "RANK leaves gaps after ties. DENSE_RANK gives 1, 1, 2 and ROW_NUMBER 1, 2, 3.",
-   "draft": true
+   "x": "RANK does not break ties and leaves gaps after them, so 100, 100, 90 gets 1, 1, 3. dense_rank gives 1, 1, 2 and row_number breaks ties arbitrarily: 1, 2, 3.",
+   "source_url": "https://docs.databricks.com/aws/en/sql/language-manual/functions/rank",
+   "source_title": "Databricks docs: rank function",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o9",
@@ -156,8 +172,10 @@
     "SUM(amount) OVER (ORDER BY customer_id)",
     "CUMSUM(amount) PARTITION BY customer_id"
    ],
-   "x": "PARTITION BY restarts per customer, ORDER BY sets the sequence, and the ROWS frame makes the sum cumulative. Using ROWS avoids surprises with ties that RANGE would group.",
-   "draft": true
+   "x": "PARTITION BY restarts the window per customer, ORDER BY sets the sequence, and the frame from UNBOUNDED PRECEDING to CURRENT ROW makes the sum cumulative. ROWS counts physical rows, so rows with equal order values are not added together before the running total moves on.",
+   "source_url": "https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-window-functions",
+   "source_title": "Databricks docs: Window functions",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o10",
@@ -165,15 +183,17 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 2,
-   "q": "You need distinct users per day over billions of events, and 1–2 % error is fine. Use:",
+   "q": "You need distinct users per day over billions of events, and about 2 % error is fine. Use:",
    "o": [
-    "approx_count_distinct (HyperLogLog)",
+    "approx_count_distinct (HyperLogLog++) with relativeSD set to about 0.02",
     "COUNT(DISTINCT user_id) with more shuffle partitions",
     "A Python UDF with a set",
     "SELECT DISTINCT then count in pandas"
    ],
-   "x": "HLL sketches use little memory and can be merged. Databricks also has hll_sketch_agg / hll_union so you can store sketches and combine them later.",
-   "draft": true
+   "x": "approx_count_distinct uses the HyperLogLog++ algorithm with small memory; its default maximum relative standard deviation is 5 %, configurable with relativeSD. Databricks also has hll_sketch_agg and hll_union, so you can store sketches and merge them later.",
+   "source_url": "https://docs.databricks.com/aws/en/sql/language-manual/functions/approx_count_distinct",
+   "source_title": "Databricks docs: approx_count_distinct function",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o11",
@@ -213,7 +233,9 @@
     "Degenerate dimension"
    ],
    "x": "Factless fact tables record events or coverage; you count rows to analyze them.",
-   "draft": true
+   "source_url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/factless-fact-table/",
+   "source_title": "Kimball Group: Factless fact tables",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o13",
@@ -229,7 +251,9 @@
     "They are needed for streaming"
    ],
    "x": "Conformed dimensions are the backbone of Kimball's bus matrix and keep marts consistent.",
-   "draft": true
+   "source_url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/",
+   "source_title": "Kimball Group: Conformed dimensions",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o14",
@@ -245,7 +269,9 @@
     "Outrigger"
    ],
    "x": "One physical dimension plays several roles, often through views or aliases such as dim_order_date and dim_ship_date.",
-   "draft": true
+   "source_url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/role-playing-dimension/",
+   "source_title": "Kimball Group: Role-playing dimensions",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o15",
@@ -268,8 +294,10 @@
      "Descriptive attributes with history over time"
     ]
    ],
-   "x": "Data Vault fits an auditable, insert-only integration layer (often silver); marts on top are usually dimensional.",
-   "draft": true
+   "x": "Hubs represent core business entities, links represent relationships between hubs, and satellites store attributes about hubs or links. Data Vault typically models the silver layer (the enterprise central repository); presentation marts on top are usually dimensional.",
+   "source_url": "https://www.databricks.com/blog/2022/06/24/data-warehousing-modeling-techniques-and-their-implementation-on-the-databricks-lakehouse-platform.html",
+   "source_title": "Databricks blog: Data warehousing modeling techniques on the lakehouse",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o16",
@@ -284,8 +312,10 @@
     "A free-text comments column",
     "A high-precision timestamp in random order"
    ],
-   "x": "RLE stores (value, count) pairs, so long runs of the same value shrink a lot. Sorting or clustering creates those runs. Dictionary encoding also helps low-cardinality columns.",
-   "draft": true
+   "x": "Run-length encoding stores a value and a repeat count, so long runs of the same value shrink a lot; sorting or clustering creates those runs. Dictionary encoding also helps low-cardinality columns.",
+   "source_url": "https://parquet.apache.org/docs/file-format/data-pages/encodings/",
+   "source_title": "Apache Parquet: Encodings",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "o17",
@@ -300,8 +330,10 @@
     "It slows down reads but speeds up writes",
     "It cannot be refreshed incrementally"
    ],
-   "x": "On Databricks, materialized views are refreshed by pipelines and can often refresh incrementally on serverless compute.",
-   "draft": true
+   "x": "A materialized view precomputes an expensive query, lowering latency and resource use, but it costs storage and refresh compute and is only as fresh as its last refresh. On Databricks a refresh runs through a serverless pipeline and, in many cases, can compute changes incrementally.",
+   "source_url": "https://docs.databricks.com/aws/en/sql/mv-st/materialized",
+   "source_title": "Databricks docs: Materialized views",
+   "verified_at": "2026-12-02"
   }
  ]
 }

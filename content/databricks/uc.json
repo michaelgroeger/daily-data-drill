@@ -16,7 +16,9 @@
     "schema.table only"
    ],
    "x": "Three levels: catalog, schema (database), then table, view, volume, function or model.",
-   "draft": true
+   "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
+   "source_title": "Databricks docs: What is Unity Catalog?",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "u2",
@@ -31,8 +33,10 @@
     "Unlimited",
     "Exactly one for the whole account across regions"
    ],
-   "x": "Isolation between teams is done with catalogs, permissions and workspace bindings, not separate metastores.",
-   "draft": true
+   "x": "You can have only one metastore per region, and all workspaces in that region share it. Metastores give regional isolation; data isolation normally starts at the catalog level, using catalogs, permissions and workspace bindings. To share across regions, use Databricks-to-Databricks sharing.",
+   "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices",
+   "source_title": "Databricks docs: Unity Catalog best practices",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "u3",
@@ -48,7 +52,9 @@
     "MODIFY on the schema"
    ],
    "x": "USE CATALOG and USE SCHEMA let you reach the object; SELECT lets you read it. Missing USE privileges is a common cause of \"table not found\".",
-   "draft": true
+   "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference",
+   "source_title": "Databricks docs: Unity Catalog privileges reference",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "u4",
@@ -63,8 +69,10 @@
     "Only the catalog object, nothing inside it",
     "Write access as well"
    ],
-   "x": "Privileges are inherited downwards in Unity Catalog, so one grant at a high level covers new objects too.",
-   "draft": true
+   "x": "Privileges such as SELECT can be granted at the catalog level and then apply to current and future objects in the catalog, because Unity Catalog privileges are inherited downwards. The grantee still needs USE CATALOG and USE SCHEMA to reach the objects.",
+   "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference",
+   "source_title": "Databricks docs: Unity Catalog privileges and inheritance",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "u5",
@@ -79,8 +87,10 @@
     "A shallow clone without the column",
     "A CHECK constraint"
    ],
-   "x": "Column masks change the values returned; row filters decide which rows are returned. Both are SQL UDFs, often using is_account_group_member().",
-   "draft": true
+   "x": "A column mask is a SQL UDF that takes the column value and returns either the original or a masked value; it is attached to that column of that table, so no second table is needed. A row filter is also a SQL UDF, but it decides which rows are returned. The function can check the caller's group membership.",
+   "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/",
+   "source_title": "Databricks docs: Row filters and column masks",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "u6",
@@ -107,8 +117,10 @@
      "The top-level container for schemas"
     ]
    ],
-   "x": "External locations let you govern who can create external tables or read files under a path without giving out cloud keys.",
-   "draft": true
+   "x": "A storage credential holds the authentication mechanism for your cloud storage (for example an IAM role); an external location combines a storage path with a storage credential. Granting and revoking privileges on external locations controls who can read or create tables there without handing out cloud keys. Volumes govern non-tabular files.",
+   "source_url": "https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/",
+   "source_title": "Databricks docs: Connect to cloud object storage using Unity Catalog",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "u7",
@@ -116,15 +128,18 @@
    "unit": "uc",
    "format": "mcq",
    "difficulty": 1,
-   "q": "What does Delta Sharing let you do?",
+   "q": "What does OpenSharing (the open Delta Sharing protocol in Databricks) let you do?",
    "o": [
     "Share live tables with other organizations through an open protocol, without copying them, also to users who do not use Databricks",
     "Replicate tables between regions every night",
     "Share notebooks inside a workspace",
     "Export tables to CSV on a schedule"
    ],
-   "x": "Databricks-to-Databricks sharing is integrated with Unity Catalog; open sharing gives token-based access for clients like pandas, Spark or Power BI.",
-   "draft": true
+   "x": "It shares live data with other organizations without replicating it. Databricks-to-Databricks sharing needs no token and is integrated with Unity Catalog; open sharing gives recipients who may not use Databricks a bearer token (or OIDC federation) for clients such as pandas, Spark or Power BI. Databricks's docs now call the feature OpenSharing; it is built on the open Delta Sharing protocol.",
+   "source_url": "https://docs.databricks.com/aws/en/opensharing",
+   "source_title": "Databricks docs: What is OpenSharing?",
+   "changed_recently": true,
+   "verified_at": "2026-12-02"
   },
   {
    "id": "u8",
@@ -139,8 +154,10 @@
     "system.access.audit",
     "You cannot; only the account console shows it"
    ],
-   "x": "System tables cover billing, audit, lineage, compute and more. Join usage with system.billing.list_prices to get costs.",
-   "draft": true
+   "x": "system.billing.usage holds billable usage with workspace_id, sku_name and usage_quantity (in DBUs). Join it with system.billing.list_prices to get costs. System tables also cover audit, lineage, compute and more.",
+   "source_url": "https://docs.databricks.com/aws/en/admin/system-tables/billing",
+   "source_title": "Databricks docs: Billable usage system table reference",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "u9",
@@ -155,8 +172,10 @@
     "None; you need an external tool",
     "Only lineage from Lakeflow pipelines"
    ],
-   "x": "Lineage covers notebooks, jobs, SQL and dashboards and is in Catalog Explorer and the system.access lineage tables.",
-   "draft": true
+   "x": "Unity Catalog captures table and column-level lineage automatically for queries on Databricks that use Spark DataFrame or SQL interfaces over Unity Catalog tables. It covers notebooks, jobs, pipelines and dashboards, and is visible in Catalog Explorer and in the system.access.table_lineage and column_lineage tables.",
+   "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage",
+   "source_title": "Databricks docs: View data lineage using Unity Catalog",
+   "verified_at": "2026-12-02"
   }
  ]
 }

@@ -17,7 +17,9 @@
     "BI dashboards and ML features"
    ],
    "x": "Each layer increases quality and structure. Bronze keeps the raw history so you can replay; gold is built for specific uses.",
-   "draft": true
+   "source_url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+   "source_title": "Databricks docs: What is the medallion lakehouse architecture?",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "l2",
@@ -33,7 +35,9 @@
     "A copy of the warehouse inside the lake"
    ],
    "x": "The idea is one copy of data in open formats (Delta, Iceberg) serving BI, data engineering and ML, instead of a lake plus a separate warehouse.",
-   "draft": true
+   "source_url": "https://docs.databricks.com/aws/en/lakehouse/",
+   "source_title": "Databricks docs: What is a data lakehouse?",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "l3",
@@ -48,8 +52,10 @@
     "Gold",
     "In the BI tool"
    ],
-   "x": "Bronze stays close to the source; silver is the clean, conformed \"single source of truth\"; gold shapes data for consumers.",
-   "draft": true
+   "x": "Bronze stays close to the source and is not meant for analysts. The silver layer is where you validate, clean, deduplicate and normalize data and resolve out-of-order and late-arriving records; gold is built for specific consumers.",
+   "source_url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+   "source_title": "Databricks docs: Medallion architecture, silver layer",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "l4",
@@ -64,8 +70,10 @@
     "To make dashboards faster",
     "Because Unity Catalog requires it"
    ],
-   "x": "Source systems often keep only a short history. A raw bronze layer makes reprocessing and audits possible.",
-   "draft": true
+   "x": "Bronze keeps the raw state of the source, is appended incrementally and retains all history. That enables reprocessing and auditing, so you can rebuild silver and gold when logic changes or a bug is found, without going back to source systems.",
+   "source_url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+   "source_title": "Databricks docs: Medallion architecture, bronze layer",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "l5",
@@ -96,8 +104,10 @@
     "Lambda has no batch layer",
     "They differ only in the message broker used"
    ],
-   "x": "Lambda means two codebases to keep in sync. Structured Streaming with Delta makes a Kappa-like design easy because the same code runs incrementally or as a backfill.",
-   "draft": true
+   "x": "Lambda runs a batch layer and a speed layer, which means two codebases that must produce the same results. Kappa, as Kreps describes it, uses one stream-processing path: when the code changes, you reprocess by replaying the retained input log through the new version of the same code.",
+   "source_url": "https://www.oreilly.com/radar/questioning-the-lambda-architecture/",
+   "source_title": "Jay Kreps: Questioning the Lambda Architecture",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "l7",
@@ -112,8 +122,10 @@
     "Data as a product",
     "Self-serve data platform"
    ],
-   "x": "The fourth principle is federated computational governance. A central team builds the platform, not every domain's pipelines.",
-   "draft": true
+   "x": "The four principles are domain-oriented decentralized ownership, data as a product, a self-serve data platform and federated computational governance. A central team may build the platform, but it does not own every domain's pipelines.",
+   "source_url": "https://martinfowler.com/articles/data-mesh-principles.html",
+   "source_title": "Zhamak Dehghani: Data Mesh Principles and Logical Architecture",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "l8",
@@ -128,8 +140,10 @@
     "A SQL warehouse kept at maximum size",
     "The driver of a notebook cluster"
    ],
-   "x": "Job compute has lower DBU rates than all-purpose compute and only runs while the job does.",
-   "draft": true
+   "x": "Non-interactive workloads cost significantly less on job compute than on all-purpose compute, and job compute only runs for the duration of the job.",
+   "source_url": "https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices",
+   "source_title": "Databricks docs: Cost optimization best practices",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "l9",
@@ -144,8 +158,10 @@
     "Turn off retries",
     "Run VACUUM after each run"
    ],
-   "x": "Re-running a pipeline should give the same result. MERGE, replaceWhere or INSERT OVERWRITE on a defined range achieve that.",
-   "draft": true
+   "x": "Re-running a pipeline should give the same result. MERGE on a business key, or replaceWhere to replace a well-defined range, achieves that; a plain INSERT appends the rows again.",
+   "source_url": "https://docs.databricks.com/aws/en/delta/selective-overwrite",
+   "source_title": "Databricks docs: Selectively overwrite data with Delta Lake",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "l10",
@@ -160,8 +176,10 @@
     "Whenever data is larger than 1 TB",
     "Whenever you need SQL"
    ],
-   "x": "This is a trade-off, not a rule: two copies cost more in sync and governance, but migrations have real costs and risks. Federation (for example Lakehouse Federation) can bridge the gap.",
-   "draft": true
+   "x": "This is a trade-off, not a rule: two copies cost more in sync and governance, but migrations have real costs and risks. Lakehouse Federation gives governed, read-only access to external data through Unity Catalog without migrating it, which can bridge the gap.",
+   "source_url": "https://docs.databricks.com/aws/en/query-federation/",
+   "source_title": "Databricks docs: Connect to external databases and catalogs",
+   "verified_at": "2026-12-02"
   }
  ]
 }

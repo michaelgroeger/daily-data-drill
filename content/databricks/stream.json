@@ -15,8 +15,10 @@
     "A cluster auto-scaling policy",
     "A JDBC connector for databases"
    ],
-   "x": "It keeps track of processed files in the checkpoint, so each file is loaded once. It finds new files by directory listing or by file notifications.",
-   "draft": true
+   "x": "Auto Loader keeps the metadata of discovered files in a key-value store (RocksDB) in the checkpoint location, so each file is processed exactly once and a restart resumes from that state. It finds new files by directory listing (the default) or by file notifications/events, which Databricks recommends for most workloads.",
+   "source_url": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/",
+   "source_title": "Databricks docs: What is Auto Loader?",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st2",
@@ -31,8 +33,10 @@
     "It fails permanently",
     "Nothing; checkpoints are optional"
    ],
-   "x": "The checkpoint holds offsets, commit logs and state. It is what gives you exactly-once processing together with an idempotent sink such as Delta.",
-   "draft": true
+   "x": "The checkpoint holds the processed source offsets, a record of which micro-batches reached the sink, and operator state. When you delete it or point the query at a new location, the next run begins fresh. With a replayable source and an idempotent sink such as Delta, the checkpoint is what gives end-to-end exactly-once processing.",
+   "source_url": "https://docs.databricks.com/aws/en/structured-streaming/checkpoints",
+   "source_title": "Databricks docs: Structured Streaming checkpoints",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st3",
@@ -47,8 +51,10 @@
     "Rejects events with timestamps in the future",
     "Triggers a micro-batch every 10 minutes"
    ],
-   "x": "Watermarks bound state size and define how late data may arrive. Data later than the watermark may be dropped.",
-   "draft": true
+   "x": "The watermark is the maximum event time seen minus the threshold. Spark keeps window state and accepts late data until the watermark passes the window end, then drops the state. Data delayed by less than the threshold is never dropped; data delayed more may or may not be aggregated.",
+   "source_url": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html#handling-late-data-and-watermarking",
+   "source_title": "Spark docs: Handling late data and watermarking",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st4",
@@ -63,8 +69,10 @@
     "trigger(continuous=\"1 second\")",
     "trigger(once=False)"
    ],
-   "x": "availableNow is the recommended way to run streaming code as an incremental batch job. It replaced Trigger.Once, which put everything into one batch.",
-   "draft": true
+   "x": "Available-now processes all the data available at start, in possibly several micro-batches sized by source options such as maxFilesPerTrigger, and then stops on its own. It replaced Trigger.Once, which runs everything in one micro-batch and is deprecated.",
+   "source_url": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html#triggers",
+   "source_title": "Spark docs: Triggers (available-now micro-batch)",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st5",
@@ -79,8 +87,10 @@
     "update",
     "overwrite"
    ],
-   "x": "complete is for aggregations and rewrites everything. append only emits finalized new rows (needs a watermark for aggregations); update emits only changed rows.",
-   "draft": true
+   "x": "Complete writes the whole result table after every trigger and is supported for aggregation queries. Append (the default) emits only rows newly added to the result table, which never change afterwards; with aggregations that needs a watermark. Update emits only the rows that changed since the last trigger.",
+   "source_url": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html#output-modes",
+   "source_title": "Spark docs: Output modes",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st6",
@@ -88,15 +98,18 @@
    "unit": "stream",
    "format": "mcq",
    "difficulty": 2,
-   "q": "In Lakeflow Declarative Pipelines (formerly DLT), what does an expectation do if you give no ON VIOLATION clause?",
+   "q": "In Lakeflow pipelines (formerly Delta Live Tables), what does an expectation do if you give no ON VIOLATION clause?",
    "o": [
     "Keeps invalid rows and records the violations in pipeline metrics",
     "Drops invalid rows",
     "Fails the update",
     "Moves invalid rows to a quarantine table"
    ],
-   "x": "The default is warn. ON VIOLATION DROP ROW drops invalid rows, ON VIOLATION FAIL UPDATE stops the update. Quarantine tables are a pattern you build yourself.",
-   "draft": true
+   "x": "Retaining invalid records is the default: they are written to the target and the violations are counted in the pipeline metrics (warn). ON VIOLATION DROP ROW removes invalid records, and ON VIOLATION FAIL UPDATE stops the update and rolls it back. Quarantining invalid rows without failing or dropping them is a pattern you build yourself.",
+   "source_url": "https://docs.databricks.com/aws/en/ldp/expectations",
+   "source_title": "Databricks docs: Manage data quality with pipeline expectations",
+   "changed_recently": true,
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st7",
@@ -111,8 +124,10 @@
     "For complex aggregations over the full history",
     "Never; they are the same"
    ],
-   "x": "Streaming tables process new data incrementally and keep it. Materialized views return results that match the current sources and are refreshed (incrementally where possible).",
-   "draft": true
+   "x": "A streaming table is a streaming target that processes each record once, assuming an append-only source, which suits ingestion such as Auto Loader. A materialized view is a batch target whose results are recomputed as needed to match the current state of the sources, including updates and deletes, which suits transformations and aggregations.",
+   "source_url": "https://docs.databricks.com/aws/en/ldp/concepts",
+   "source_title": "Databricks docs: Lakeflow pipelines concepts (streaming tables and materialized views)",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st8",
@@ -127,8 +142,11 @@
     "COPY INTO",
     "Delta Sharing"
    ],
-   "x": "You give keys and a sequence column; the pipeline orders changes, applies them and keeps __START_AT/__END_AT for SCD2.",
-   "draft": true
+   "x": "You give keys and a sequence column; the pipeline orders changes by that column (not arrival order), applies them and, for SCD type 2, maintains __START_AT and __END_AT (a null __END_AT marks the current version). AUTO CDC replaces the APPLY CHANGES APIs with the same syntax and runs on Lakeflow pipelines; the docs state it is not supported by open-source Apache Spark Declarative Pipelines.",
+   "source_url": "https://docs.databricks.com/aws/en/ldp/cdc",
+   "source_title": "Databricks docs: The AUTO CDC APIs",
+   "changed_recently": true,
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st9",
@@ -143,8 +161,10 @@
     "The column goes into _rescued_data forever",
     "The whole file is rejected"
    ],
-   "x": "Default mode is addNewColumns. Jobs with retries restart automatically. _rescued_data catches values that do not fit the schema (for example type mismatches).",
-   "draft": true
+   "x": "With no schema provided, the default mode is addNewColumns: the stream stops with an UnknownFieldException after adding the new column to the schema, and restarting resumes with the updated schema. Databricks recommends running the stream in a Lakeflow job that restarts automatically. _rescued_data collects values that do not fit the schema, such as type mismatches or missing columns.",
+   "source_url": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema",
+   "source_title": "Databricks docs: Configure schema inference and evolution in Auto Loader",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st10",
@@ -159,8 +179,10 @@
     "Process the batch and write it to the sink",
     "Write an entry to the commit log"
    ],
-   "x": "Offsets are logged before processing and the commit after. On failure Spark replays the logged range, which together with idempotent sinks gives exactly-once results.",
-   "draft": true
+   "x": "The offsets for a batch are logged before processing and the commit is recorded after the sink write. After a failure Spark replays the logged range, which together with an idempotent sink gives exactly-once results.",
+   "source_url": "https://docs.databricks.com/aws/en/structured-streaming/checkpoints",
+   "source_title": "Databricks docs: Structured Streaming checkpoints",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "st11",
@@ -175,8 +197,10 @@
     "Partition the target by event second",
     "Delete the checkpoint every hour"
    ],
-   "x": "Each micro-batch writes at least one file per task. Fewer, larger batches plus compaction keep file sizes healthy.",
-   "draft": true
+   "x": "Each micro-batch writes at least one file per task, so a 1-second trigger produces many tiny files. Fewer, larger batches plus optimized writes (better file size as data is written) and auto compaction (combines small files within partitions after a write) keep file sizes healthy.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/tune-file-size",
+   "source_title": "Databricks docs: Configure Delta Lake to control data file size",
+   "verified_at": "2026-12-02"
   }
  ]
 }

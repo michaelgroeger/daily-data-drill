@@ -15,8 +15,10 @@
     "Partitions are encrypted",
     "Partitioning is decided at random"
    ],
-   "x": "Users filter on the real column. Iceberg also supports partition evolution without rewriting old data.",
-   "draft": true
+   "x": "Users filter on the real column and Iceberg derives the partition values and prunes files. Iceberg also supports partition evolution, changing the layout of new data without rewriting old data.",
+   "source_url": "https://iceberg.apache.org/docs/latest/partitioning/",
+   "source_title": "Apache Iceberg docs: Partitioning (hidden partitioning)",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "f2",
@@ -26,13 +28,16 @@
    "difficulty": 2,
    "q": "What does Delta UniForm do?",
    "o": [
-    "Writes Iceberg (and Hudi) metadata for a Delta table so those readers can read the same Parquet files",
+    "Generates Iceberg metadata for a Delta table alongside its Delta metadata, so Iceberg clients can read the same Parquet files",
     "Converts Delta tables to Iceberg and deletes the Delta log",
     "Merges several tables into one",
     "Applies one schema to all tables"
    ],
-   "x": "There is one copy of data and several metadata layers. Unity Catalog can also serve these tables to Iceberg clients.",
-   "draft": true
+   "x": "Both formats are Parquet data files plus a metadata layer. UniForm generates Iceberg metadata asynchronously without rewriting the data files, so there is one copy of the data and two metadata layers. The table must be in Unity Catalog (managed or external) with column mapping enabled, and Unity Catalog can act as an Iceberg catalog for the clients.",
+   "source_url": "https://docs.databricks.com/aws/en/delta/iceberg-reads",
+   "source_title": "Databricks docs: Read Delta Lake tables with Iceberg clients (UniForm)",
+   "changed_recently": true,
+   "verified_at": "2026-12-02"
   },
   {
    "id": "f3",
@@ -55,8 +60,10 @@
      "Rewrites small and delta/delete files into larger read-optimized files"
     ]
    ],
-   "x": "Delta deletion vectors, Iceberg v2 delete files and Hudi MOR tables are all merge-on-read. Compaction moves data back to a read-optimized layout.",
-   "draft": true
+   "x": "Copy-on-write creates new base files on update or delete, which is read-optimized but slower to write. Merge-on-read keeps lightweight log files next to base files and merges them at read time, balancing write and read cost. Delta deletion vectors work the same way, and compaction folds the small files back into read-optimized files.",
+   "source_url": "https://hudi.apache.org/docs/table_types/",
+   "source_title": "Apache Hudi docs: Table types (copy-on-write and merge-on-read)",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "f4",
@@ -72,8 +79,10 @@
     "Manifest files",
     "Data files"
    ],
-   "x": "A commit swaps the catalog pointer to a new metadata file atomically. Manifests carry per-file statistics used for pruning.",
-   "draft": true
+   "x": "Every change to table state creates a new metadata file that replaces the old one with an atomic swap of the catalog pointer. The metadata file tracks schema, partition spec and snapshots; a snapshot points to a manifest list, which lists manifests, which track data files and their statistics used for pruning.",
+   "source_url": "https://iceberg.apache.org/spec/",
+   "source_title": "Apache Iceberg table spec",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "f5",
@@ -88,8 +97,10 @@
     "Rows stored as JSON with a schema header",
     "Key-value pairs sorted by key"
    ],
-   "x": "Readers read the footer first, then only the row groups and columns they need. Row-group min/max stats allow skipping inside a file.",
-   "draft": true
+   "x": "A file holds N columns split into M row groups, each with one column chunk per column, made of pages. The file metadata is written after the data and locates every column chunk, so readers read the metadata first and then only the row groups and columns they need.",
+   "source_url": "https://parquet.apache.org/docs/file-format/",
+   "source_title": "Apache Parquet: File format",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "f6",
