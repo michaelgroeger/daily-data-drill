@@ -13,6 +13,14 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- Content sync: on launch (and when returning to the app) the app checks `content/manifest.json` online, downloads only the files whose checksum changed, verifies their sha256 and stores the complete new set in IndexedDB in one write. A toast reports what arrived ("12 new questions in PostgreSQL & SQL"). Offline, or if anything fails, the last good set keeps working.
+- *Check for updates* now also checks for new questions.
+
+### Changed
+- The service worker serves `content/` network-first (cache only as the offline fallback), so question updates no longer wait for an app update.
+- Retired questions leave the queue but keep their history.
+
 ## [0.1.0] - 2026-12-02
 
 First versioned release. Everything built so far:
