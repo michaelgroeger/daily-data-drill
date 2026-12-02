@@ -1,0 +1,114 @@
+{
+ "domain": "python",
+ "unit": "py_type",
+ "questions": [
+  {
+   "id": "py26",
+   "domain": "python",
+   "unit": "py_type",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Your function accepts anything with a .read() -> bytes method. How do you type that without forcing callers to inherit from a base class?",
+   "o": [
+    "Define a typing.Protocol with a read method (structural typing)",
+    "Use an abstract base class they must subclass",
+    "Use Any",
+    "Use TypedDict"
+   ],
+   "x": "Protocols (PEP 544) match any class that has the right methods, which is how \"duck typing\" is checked statically.",
+   "source_url": "https://docs.python.org/3/library/typing.html#typing.Protocol",
+   "source_title": "Python docs: typing.Protocol",
+   "draft": true
+  },
+  {
+   "id": "py27",
+   "domain": "python",
+   "unit": "py_type",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which is the Python 3.12+ syntax for a generic function?",
+   "o": [
+    "def first[T](xs: list[T]) -> T: …",
+    "def first<T>(xs: list<T>) -> T: …",
+    "T = TypeVar(\"T\") is the only way",
+    "def first(xs: list[T]) -> T with T undefined"
+   ],
+   "x": "PEP 695 added type parameter lists for functions and classes and the type statement for aliases. TypeVar still works for older versions.",
+   "source_url": "https://docs.python.org/3/reference/compound_stmts.html#type-params",
+   "source_title": "Python reference: Type parameter lists",
+   "draft": true
+  },
+  {
+   "id": "py28",
+   "domain": "python",
+   "unit": "py_type",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "def f(x: int) -> int is called as f(\"hi\"). What does the interpreter do?",
+   "o": [
+    "Nothing special: annotations are not enforced at runtime; a type checker like mypy or pyright would flag it",
+    "Raises TypeError before the call",
+    "Converts \"hi\" to int",
+    "Prints a warning"
+   ],
+   "x": "The runtime does not enforce annotations. Libraries such as pydantic can validate at runtime if you need it.",
+   "source_url": "https://docs.python.org/3/library/typing.html",
+   "source_title": "Python docs: typing",
+   "draft": true
+  },
+  {
+   "id": "py29",
+   "domain": "python",
+   "unit": "py_type",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "What changed about annotations in Python 3.14 (PEP 649/749)?",
+   "o": [
+    "They are evaluated lazily, when first accessed, so forward references work without quotes or from __future__ import annotations",
+    "They are now enforced at runtime",
+    "They are removed from __annotations__",
+    "They must be strings"
+   ],
+   "x": "Deferred evaluation removes most of the need for string annotations. annotationlib lets tools read annotations in different formats.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.14.html",
+   "source_title": "What's new in Python 3.14",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "py30",
+   "domain": "python",
+   "unit": "py_type",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does a t-string like t\"SELECT * FROM t WHERE id = {user_id}\" evaluate to (Python 3.14, PEP 750)?",
+   "o": [
+    "A string.templatelib.Template object that keeps the static parts and the values separately, so a library can escape them safely",
+    "A str, exactly like an f-string",
+    "A lazily evaluated f-string",
+    "A prepared SQL statement"
+   ],
+   "x": "Because you do not get a str, you cannot accidentally send interpolated user input straight to a database. A processing function decides how to combine the parts.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.14.html",
+   "source_title": "What's new in Python 3.14",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "py31",
+   "domain": "python",
+   "unit": "py_type",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Best way to type JSON-like dicts with known keys, such as {\"id\": 1, \"name\": \"x\"}?",
+   "o": [
+    "typing.TypedDict",
+    "dict[str, Any]",
+    "NamedTuple",
+    "Protocol"
+   ],
+   "x": "TypedDict keeps the runtime object a plain dict, but lets type checkers verify keys and value types. Required and NotRequired mark optional keys.",
+   "source_url": "https://docs.python.org/3/library/typing.html#typing.TypedDict",
+   "source_title": "Python docs: typing.TypedDict",
+   "draft": true
+  }
+ ]
+}

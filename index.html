@@ -118,12 +118,21 @@ pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-r
 </head>
 <body>
 <main id="app"></main>
-<script src="questions.js"></script>
-<script src="questions-pg.js"></script>
-<script src="questions-py.js"></script>
 <script>
-{
-const Q=window.QUESTIONS||[],TOP=window.TOPICS||{};
+(async()=>{
+// Content v2: content/manifest.json lists the files; content/units.json names the domains and units.
+const getJSON=async p=>{const r=await fetch('content/'+p);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+let Q,TOP={},DOM=[],UNIT_DOM={};
+try{
+ const [man,units]=await Promise.all([getJSON('manifest.json'),getJSON('units.json')]);
+ const files=await Promise.all(man.files.map(f=>getJSON(f.path)));
+ for(const [dk,d] of Object.entries(units.domains)){DOM.push([dk,d.title]);for(const [uk,u] of Object.entries(d.units)){TOP[uk]=u.title;UNIT_DOM[uk]=dk}}
+ // Internal short names: t=format, tp=unit, lv=difficulty, s=source_url, st=source_title
+ Q=files.flatMap(f=>f.questions).filter(q=>!q.retired).map(q=>({...q,t:q.format,tp:q.unit,lv:q.difficulty,s:q.source_url,st:q.source_title}));
+}catch(e){
+ document.getElementById('app').innerHTML='<p style="padding:24px">Could not load the question files. Open the app once while online, then try again.<br><small>'+String(e.message).replace(/[<>&]/g,'')+'</small></p>';
+ return;
+}
 const BY=Object.fromEntries(Q.map(q=>[q.id,q]));
 const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
@@ -151,9 +160,8 @@ function grade(id,ok){const c=S.cards[id]||{b:0,n:0,ok:0};c.b=ok?Math.min(c.b+1,
  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;bump();if(S.daily&&S.daily.id===id&&S.daily.d===today())S.daily.done=true;save()}
 const mastered=id=>(card(id)?.b||0)>=3;
 const lvDots=n=>'●'.repeat(n)+'○'.repeat(3-n);
-const deeper=q=>q.s||'https://www.google.com/search?q='+encodeURIComponent(q.k||q.q);
-const DOM=[['lake','Databricks & lakehouse'],['pg','PostgreSQL & SQL'],['py','Python']];
-const domOf=tp=>tp.startsWith('pg_')?'pg':tp.startsWith('py_')?'py':'lake';
+const deeper=q=>q.s||'https://www.google.com/search?q='+encodeURIComponent(q.q);
+const domOf=tp=>UNIT_DOM[tp];
 
 /* ---------- home ---------- */
 function home(){ses=null;cur=null;
@@ -273,7 +281,7 @@ document.addEventListener('keydown',e=>{if(!cur||e.target.tagName==='SELECT'||e.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ses)home()});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 home();
-}
+})();
 </script>
 </body>
 </html>

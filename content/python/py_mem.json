@@ -1,0 +1,96 @@
+{
+ "domain": "python",
+ "unit": "py_mem",
+ "questions": [
+  {
+   "id": "py32",
+   "domain": "python",
+   "unit": "py_mem",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How does CPython free memory?",
+   "o": [
+    "Reference counting frees most objects immediately; a cyclic garbage collector (gc module) handles reference cycles",
+    "Only a periodic tracing garbage collector",
+    "Manual free() calls",
+    "Only when the process exits"
+   ],
+   "x": "Objects in reference cycles (a → b → a) never reach a zero refcount, so the gc module finds and collects them.",
+   "source_url": "https://docs.python.org/3/library/gc.html",
+   "source_title": "Python docs: gc",
+   "draft": true
+  },
+  {
+   "id": "py33",
+   "domain": "python",
+   "unit": "py_mem",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "You create 10 million small record objects. What does @dataclass(slots=True) give you?",
+   "o": [
+    "No per-instance __dict__, so noticeably less memory and slightly faster attribute access",
+    "Immutability",
+    "Automatic JSON serialization",
+    "Thread safety"
+   ],
+   "x": "__slots__ fixes the attribute set; the trade-off is that you cannot add new attributes dynamically. frozen=True is a separate option for immutability.",
+   "source_url": "https://docs.python.org/3/library/dataclasses.html",
+   "source_title": "Python docs: dataclasses",
+   "draft": true
+  },
+  {
+   "id": "py34",
+   "domain": "python",
+   "unit": "py_mem",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What happens when you assign to a field of a @dataclass(frozen=True) instance?",
+   "o": [
+    "dataclasses.FrozenInstanceError is raised",
+    "The value changes",
+    "A copy is created with the new value",
+    "Nothing; the assignment is ignored silently"
+   ],
+   "x": "Frozen dataclasses (with the default eq=True) are also hashable. Use dataclasses.replace() to create a modified copy.",
+   "source_url": "https://docs.python.org/3/library/dataclasses.html#frozen-instances",
+   "source_title": "Python docs: Frozen instances",
+   "draft": true
+  },
+  {
+   "id": "py35",
+   "domain": "python",
+   "unit": "py_mem",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Most efficient way to build one string from 1 million pieces?",
+   "o": [
+    "\"\".join(pieces)",
+    "s += piece in a loop",
+    "reduce(lambda a, b: a + b, pieces)",
+    "sum(pieces, \"\")"
+   ],
+   "x": "Strings are immutable, so repeated concatenation can copy over and over (quadratic in the worst case). join computes the size once.",
+   "source_url": "https://docs.python.org/3/faq/programming.html#what-is-the-most-efficient-way-to-concatenate-many-strings-together",
+   "source_title": "Python FAQ: Concatenating many strings",
+   "draft": true
+  },
+  {
+   "id": "py36",
+   "domain": "python",
+   "unit": "py_mem",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "You check \"if user_id in allowed\" 1 million times against 100,000 ids. Which container should allowed be?",
+   "o": [
+    "set (average O(1) membership)",
+    "list (O(n) per check)",
+    "tuple",
+    "str"
+   ],
+   "x": "Hash-based containers make membership checks constant time on average. That turns about 10^11 comparisons into about 10^6 hash lookups.",
+   "source_url": "https://wiki.python.org/moin/TimeComplexity",
+   "source_title": "Python wiki: Time complexity",
+   "draft": true
+  }
+ ]
+}

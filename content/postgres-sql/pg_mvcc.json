@@ -1,0 +1,114 @@
+{
+ "domain": "postgres-sql",
+ "unit": "pg_mvcc",
+ "questions": [
+  {
+   "id": "pg21",
+   "domain": "postgres-sql",
+   "unit": "pg_mvcc",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What happens physically when you UPDATE a row in PostgreSQL?",
+   "o": [
+    "A new row version is written; the old version stays as a dead tuple until vacuum removes it",
+    "The row is overwritten in place",
+    "The page is locked until COMMIT, blocking readers",
+    "The old version is moved to an undo log"
+   ],
+   "x": "This is MVCC: readers keep seeing the old version through their snapshot, so readers and writers do not block each other. The cost is dead tuples that vacuum must clean up.",
+   "source_url": "https://www.postgresql.org/docs/current/mvcc-intro.html",
+   "source_title": "PostgreSQL docs: MVCC introduction",
+   "draft": true
+  },
+  {
+   "id": "pg22",
+   "domain": "postgres-sql",
+   "unit": "pg_mvcc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How do plain VACUUM and VACUUM FULL differ?",
+   "o": [
+    "VACUUM makes dead space reusable without an exclusive lock and usually does not shrink the file; VACUUM FULL rewrites the table under an ACCESS EXCLUSIVE lock and returns space to the OS",
+    "They are the same; FULL just also runs ANALYZE",
+    "VACUUM FULL can run concurrently with writes",
+    "Plain VACUUM returns all free space to the operating system"
+   ],
+   "x": "Autovacuum runs plain VACUUM. Use the rewriting variant only for heavy bloat, and plan for the lock (or use REPACK (CONCURRENTLY) in PostgreSQL 19).",
+   "source_url": "https://www.postgresql.org/docs/current/routine-vacuuming.html",
+   "source_title": "PostgreSQL docs: Routine vacuuming",
+   "draft": true
+  },
+  {
+   "id": "pg23",
+   "domain": "postgres-sql",
+   "unit": "pg_mvcc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "PostgreSQL 19 adds REPACK. What does REPACK (CONCURRENTLY) do?",
+   "o": [
+    "Rebuilds a table to reclaim space without blocking reads and writes to it",
+    "Compresses WAL files",
+    "Rebuilds only indexes",
+    "Moves the table to another tablespace"
+   ],
+   "x": "REPACK \"reclaims disk space and reorganizes table contents\" and replaces VACUUM FULL and CLUSTER. The CONCURRENTLY option avoids the long exclusive lock; before that you needed an extension such as pg_repack.",
+   "source_url": "https://www.postgresql.org/docs/release/19.0/",
+   "source_title": "PostgreSQL 19 release notes",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "pg24",
+   "domain": "postgres-sql",
+   "unit": "pg_mvcc",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Why is turning autovacuum off dangerous even for an insert-only table?",
+   "o": [
+    "Transaction IDs are 32-bit; old rows must be frozen or the cluster eventually stops accepting writes to prevent wraparound",
+    "Insert-only tables never need vacuum, so it is safe",
+    "Autovacuum also creates indexes",
+    "Without autovacuum, INSERT gets slower each time"
+   ],
+   "x": "Vacuum freezes old tuples so their XIDs can be reused. If freezing falls too far behind, PostgreSQL forces aggressive anti-wraparound vacuums and ultimately refuses new XIDs.",
+   "source_url": "https://www.postgresql.org/docs/current/routine-vacuuming.html#VACUUM-FOR-WRAPAROUND",
+   "source_title": "PostgreSQL docs: Preventing transaction ID wraparound",
+   "draft": true
+  },
+  {
+   "id": "pg25",
+   "domain": "postgres-sql",
+   "unit": "pg_mvcc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A connection sits \"idle in transaction\" for 6 hours. What does it do to the database?",
+   "o": [
+    "It holds back the oldest visible snapshot, so vacuum cannot remove dead tuples anywhere it could still see, and bloat grows",
+    "Nothing; idle sessions use no resources",
+    "It blocks all other writes",
+    "It forces checkpoints every minute"
+   ],
+   "x": "Set idle_in_transaction_session_timeout and keep transactions short. Long-running transactions and abandoned replication slots are the classic causes of bloat.",
+   "source_url": "https://www.postgresql.org/docs/current/runtime-config-client.html",
+   "source_title": "PostgreSQL docs: Client connection defaults (idle_in_transaction_session_timeout)",
+   "draft": true
+  },
+  {
+   "id": "pg26",
+   "domain": "postgres-sql",
+   "unit": "pg_mvcc",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "When can PostgreSQL do a HOT (heap-only tuple) update?",
+   "o": [
+    "When no indexed column changes and the new version fits on the same page",
+    "When the table has no primary key",
+    "Only for UPDATEs inside a serializable transaction",
+    "When the row is smaller than 2 kB"
+   ],
+   "x": "HOT updates skip creating new index entries, which cuts index bloat and write load. A lower fillfactor leaves room on pages for them.",
+   "source_url": "https://www.postgresql.org/docs/current/storage-hot.html",
+   "source_title": "PostgreSQL docs: Heap-only tuples (HOT)",
+   "draft": true
+  }
+ ]
+}

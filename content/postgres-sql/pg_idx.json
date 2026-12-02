@@ -1,0 +1,144 @@
+{
+ "domain": "postgres-sql",
+ "unit": "pg_idx",
+ "questions": [
+  {
+   "id": "pg8",
+   "domain": "postgres-sql",
+   "unit": "pg_idx",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the PostgreSQL index type to its best use.",
+   "p": [
+    [
+     "B-tree",
+     "Equality, ranges and sorting on ordinary scalar columns (the default)"
+    ],
+    [
+     "GIN",
+     "jsonb containment, arrays and full-text search"
+    ],
+    [
+     "BRIN",
+     "Very large tables whose values follow physical order, like append-only timestamps"
+    ],
+    [
+     "GiST",
+     "Overlap and nearest-neighbour searches on ranges and geometry; exclusion constraints"
+    ]
+   ],
+   "x": "BRIN stores a summary per block range, so it is tiny but only helps when values correlate with physical order. Hash indexes exist too but only support equality.",
+   "source_url": "https://www.postgresql.org/docs/current/indexes-types.html",
+   "source_title": "PostgreSQL docs: Index types",
+   "draft": true
+  },
+  {
+   "id": "pg9",
+   "domain": "postgres-sql",
+   "unit": "pg_idx",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Queries filter WHERE customer_id = $1 AND created_at >= $2. Which index serves them best?",
+   "o": [
+    "(customer_id, created_at)",
+    "(created_at, customer_id)",
+    "Two separate single-column indexes, always",
+    "(created_at) only"
+   ],
+   "x": "Put equality columns first and the range column last. Then the matching entries are one contiguous slice of the index. With the range column first, the index has to scan every customer in the date range.",
+   "source_url": "https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys",
+   "source_title": "Use The Index, Luke: Concatenated keys",
+   "draft": true
+  },
+  {
+   "id": "pg10",
+   "domain": "postgres-sql",
+   "unit": "pg_idx",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "There is an index on (region, created_at) and a query filters only on created_at. What did PostgreSQL 18 change?",
+   "o": [
+    "A skip scan can use the multicolumn B-tree even without an = condition on the leading column, which helps most when region has few distinct values",
+    "Nothing; leading columns must still be constrained",
+    "PostgreSQL 18 reorders index columns automatically",
+    "It now builds a hidden single-column index"
+   ],
+   "x": "Skip scan lookups \"improve execution time for queries that omit an = condition on one or more prefix index columns\". The fewer distinct values the skipped column has, the better. Column order still matters for most workloads.",
+   "source_url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
+   "source_title": "PostgreSQL 18 release announcement",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "pg11",
+   "domain": "postgres-sql",
+   "unit": "pg_idx",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What is true about CREATE INDEX CONCURRENTLY?",
+   "o": [
+    "It avoids blocking writes, but cannot run inside a transaction block, and a failure leaves an INVALID index you must drop",
+    "It is faster than a normal CREATE INDEX",
+    "It blocks reads but not writes",
+    "It can be rolled back like any DDL"
+   ],
+   "x": "It does more work in several passes so that writes can continue. Check for invalid indexes after a failure (pg_index.indisvalid) and drop or rebuild them.",
+   "source_url": "https://www.postgresql.org/docs/current/sql-createindex.html",
+   "source_title": "PostgreSQL docs: CREATE INDEX",
+   "draft": true
+  },
+  {
+   "id": "pg12",
+   "domain": "postgres-sql",
+   "unit": "pg_idx",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Queries use WHERE lower(email) = lower($1). An index on email is not used. Fix?",
+   "o": [
+    "Create an expression index on (lower(email))",
+    "Add a partial index WHERE email IS NOT NULL",
+    "Increase work_mem",
+    "Use a hash index on email"
+   ],
+   "x": "An index only matches the exact expression it was built on. Alternatives are the citext type or a case-insensitive collation.",
+   "source_url": "https://www.postgresql.org/docs/current/indexes-expressional.html",
+   "source_title": "PostgreSQL docs: Indexes on expressions",
+   "draft": true
+  },
+  {
+   "id": "pg13",
+   "domain": "postgres-sql",
+   "unit": "pg_idx",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A tickets table has 50 M rows, but queries only look at the 20 k rows with status = 'open'. Best index?",
+   "o": [
+    "A partial index: CREATE INDEX … ON tickets (created_at) WHERE status = 'open'",
+    "A BRIN index on status",
+    "A full index on status",
+    "No index; use a sequential scan"
+   ],
+   "x": "A partial index only contains the rows that match its predicate, so it stays small and cheap to maintain. Queries must include the same condition for the planner to use it.",
+   "source_url": "https://www.postgresql.org/docs/current/indexes-partial.html",
+   "source_title": "PostgreSQL docs: Partial indexes",
+   "draft": true
+  },
+  {
+   "id": "pg14",
+   "domain": "postgres-sql",
+   "unit": "pg_idx",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why are UUIDv7 primary keys friendlier to B-tree indexes than random UUIDv4?",
+   "o": [
+    "They are timestamp-ordered, so new keys land near the right edge of the index instead of on random pages",
+    "They are shorter than UUIDv4",
+    "They are stored as integers",
+    "They cannot collide"
+   ],
+   "x": "Random keys touch random index pages, which hurts caching and causes page splits everywhere. PostgreSQL 18 added uuidv7() natively; uuidv4() is an alias for gen_random_uuid(). Note that v7 leaks the creation time.",
+   "source_url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
+   "source_title": "PostgreSQL 18 release announcement",
+   "verified_at": "2026-12-02"
+  }
+ ]
+}

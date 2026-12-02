@@ -1,0 +1,153 @@
+{
+ "domain": "postgres-sql",
+ "unit": "pg_tx",
+ "questions": [
+  {
+   "id": "pg27",
+   "domain": "postgres-sql",
+   "unit": "pg_tx",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is PostgreSQL's default transaction isolation level?",
+   "o": [
+    "Read Committed",
+    "Repeatable Read",
+    "Serializable",
+    "Read Uncommitted"
+   ],
+   "x": "In Read Committed, each statement sees a snapshot taken when that statement starts, so two SELECTs in one transaction can see different data.",
+   "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+   "source_title": "PostgreSQL docs: Transaction isolation",
+   "draft": true
+  },
+  {
+   "id": "pg28",
+   "domain": "postgres-sql",
+   "unit": "pg_tx",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the isolation level to how PostgreSQL implements it.",
+   "p": [
+    [
+     "Read Uncommitted",
+     "Behaves exactly like Read Committed (no dirty reads)"
+    ],
+    [
+     "Read Committed",
+     "New snapshot for every statement"
+    ],
+    [
+     "Repeatable Read",
+     "One snapshot for the whole transaction (snapshot isolation)"
+    ],
+    [
+     "Serializable",
+     "Snapshot isolation plus conflict detection; may abort with a serialization failure"
+    ]
+   ],
+   "x": "PostgreSQL never allows dirty reads. Its Repeatable Read is stricter than the SQL standard requires (no phantoms) but still allows write skew.",
+   "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+   "source_title": "PostgreSQL docs: Transaction isolation",
+   "draft": true
+  },
+  {
+   "id": "pg29",
+   "domain": "postgres-sql",
+   "unit": "pg_tx",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A Serializable transaction fails with SQLSTATE 40001. What should the application do?",
+   "o": [
+    "Retry the whole transaction from the start",
+    "Ignore it; the data was committed anyway",
+    "Retry only the last statement",
+    "Switch the session to Read Committed and continue"
+   ],
+   "x": "Serializable Snapshot Isolation aborts one transaction when it detects a dangerous pattern. Correct apps wrap serializable transactions in a retry loop.",
+   "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html#XACT-SERIALIZABLE",
+   "source_title": "PostgreSQL docs: Serializable isolation level",
+   "draft": true
+  },
+  {
+   "id": "pg30",
+   "domain": "postgres-sql",
+   "unit": "pg_tx",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Two on-call doctors each check \"is someone else on call?\" and both go off call in parallel transactions. Under which PostgreSQL isolation level can this write skew happen?",
+   "o": [
+    "Repeatable Read (and Read Committed), but not Serializable",
+    "Only Read Uncommitted",
+    "Only Serializable",
+    "None; PostgreSQL prevents write skew at every level"
+   ],
+   "x": "Each transaction reads a consistent snapshot and writes a different row, so snapshot isolation sees no conflict. Serializable (SSI) detects the read/write dependency and aborts one. Alternatives are SELECT … FOR UPDATE or a constraint.",
+   "source_url": "https://jepsen.io/consistency/models/snapshot-isolation",
+   "source_title": "Jepsen: Snapshot isolation",
+   "draft": true
+  },
+  {
+   "id": "pg31",
+   "domain": "postgres-sql",
+   "unit": "pg_tx",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Several workers pull jobs from a jobs table. Which query lets each grab a different job without waiting on each other?",
+   "code": "SELECT id FROM jobs\nWHERE status = 'queued'\nORDER BY id\nLIMIT 1\nFOR UPDATE ____;",
+   "o": [
+    "SKIP LOCKED",
+    "NOWAIT",
+    "SHARE",
+    "OF jobs"
+   ],
+   "x": "SKIP LOCKED skips rows another transaction already locked, which is the standard Postgres queue pattern. NOWAIT would error instead of skipping.",
+   "source_url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE",
+   "source_title": "PostgreSQL docs: SELECT … FOR UPDATE / SKIP LOCKED",
+   "draft": true
+  },
+  {
+   "id": "pg32",
+   "domain": "postgres-sql",
+   "unit": "pg_tx",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Which PostgreSQL 19 feature gives an atomic \"get or create\" that returns the existing row on conflict?",
+   "o": [
+    "INSERT … ON CONFLICT DO SELECT … RETURNING",
+    "INSERT … ON CONFLICT DO NOTHING RETURNING (always returned the existing row)",
+    "MERGE … WHEN MATCHED THEN RETURN",
+    "UPSERT … RETURNING EXISTING"
+   ],
+   "x": "ON CONFLICT DO NOTHING returns nothing for the conflicting row, so you needed a second SELECT. PostgreSQL 19 lets \"conflicting rows … be returned, and optionally locked with FOR UPDATE/SHARE\".",
+   "source_url": "https://www.postgresql.org/docs/release/19.0/",
+   "source_title": "PostgreSQL 19 release notes",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "pg54",
+   "domain": "postgres-sql",
+   "unit": "pg_tx",
+   "format": "mat",
+   "difficulty": 3,
+   "q": "Match the anomaly to the PostgreSQL isolation level that first prevents it.",
+   "p": [
+    [
+     "Dirty read",
+     "Prevented at every level in PostgreSQL"
+    ],
+    [
+     "Non-repeatable read",
+     "Repeatable Read"
+    ],
+    [
+     "Write skew (serialization anomaly)",
+     "Serializable"
+    ]
+   ],
+   "x": "The SQL standard allows dirty reads in Read Uncommitted, but PostgreSQL never does. Its Repeatable Read also prevents phantom reads, which the standard does not require.",
+   "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+   "source_title": "PostgreSQL docs: Transaction isolation",
+   "draft": true
+  }
+ ]
+}

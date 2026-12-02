@@ -1,0 +1,166 @@
+{
+ "domain": "python",
+ "unit": "py_model",
+ "questions": [
+  {
+   "id": "py1",
+   "domain": "python",
+   "unit": "py_model",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does this print?",
+   "code": "def add(x, acc=[]):\n    acc.append(x)\n    return acc\n\nadd(1)\nprint(add(2))",
+   "o": [
+    "[1, 2]",
+    "[2]",
+    "[1]",
+    "TypeError"
+   ],
+   "x": "Default values are evaluated once, when the function is defined, so every call shares the same list. Use acc=None and create the list inside the function.",
+   "source_url": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values",
+   "source_title": "Python tutorial: Default argument values",
+   "draft": true
+  },
+  {
+   "id": "py2",
+   "domain": "python",
+   "unit": "py_model",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does this print?",
+   "code": "a = [1, 2]\nb = [1, 2]\nprint(a == b, a is b)",
+   "o": [
+    "True False",
+    "True True",
+    "False False",
+    "False True"
+   ],
+   "x": "== compares values; is compares identity (the same object). Use is only for singletons like None. Small-int and string caching are CPython implementation details, so never rely on is for them.",
+   "source_url": "https://docs.python.org/3/reference/expressions.html#is-not",
+   "source_title": "Python reference: Identity comparisons",
+   "draft": true
+  },
+  {
+   "id": "py3",
+   "domain": "python",
+   "unit": "py_model",
+   "format": "ord",
+   "difficulty": 1,
+   "q": "Order the scopes Python searches when it looks up a name (LEGB).",
+   "it": [
+    "Local (the current function)",
+    "Enclosing function scopes",
+    "Global (module)",
+    "Built-ins"
+   ],
+   "x": "Assignment inside a function makes a name local unless it is declared global or nonlocal.",
+   "source_url": "https://docs.python.org/3/reference/executionmodel.html#resolution-of-names",
+   "source_title": "Python reference: Resolution of names",
+   "draft": true
+  },
+  {
+   "id": "py4",
+   "domain": "python",
+   "unit": "py_model",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What happens when you call f()?",
+   "code": "count = 0\n\ndef f():\n    count += 1\n    return count",
+   "o": [
+    "UnboundLocalError: the assignment makes count local, and it is read before being set",
+    "It returns 1",
+    "It returns 0",
+    "NameError: count is not defined"
+   ],
+   "x": "Because count is assigned in f, the compiler treats it as local everywhere in f. Declare global count (or better, pass and return the value).",
+   "source_url": "https://docs.python.org/3/faq/programming.html#why-am-i-getting-an-unboundlocalerror-when-the-variable-has-a-value",
+   "source_title": "Python FAQ: UnboundLocalError",
+   "draft": true
+  },
+  {
+   "id": "py5",
+   "domain": "python",
+   "unit": "py_model",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Do regular dicts keep insertion order?",
+   "o": [
+    "Yes, it is a language guarantee since Python 3.7",
+    "Only in CPython, as an implementation detail",
+    "No; use OrderedDict",
+    "Only for string keys"
+   ],
+   "x": "OrderedDict is still useful for its extra methods (move_to_end, order-sensitive equality), but not needed just to keep order.",
+   "source_url": "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict",
+   "source_title": "Python docs: dict",
+   "draft": true
+  },
+  {
+   "id": "py6",
+   "domain": "python",
+   "unit": "py_model",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "A class defines __eq__ but not __hash__. What happens when you put an instance in a set?",
+   "o": [
+    "TypeError: unhashable type; defining __eq__ sets __hash__ to None",
+    "It works and uses id() for hashing",
+    "It works and uses __eq__ for hashing",
+    "It works only if the class is frozen"
+   ],
+   "x": "Objects that compare equal must hash equal, so Python removes the inherited identity hash. Define __hash__ from the same fields as __eq__, or use @dataclass(frozen=True).",
+   "source_url": "https://docs.python.org/3/reference/datamodel.html#object.__hash__",
+   "source_title": "Python reference: object.__hash__",
+   "draft": true
+  },
+  {
+   "id": "py7",
+   "domain": "python",
+   "unit": "py_model",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "import copy\na = [[1], [2]]\nb = copy.copy(a)\nb[0].append(9)\nprint(a)",
+   "o": [
+    "[[1, 9], [2]]",
+    "[[1], [2]]",
+    "[[1], [2], [9]]",
+    "[[9], [2]]"
+   ],
+   "x": "A shallow copy creates a new outer list but shares the inner objects. copy.deepcopy copies them recursively.",
+   "source_url": "https://docs.python.org/3/library/copy.html",
+   "source_title": "Python docs: copy",
+   "draft": true
+  },
+  {
+   "id": "py49",
+   "domain": "python",
+   "unit": "py_model",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the special method to the syntax that calls it.",
+   "p": [
+    [
+     "__len__",
+     "len(obj)"
+    ],
+    [
+     "__getitem__",
+     "obj[key]"
+    ],
+    [
+     "__contains__",
+     "x in obj"
+    ],
+    [
+     "__call__",
+     "obj(...)"
+    ]
+   ],
+   "x": "Implementing these lets your own classes behave like built-in containers and functions. Without __contains__, the in operator falls back to iterating.",
+   "source_url": "https://docs.python.org/3/reference/datamodel.html#special-method-names",
+   "source_title": "Python reference: Special method names",
+   "draft": true
+  }
+ ]
+}

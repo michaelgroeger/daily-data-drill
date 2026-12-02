@@ -1,0 +1,230 @@
+{
+ "domain": "databricks",
+ "unit": "delta",
+ "questions": [
+  {
+   "id": "d1",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What gives a Delta table ACID guarantees on plain object storage?",
+   "o": [
+    "An ordered transaction log (_delta_log) with optimistic concurrency control",
+    "Row-level locks held in the Hive metastore",
+    "Checksums in each Parquet file footer",
+    "A ZooKeeper ensemble coordinating writers"
+   ],
+   "x": "Every commit is an atomic JSON entry in _delta_log. Readers see a consistent snapshot by replaying the log; writers use optimistic concurrency and fail on conflicting commits instead of taking locks.",
+   "draft": true
+  },
+  {
+   "id": "d2",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which query reads a Delta table exactly as it was at version 12?",
+   "o": [
+    "SELECT * FROM sales VERSION AS OF 12",
+    "SELECT * FROM sales WHERE _version = 12",
+    "SELECT * FROM sales SNAPSHOT 12",
+    "SELECT * FROM history(sales, 12)"
+   ],
+   "x": "Time travel uses VERSION AS OF n or TIMESTAMP AS OF ts. DESCRIBE HISTORY shows which versions exist.",
+   "draft": true
+  },
+  {
+   "id": "d3",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "You run VACUUM with the default retention. What do you lose?",
+   "o": [
+    "Time travel to versions whose data files were older than 7 days and no longer referenced",
+    "The transaction log entries of the last 7 days",
+    "All table history; DESCRIBE HISTORY becomes empty",
+    "Nothing until you also run OPTIMIZE"
+   ],
+   "x": "VACUUM deletes data files that are no longer referenced by the current table state and are older than the retention threshold (default 7 days). Time travel to versions that needed those files then fails, even if log entries still exist (logs are kept 30 days by default).",
+   "draft": true
+  },
+  {
+   "id": "d4",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why does Delta periodically write checkpoint files into _delta_log?",
+   "o": [
+    "So readers can rebuild table state from one Parquet checkpoint instead of replaying every JSON commit",
+    "To back up data files to a second storage account",
+    "To lock the table while OPTIMIZE runs",
+    "To store the Z-order curve for each file"
+   ],
+   "x": "A checkpoint aggregates the table state up to a version (by default every 10 commits). Readers start from the latest checkpoint and replay only the newer JSON commits.",
+   "draft": true
+  },
+  {
+   "id": "d5",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "With deletion vectors enabled, what happens on a DELETE that touches one row in a 1 GB file?",
+   "o": [
+    "The row is marked deleted in a small side file; the Parquet file is not rewritten right away",
+    "The whole 1 GB file is rewritten without the row",
+    "The row is set to NULL in place inside the Parquet file",
+    "The delete is queued until the next VACUUM"
+   ],
+   "x": "Deletion vectors are merge-on-read: rows are soft-deleted in a bitmap and filtered at read time. Files are physically rewritten later (for example by OPTIMIZE or REORG ... APPLY (PURGE)).",
+   "draft": true
+  },
+  {
+   "id": "d6",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A MERGE fails with \"multiple source rows matched and attempted to modify the same target row\". Best fix?",
+   "o": [
+    "Deduplicate the source on the merge key (for example keep the latest row per key) before MERGE",
+    "Add WHEN NOT MATCHED BY SOURCE",
+    "Run OPTIMIZE on the target first",
+    "Switch the target to append-only"
+   ],
+   "x": "MERGE needs at most one source row per target row, otherwise the update is ambiguous. Deduplicate with a window function (ROW_NUMBER over key ORDER BY ts DESC) first.",
+   "draft": true
+  },
+  {
+   "id": "d7",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "An append fails because the DataFrame has a new column. Which write option adds the column to the table?",
+   "o": [
+    "mergeSchema = true",
+    "overwriteSchema = true",
+    "inferSchema = true",
+    "spark.sql.caseSensitive = true"
+   ],
+   "x": "Schema enforcement rejects mismatches by default. mergeSchema evolves the schema by adding new columns. overwriteSchema is for replacing the schema during an overwrite.",
+   "draft": true
+  },
+  {
+   "id": "d8",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "In Change Data Feed output, an UPDATE produces which _change_type values?",
+   "o": [
+    "update_preimage and update_postimage",
+    "update only",
+    "delete followed by insert",
+    "modified"
+   ],
+   "x": "CDF emits insert, delete, update_preimage (old row) and update_postimage (new row). Enable it with delta.enableChangeDataFeed = true and read it with table_changes() or readChangeFeed.",
+   "draft": true
+  },
+  {
+   "id": "d9",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which constraints does Delta actually enforce on write?",
+   "o": [
+    "NOT NULL and CHECK",
+    "PRIMARY KEY and FOREIGN KEY",
+    "UNIQUE and PRIMARY KEY",
+    "All of them, if the table is managed"
+   ],
+   "x": "NOT NULL and CHECK constraints are enforced and reject bad writes. Primary and foreign keys in Unity Catalog are informational; the optimizer can use them (RELY), but uniqueness is not enforced.",
+   "draft": true
+  },
+  {
+   "id": "d10",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "A bad job overwrote a table an hour ago. Fastest way to roll the table back?",
+   "o": [
+    "RESTORE TABLE t TO VERSION AS OF <previous version>",
+    "VACUUM t RETAIN 1 HOURS",
+    "DROP TABLE t and UNDROP it",
+    "Re-run the job with mergeSchema"
+   ],
+   "x": "RESTORE writes a new commit that brings back the earlier state. It is itself recorded in history, so it can be undone too.",
+   "draft": true
+  },
+  {
+   "id": "d11",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Two jobs update the same files of a Delta table at the same time. What happens?",
+   "o": [
+    "The first commit wins; the second detects the conflict at commit time and fails (it can be retried)",
+    "Both succeed and rows are merged",
+    "The second job waits on a lock until the first finishes",
+    "The table is corrupted until you run FSCK"
+   ],
+   "x": "Optimistic concurrency: each writer checks commits made since it started. If those touched the same data, it throws a concurrent modification exception. Row-level concurrency with deletion vectors reduces such conflicts.",
+   "draft": true
+  },
+  {
+   "id": "d12",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does DROP TABLE do to an external table?",
+   "o": [
+    "Removes the table from the catalog; the data files stay in storage",
+    "Deletes metadata and data immediately",
+    "Deletes data but keeps the schema",
+    "Fails unless you VACUUM first"
+   ],
+   "x": "For external tables you own the storage path, so drop only removes metadata. For Unity Catalog managed tables, Databricks deletes the data (UNDROP is possible for a limited window).",
+   "draft": true
+  },
+  {
+   "id": "d13",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does a SHALLOW CLONE copy?",
+   "o": [
+    "Only metadata; it points at the source table's data files",
+    "Data files and metadata",
+    "Only the latest data files, without history",
+    "Nothing until the first write"
+   ],
+   "x": "Shallow clones are cheap and good for tests, but they depend on the source files (VACUUM on the source can break them). DEEP CLONE copies the data too.",
+   "draft": true
+  },
+  {
+   "id": "d14",
+   "domain": "databricks",
+   "unit": "delta",
+   "format": "ord",
+   "difficulty": 3,
+   "q": "Put the steps of a Delta write commit in order.",
+   "it": [
+    "Record the table version the transaction starts from",
+    "Write the new Parquet data files",
+    "Check commits made since the start version for conflicts",
+    "Atomically write the next JSON entry in _delta_log"
+   ],
+   "x": "Data files are written first and are invisible until the commit. At commit time the writer checks for conflicting commits and then tries to create the next log entry atomically; if another writer took that version number, it re-checks and retries.",
+   "draft": true
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "domain": "python",
+ "unit": "py_deco",
+ "questions": [
+  {
+   "id": "py13",
+   "domain": "python",
+   "unit": "py_deco",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is @timer above def load(): … equivalent to?",
+   "o": [
+    "load = timer(load)",
+    "load = load(timer)",
+    "timer is called every time load is called, and load is unchanged",
+    "load.timer = True"
+   ],
+   "x": "A decorator is just a callable applied at definition time. Whatever it returns replaces the function.",
+   "source_url": "https://docs.python.org/3/glossary.html#term-decorator",
+   "source_title": "Python glossary: decorator",
+   "draft": true
+  },
+  {
+   "id": "py14",
+   "domain": "python",
+   "unit": "py_deco",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why use functools.wraps in a decorator's wrapper function?",
+   "o": [
+    "It copies __name__, __doc__ and other metadata from the wrapped function, so logs, help() and tools see the original",
+    "It makes the wrapper faster",
+    "It is required for the decorator to work at all",
+    "It caches results"
+   ],
+   "x": "Without it, every decorated function looks like \"wrapper\". It also sets __wrapped__, so tools can reach the original function.",
+   "source_url": "https://docs.python.org/3/library/functools.html#functools.wraps",
+   "source_title": "Python docs: functools.wraps",
+   "draft": true
+  },
+  {
+   "id": "py15",
+   "domain": "python",
+   "unit": "py_deco",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "You want @retry(times=3). How many levels of functions do you need?",
+   "o": [
+    "Three: retry(times) returns a decorator, which returns the wrapper",
+    "Two: the decorator and the wrapper",
+    "One: the wrapper reads times from a global",
+    "Four: one per argument"
+   ],
+   "x": "@retry(times=3) first calls retry(times=3); the result is then applied as the decorator. That is why decorators with arguments have an extra outer layer.",
+   "source_url": "https://docs.python.org/3/reference/compound_stmts.html#function-definitions",
+   "source_title": "Python reference: Function definitions (decorators)",
+   "draft": true
+  },
+  {
+   "id": "py16",
+   "domain": "python",
+   "unit": "py_deco",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "In a class-based context manager, what happens if __exit__ returns True?",
+   "o": [
+    "The exception raised inside the with block is suppressed",
+    "The exception is re-raised twice",
+    "The with block runs again",
+    "Nothing; the return value is ignored"
+   ],
+   "x": "Returning a true value tells Python the exception was handled. Return None/False to let it propagate; suppressing by accident hides bugs.",
+   "source_url": "https://docs.python.org/3/reference/datamodel.html#context-managers",
+   "source_title": "Python reference: With statement context managers",
+   "draft": true
+  },
+  {
+   "id": "py17",
+   "domain": "python",
+   "unit": "py_deco",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "With @contextlib.contextmanager, how do you make sure cleanup runs when the with block raises?",
+   "o": [
+    "Put the yield inside try … finally and do the cleanup in finally",
+    "Cleanup after yield always runs, even on exceptions",
+    "Return True after yield",
+    "Use except: pass around the with block"
+   ],
+   "x": "An exception in the with block is re-raised at the yield. Without try/finally, the code after yield is skipped.",
+   "source_url": "https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager",
+   "source_title": "Python docs: contextlib.contextmanager",
+   "draft": true
+  },
+  {
+   "id": "py18",
+   "domain": "python",
+   "unit": "py_deco",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "@functools.cache on def f(items) fails when called with a list. Why?",
+   "o": [
+    "Arguments are used as dict keys, so they must be hashable; lists are not",
+    "cache only works on methods",
+    "cache needs a maxsize",
+    "Lists are copied, which is not allowed"
+   ],
+   "x": "Pass a tuple instead. lru_cache(maxsize=…) also bounds memory, while cache is unbounded.",
+   "source_url": "https://docs.python.org/3/library/functools.html#functools.lru_cache",
+   "source_title": "Python docs: functools.lru_cache",
+   "draft": true
+  },
+  {
+   "id": "py50",
+   "domain": "python",
+   "unit": "py_deco",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Order what happens in: with open(path) as f: body",
+   "it": [
+    "Evaluate open(path) to get the context manager",
+    "Call its __enter__() and bind the result to f",
+    "Run the body",
+    "Call __exit__() with the exception details, or None if there was no exception"
+   ],
+   "x": "__exit__ runs even when the body raises, which is what makes with blocks safe for files, locks and transactions.",
+   "source_url": "https://docs.python.org/3/reference/compound_stmts.html#the-with-statement",
+   "source_title": "Python reference: The with statement",
+   "draft": true
+  }
+ ]
+}

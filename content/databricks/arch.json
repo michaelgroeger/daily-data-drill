@@ -1,0 +1,167 @@
+{
+ "domain": "databricks",
+ "unit": "arch",
+ "questions": [
+  {
+   "id": "l1",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "ord",
+   "difficulty": 1,
+   "q": "Put the medallion layers in order, from source to consumer.",
+   "it": [
+    "Landing zone / raw files",
+    "Bronze: raw data as ingested, append-only",
+    "Silver: cleaned, deduplicated, conformed",
+    "Gold: business-level aggregates and marts",
+    "BI dashboards and ML features"
+   ],
+   "x": "Each layer increases quality and structure. Bronze keeps the raw history so you can replay; gold is built for specific uses.",
+   "draft": true
+  },
+  {
+   "id": "l2",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What best describes a lakehouse?",
+   "o": [
+    "Open file formats on low-cost object storage, plus transactions, governance and warehouse-grade SQL performance",
+    "A data warehouse that also stores files",
+    "A data lake with a BI tool on top",
+    "A copy of the warehouse inside the lake"
+   ],
+   "x": "The idea is one copy of data in open formats (Delta, Iceberg) serving BI, data engineering and ML, instead of a lake plus a separate warehouse.",
+   "draft": true
+  },
+  {
+   "id": "l3",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "In which layer should deduplication, type casting and joining to reference data usually happen?",
+   "o": [
+    "Silver",
+    "Bronze",
+    "Gold",
+    "In the BI tool"
+   ],
+   "x": "Bronze stays close to the source; silver is the clean, conformed \"single source of truth\"; gold shapes data for consumers.",
+   "draft": true
+  },
+  {
+   "id": "l4",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why keep bronze as raw and append-only, even if it duplicates data?",
+   "o": [
+    "So you can rebuild silver and gold when the logic changes or a bug is found, without going back to source systems",
+    "Because Delta cannot update bronze tables",
+    "To make dashboards faster",
+    "Because Unity Catalog requires it"
+   ],
+   "x": "Source systems often keep only a short history. A raw bronze layer makes reprocessing and audits possible.",
+   "draft": true
+  },
+  {
+   "id": "l5",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is the main benefit of separating storage from compute?",
+   "o": [
+    "You scale and pay for compute independently, and many engines can work on the same data",
+    "Queries never read from disk",
+    "No need for a catalog",
+    "Data cannot be deleted"
+   ],
+   "x": "Clusters can be turned off without losing data, and different workloads can get differently sized compute on the same tables.",
+   "draft": true
+  },
+  {
+   "id": "l6",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How does Kappa architecture differ from Lambda?",
+   "o": [
+    "Kappa uses one streaming path for everything (reprocessing by replaying the log); Lambda has separate batch and speed layers",
+    "Kappa is batch-only",
+    "Lambda has no batch layer",
+    "They differ only in the message broker used"
+   ],
+   "x": "Lambda means two codebases to keep in sync. Structured Streaming with Delta makes a Kappa-like design easy because the same code runs incrementally or as a backfill.",
+   "draft": true
+  },
+  {
+   "id": "l7",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which is NOT one of the four data mesh principles?",
+   "o": [
+    "A central team owns all pipelines",
+    "Domain ownership of data",
+    "Data as a product",
+    "Self-serve data platform"
+   ],
+   "x": "The fourth principle is federated computational governance. A central team builds the platform, not every domain's pipelines.",
+   "draft": true
+  },
+  {
+   "id": "l8",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which compute fits a nightly production job best on cost?",
+   "o": [
+    "Job compute (or serverless jobs) that starts for the run and terminates afterwards",
+    "A shared all-purpose cluster that stays on",
+    "A SQL warehouse kept at maximum size",
+    "The driver of a notebook cluster"
+   ],
+   "x": "Job compute has lower DBU rates than all-purpose compute and only runs while the job does.",
+   "draft": true
+  },
+  {
+   "id": "l9",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A daily job inserts into a silver table and sometimes gets re-run after failures, creating duplicates. Best fix?",
+   "o": [
+    "Make it idempotent: MERGE on a business key (or replace a well-defined partition/range) instead of plain INSERT",
+    "Add a CHECK constraint for uniqueness",
+    "Turn off retries",
+    "Run VACUUM after each run"
+   ],
+   "x": "Re-running a pipeline should give the same result. MERGE, replaceWhere or INSERT OVERWRITE on a defined range achieve that.",
+   "draft": true
+  },
+  {
+   "id": "l10",
+   "domain": "databricks",
+   "unit": "arch",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "When is a separate data warehouse next to a lakehouse still justified?",
+   "o": [
+    "When an existing BI estate or contract depends on it and migration costs outweigh the benefit, for now",
+    "Never, for any reason",
+    "Whenever data is larger than 1 TB",
+    "Whenever you need SQL"
+   ],
+   "x": "This is a trade-off, not a rule: two copies cost more in sync and governance, but migrations have real costs and risks. Federation (for example Lakehouse Federation) can bridge the gap.",
+   "draft": true
+  }
+ ]
+}
