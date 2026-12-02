@@ -37,11 +37,13 @@ Edit `questions.js`. Each entry needs a unique `id`, a topic key from `TOPICS`, 
 
 The first option of an `mcq` is always the right one; options are shuffled on screen. Optional `code:'...'` shows a code block under the question.
 
-**After editing, bump `VERSION` in `sw.js`** (e.g. `lakedrill-v2`) so installed copies pick up the change. They update the next time the app is opened online, and use the new version from the launch after that.
+**After editing (or adding a question file to `ASSETS`), bump `VERSION` in `sw.js`** (e.g. `lakedrill-v2`) so installed copies pick up the change. They update the next time the app is opened online, and use the new version from the launch after that.
 
 ## Files
 
 - `index.html` – the app (UI and logic)
-- `questions.js` – question bank (93 questions, 8 topics)
+- `questions.js` – Databricks & lakehouse questions (93)
+- `questions-pg.js` – PostgreSQL & SQL questions (54)
+- `questions-py.js` – Python questions (51)
 - `sw.js` – service worker for offline caching
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` – install metadata

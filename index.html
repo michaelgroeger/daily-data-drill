@@ -54,6 +54,13 @@ h2.sec{font-size:20px;margin:28px 0 10px;line-height:1.2}
 .topic small{color:var(--mut);font-size:13px;white-space:nowrap}
 .topic .tm{grid-column:1/-1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
 .topic .tm i{display:block;height:100%;background:var(--ok)}
+.dom{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
+.dom summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;min-height:64px;padding:12px 0;cursor:pointer;list-style:none}
+.dom summary::-webkit-details-marker{display:none}
+.dom summary b{font-size:17px}.dom summary small{color:var(--mut);font-size:13px;white-space:nowrap}
+.dom summary .tm{grid-column:1/-1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.dom summary .tm i{display:block;height:100%;background:var(--ok)}
+.dom[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.dom .topics{padding-bottom:14px}.dom .topic{background:var(--bg)}
 .heat{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:4px}
 .heat i{aspect-ratio:1;border-radius:3px;background:var(--line)}
 .heat i.h1{background:color-mix(in srgb,var(--ok) 40%,var(--line))}.heat i.h2{background:color-mix(in srgb,var(--ok) 70%,var(--line))}.heat i.h3{background:var(--ok)}
@@ -112,6 +119,8 @@ pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-r
 <body>
 <main id="app"></main>
 <script src="questions.js"></script>
+<script src="questions-pg.js"></script>
+<script src="questions-py.js"></script>
 <script>
 {
 const Q=window.QUESTIONS||[],TOP=window.TOPICS||{};
@@ -142,7 +151,9 @@ function grade(id,ok){const c=S.cards[id]||{b:0,n:0,ok:0};c.b=ok?Math.min(c.b+1,
  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;bump();if(S.daily&&S.daily.id===id&&S.daily.d===today())S.daily.done=true;save()}
 const mastered=id=>(card(id)?.b||0)>=3;
 const lvDots=n=>'●'.repeat(n)+'○'.repeat(3-n);
-const deeper=q=>'https://www.google.com/search?q='+encodeURIComponent(q.k||q.q);
+const deeper=q=>q.s||'https://www.google.com/search?q='+encodeURIComponent(q.k||q.q);
+const DOM=[['lake','Databricks & lakehouse'],['pg','PostgreSQL & SQL'],['py','Python']];
+const domOf=tp=>tp.startsWith('pg_')?'pg':tp.startsWith('py_')?'py':'lake';
 
 /* ---------- home ---------- */
 function home(){ses=null;cur=null;
@@ -150,8 +161,9 @@ function home(){ses=null;cur=null;
  const pct=L.hi?Math.round((S.xp-L.lo)/(L.hi-L.lo)*100):100;
  const t=dn(today()),cells=[];for(let i=90;i>=0;i--){const k=fromDn(t-i),a=S.days[k]?.a||0;cells.push(`<i class="${a>=10?'h3':a>=5?'h2':a?'h1':''}${i===0?' tdy':''}" title="${k}: ${a}"></i>`)}
  const seen=Object.keys(S.cards).filter(k=>BY[k]).length,mast=Q.filter(q=>mastered(q.id)).length;
- const tops=Object.entries(TOP).map(([k,name])=>{const qs=Q.filter(q=>q.tp===k),m=qs.filter(q=>mastered(q.id)).length,s=qs.filter(q=>card(q.id)).length;
-  return`<button class="topic" data-act="topic" data-k="${esc(k)}"><b>${esc(name)}</b><small>${s}/${qs.length} seen · ${m} mastered</small><span class="tm"><i style="width:${qs.length?m/qs.length*100:0}%"></i></span></button>`}).join('');
+ const tops=DOM.map(([dk,dname])=>{const dq=Q.filter(q=>domOf(q.tp)===dk);if(!dq.length)return'';const dm=dq.filter(q=>mastered(q.id)).length,ds=dq.filter(q=>card(q.id)).length;
+  return`<details class="dom"><summary><b>${esc(dname)}</b><small>${ds}/${dq.length} seen · ${dm} mastered</small><span class="tm"><i style="width:${dm/dq.length*100}%"></i></span></summary><div class="topics"><button class="btn alt" data-act="dom" data-k="${dk}">Practice ${esc(dname)} · 10</button>${Object.entries(TOP).filter(([k])=>domOf(k)===dk).map(([k,name])=>{const qs=Q.filter(q=>q.tp===k),m=qs.filter(q=>mastered(q.id)).length,s=qs.filter(q=>card(q.id)).length;
+  return`<button class="topic" data-act="topic" data-k="${esc(k)}"><b>${esc(name)}</b><small>${s}/${qs.length} seen · ${m} mastered</small><span class="tm"><i style="width:${qs.length?m/qs.length*100:0}%"></i></span></button>`}).join('')}</div></details>`}).join('');
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  app.innerHTML=`
  <header class="hero"><div class="wrap">
@@ -169,7 +181,7 @@ function home(){ses=null;cur=null;
  <div class="wrap">
   <div class="stats"><div class="stat"><b>${seen}/${Q.length}</b><span>seen</span></div><div class="stat"><b>${mast}</b><span>mastered</span></div><div class="stat"><b>${S.best}</b><span>best streak</span></div></div>
   <h2 class="sec">Last 13 weeks</h2><div class="heat">${cells.join('')}</div>
-  <h2 class="sec">Practice a topic</h2><div class="topics">${tops}</div>
+  <h2 class="sec">Practice by subject</h2><div class="topics">${tops}</div>
   <details class="tools"><summary>Back up or move progress</summary>
    <p>Progress lives only on this device. Copy it to move it to another device or keep a backup.</p>
    <div class="row2"><button class="btn alt" data-act="copy">Copy progress</button><button class="btn alt" data-act="dl">Download file</button></div>
@@ -188,6 +200,7 @@ function start(kind,arg){let ids=[];
   const fill=pool=>{for(const x of shuffle(pool))if(ids.length<5&&!ids.includes(x))ids.push(x)};fill(unseen());fill(Q.map(q=>q.id))}
  else if(kind==='review')ids=dueIds().slice(0,15);
  else if(kind==='mix'){const due=dueIds();ids=shuffle(due).slice(0,4);for(const x of shuffle(Q.map(q=>q.id)))if(ids.length<10&&!ids.includes(x))ids.push(x);ids=shuffle(ids)}
+ else if(kind==='dom'){const r=id=>card(id)?card(id).b:-1;ids=shuffle(Q.filter(q=>domOf(q.tp)===arg).map(q=>q.id)).sort((a,b)=>r(a)-r(b)).slice(0,10);ids=shuffle(ids)}
  else if(kind==='topic'){const r=id=>card(id)?card(id).b:-1;ids=shuffle(Q.filter(q=>q.tp===arg).map(q=>q.id)).sort((a,b)=>r(a)-r(b)).slice(0,8)}
  else if(kind==='list')ids=arg.slice();
  if(!ids.length){home();return}
@@ -209,7 +222,7 @@ function quiz(){const c=cur,q=c.q,n=ses.ids.length;
  let act;
  if(!c.checked)act=`<button class="btn" data-act="check" ${ready()?'':'disabled'}>Check</button>`;
  else{const extra=q.t==='ord'&&!c.ok?`<ol>${q.it.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'';
-  act=`<div class="fb ${c.ok?'ok':'bad'} pop"><strong>${c.ok?'Correct':'Not quite'}</strong> <span class="dots">+${c.gain} XP</span>${extra}<p>${esc(q.x)}</p><a href="${esc(deeper(q))}" target="_blank" rel="noopener">Go deeper ↗</a></div>
+  act=`<div class="fb ${c.ok?'ok':'bad'} pop"><strong>${c.ok?'Correct':'Not quite'}</strong> <span class="dots">+${c.gain} XP</span>${extra}<p>${esc(q.x)}</p><a href="${esc(deeper(q))}" target="_blank" rel="noopener">${q.st?esc(q.st):'Go deeper'} ↗</a></div>
   <button class="btn" data-act="next">${ses.i+1<n?'Next':'Finish'}</button>`}
  app.innerHTML=`<div class="wrap">
   <div class="qtop"><button class="x" data-act="quit" aria-label="Back to home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -240,7 +253,7 @@ function done(){const n=ses.ids.length,L=level(S.xp);
 const msg=t=>{const m=document.getElementById('msg');if(m)m.textContent=t};
 let resetArm=false;
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const a=b.dataset.act;
- if(a==='daily')start('daily');else if(a==='review')start('review');else if(a==='mix')start('mix');else if(a==='topic')start('topic',b.dataset.k);
+ if(a==='daily')start('daily');else if(a==='review')start('review');else if(a==='mix')start('mix');else if(a==='topic')start('topic',b.dataset.k);else if(a==='dom')start('dom',b.dataset.k);
  else if(a==='quit'||a==='home')home();
  else if(a==='retry')start('list',ses.wrong);
  else if(a==='sel'){cur.sel=+b.dataset.i;quiz()}
