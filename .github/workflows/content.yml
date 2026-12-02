@@ -1,0 +1,38 @@
+name: Content
+
+on:
+  push:
+    branches: [main]
+    paths: ['content/**', 'scripts/**', 'index.html', 'sw.js', 'package*.json', '.github/workflows/content.yml']
+  pull_request:
+    paths: ['content/**', 'scripts/**', 'index.html', 'sw.js', 'package*.json', '.github/workflows/content.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate content (schema, ids, formats, manifest)
+        run: node scripts/validate.mjs
+      - name: Service worker VERSION must change with the app or content
+        if: github.event_name == 'pull_request'
+        run: |
+          base="origin/${{ github.base_ref }}"
+          if git diff --name-only "$base"...HEAD | grep -qE '^(content/.*\.json|index\.html)$' \
+             && ! git diff "$base"...HEAD -- sw.js | grep -qE '^\+const VERSION'; then
+            echo "::error file=sw.js::index.html or content/ changed but VERSION in sw.js was not bumped. Installed phones would keep the old copy."
+            exit 1
+          fi
+      - name: Coverage report (job summary)
+        run: node scripts/coverage.mjs

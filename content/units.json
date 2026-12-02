@@ -110,6 +110,43 @@
      "card": ""
     }
    }
+  },
+  "system-design": {
+   "title": "System design",
+   "units": {
+    "sd_rel": {
+     "title": "Reliability patterns",
+     "card": ""
+    },
+    "sd_sre": {
+     "title": "SRE & observability",
+     "card": ""
+    },
+    "sd_cache": {
+     "title": "Caching",
+     "card": ""
+    },
+    "sd_part": {
+     "title": "Partitioning, hashing & quorums",
+     "card": ""
+    },
+    "sd_cons": {
+     "title": "Consistency & consensus",
+     "card": ""
+    },
+    "sd_msg": {
+     "title": "Messaging & streaming",
+     "card": ""
+    },
+    "sd_est": {
+     "title": "Estimation & latency numbers",
+     "card": ""
+    },
+    "sd_plat": {
+     "title": "Data-platform design",
+     "card": ""
+    }
+   }
   }
  }
 }
