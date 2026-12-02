@@ -42,6 +42,10 @@ Questions live in `content/<domain>/<unit>.json` (schema: `content/schema.json`,
 
 After editing, run `npm run build` (stamps the manifest, the version/build id and the service-worker cache name; CI fails if you forget) and add a line to `CHANGELOG.md` under **Unreleased**. Installed copies update the next time the app is opened online; a banner offers a reload once the new version is installed.
 
+## How content updates reach the phone
+
+Merging a content PR deploys it with GitHub Pages (usually within a minute or two; the CDN can lag up to ~10 minutes). The app compares `content/manifest.json` on launch and when you return to it, fetches only changed files, checks their sha256 and swaps the whole set in one IndexedDB write, then shows a toast. If a download fails or a checksum does not match, the previous set stays in use and it tries again next time. App code changes (`index.html`) still arrive as a new app version with the reload banner.
+
 ## Versions and releases
 
 - The app version (`v0.1.0`) lives in `package.json`; the home screen footer and *Backup & storage* show **version, build id and content id**, e.g. `v0.1.0 · build 7711cba2 · content 97b8820`. The build id changes with any change to the app or content, so it tells you exactly which state your phone runs. *Check for updates* in *Backup & storage* forces a check.

@@ -125,21 +125,9 @@ pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-r
 <main id="app"></main>
 <script>
 (async()=>{
-// Content v2: content/manifest.json lists the files; content/units.json names the domains and units.
-const getJSON=async p=>{const r=await fetch('content/'+p);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
-let Q,TOP={},DOM=[],UNIT_DOM={},MAN={};
-try{
- const [man,units]=await Promise.all([getJSON('manifest.json'),getJSON('units.json')]);MAN=man;
- const files=await Promise.all(man.files.map(f=>getJSON(f.path)));
- for(const [dk,d] of Object.entries(units.domains)){DOM.push([dk,d.title]);for(const [uk,u] of Object.entries(d.units)){TOP[uk]=u.title;UNIT_DOM[uk]=dk}}
- // Internal short names: t=format, tp=unit, lv=difficulty, s=source_url, st=source_title
- Q=files.flatMap(f=>f.questions).filter(q=>!q.retired).map(q=>({...q,t:q.format,tp:q.unit,lv:q.difficulty,s:q.source_url,st:q.source_title}));
-}catch(e){
- document.getElementById('app').innerHTML='<p style="padding:24px">Could not load the question files. Open the app once while online, then try again.<br><small>'+String(e.message).replace(/[<>&]/g,'')+'</small></p>';
- return;
-}
-const BY=Object.fromEntries(Q.map(q=>[q.id,q]));
-const APP={version:'0.1.0',build:'7711cba2'};//@stamp
+const app0=document.getElementById('app');
+let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
+const APP={version:'0.1.0',build:'e52f95c2'};//@stamp
 const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -159,8 +147,8 @@ const SCHEMA=2,SNAPS=7,BACKUP_DAYS=14;
 const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null});
 function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
 const DB={db:null,ok:false,
- open(){return new Promise(res=>{try{const r=indexedDB.open('lakedrill',1);
-  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('state');d.createObjectStore('log',{autoIncrement:true});d.createObjectStore('snap')};
+ open(){return new Promise(res=>{try{const r=indexedDB.open('lakedrill',2);
+  r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('state'))d.createObjectStore('state');if(!has('log'))d.createObjectStore('log',{autoIncrement:true});if(!has('snap'))d.createObjectStore('snap');if(!has('content'))d.createObjectStore('content')};
   r.onsuccess=()=>{DB.db=r.result;DB.ok=true;res(true)};r.onerror=r.onblocked=()=>res(false)}catch(e){res(false)}})},
  run(store,mode,fn){return new Promise(res=>{if(!DB.ok)return res(null);try{const t=DB.db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&'result' in r?r.result:true);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}})},
  get:(st,k)=>DB.run(st,'readonly',o=>o.get(k)),
@@ -186,6 +174,59 @@ function save(){S.rev=(S.rev||0)+1;let lsOk=true;try{localStorage.setItem(KEY,JS
  DB.put('state',S,'current').then(ok=>{store.saveFail=!lsOk&&ok===null})}
 let S=await loadState(),ses=null,cur=null;
 ensureSnapshot();
+
+/* ---------- content ----------
+   The question set = content/manifest.json + units.json + the files it lists (all checked by sha256).
+   Runtime copy: IndexedDB 'content'/'set' (always a complete, verified set). First run (or no IndexedDB): the bundled
+   files served by the site. When online, syncContent() compares the remote manifest version, downloads only the files
+   whose sha256 changed, verifies them and commits the whole new set in ONE IndexedDB write; any failure keeps the old set. */
+const CONTENT_SCHEMA=2;
+let CUR=null,pending=null,lastSync=0;
+const raw=async(p,fresh)=>{const r=await fetch('content/'+p,fresh?{cache:'no-store'}:undefined);if(!r.ok)throw new Error(p+' '+r.status);return r.arrayBuffer()};
+const parseBuf=b=>JSON.parse(new TextDecoder().decode(b));
+const sha256=async b=>{if(!(window.crypto&&crypto.subtle))return null;const h=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const okSet=x=>x&&x.manifest&&x.manifest.schema<=CONTENT_SCHEMA&&x.units&&x.units.domains&&x.files&&Object.values(x.files).every(f=>f&&f.data&&Array.isArray(f.data.questions));
+function applyContent(set){
+ const T={},D=[],U={};
+ for(const[dk,d]of Object.entries(set.units.domains)){D.push([dk,d.title]);for(const[uk,u]of Object.entries(d.units)){T[uk]=u.title;U[uk]=dk}}
+ // Internal short names: t=format, tp=unit, lv=difficulty, s=source_url, st=source_title
+ const q=Object.values(set.files).flatMap(f=>f.data.questions).filter(x=>!x.retired).map(x=>({...x,t:x.format,tp:x.unit,lv:x.difficulty,s:x.source_url,st:x.source_title}));
+ Q=q;TOP=T;DOM=D;UNIT_DOM=U;BY=Object.fromEntries(q.map(x=>[x.id,x]));MAN=set.manifest;CUR=set}
+async function loadBundled(){
+ const manifest=parseBuf(await raw('manifest.json')),units=parseBuf(await raw('units.json')),files={};
+ await Promise.all(manifest.files.map(async f=>{files[f.path]={sha256:f.sha256,data:parseBuf(await raw(f.path))}}));
+ return{manifest,units,files}}
+try{
+ let set=DB.ok?await DB.get('content','set'):null;
+ if(!okSet(set)){set=await loadBundled();if(DB.ok)DB.put('content',set,'set')}
+ applyContent(set);
+}catch(e){
+ app0.innerHTML='<p style="padding:24px">Could not load the question files. Open the app once while online, then try again.<br><small>'+String(e.message).replace(/[<>&]/g,'')+'</small></p>';
+ return;
+}
+function newByDomain(prev,next){ // ids in next that are not in prev, counted per domain title
+ const had=new Set(Object.values(prev.files).flatMap(f=>f.data.questions).map(q=>q.id)),c={};
+ for(const f of Object.values(next.files))for(const q of f.data.questions)if(!q.retired&&!had.has(q.id)){const t=(next.units.domains[q.domain]||{}).title||q.domain;c[t]=(c[t]||0)+1}
+ return c}
+function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='upd';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>e.remove(),7000)}
+function adoptPending(render){if(!pending||ses)return false;const prev=CUR,next=pending;pending=null;applyContent(next);
+ const c=newByDomain(prev,next),n=Object.values(c).reduce((a,b)=>a+b,0);
+ toast(n?(n+' new question'+(n>1?'s':'')+' in '+Object.entries(c).map(([k,v])=>Object.keys(c).length>1?k+' ('+v+')':k).join(', ')):'Questions updated');
+ if(render&&!document.querySelector('details[open]'))home();return true}
+async function syncContent(force){
+ if(navigator.onLine===false||(!force&&Date.now()-lastSync<60000))return'offline';lastSync=Date.now();
+ try{
+  const man=parseBuf(await raw('manifest.json',true));
+  if(man.schema>CONTENT_SCHEMA)return'needs-app-update';
+  if(man.version===(pending?pending.manifest.version:CUR.manifest.version))return'current';
+  const units=parseBuf(await raw('units.json',true)),files={};
+  for(const f of man.files){const prev=CUR.files[f.path];if(prev&&prev.sha256===f.sha256){files[f.path]=prev;continue}
+   const b=await raw(f.path,true),h=await sha256(b);if(h&&h!==f.sha256)throw new Error('checksum mismatch '+f.path);
+   files[f.path]={sha256:f.sha256,data:parseBuf(b)}}
+  const next={manifest:man,units,files};if(!okSet(next))throw new Error('invalid content set');
+  if(DB.ok&&await DB.put('content',next,'set')===null)throw new Error('could not store content');
+  pending=next;adoptPending(true);return'updated'
+ }catch(e){return'failed'}}
 const card=id=>S.cards[id];
 const dueIds=()=>{const t=dn(today());return Q.filter(q=>card(q.id)&&card(q.id).due<=t).sort((a,b)=>card(a.id).due-card(b.id).due).map(q=>q.id)};
 const unseen=()=>Q.filter(q=>!card(q.id)).map(q=>q.id);
@@ -201,7 +242,7 @@ const deeper=q=>q.s||'https://www.google.com/search?q='+encodeURIComponent(q.q);
 const domOf=tp=>UNIT_DOM[tp];
 
 /* ---------- home ---------- */
-function home(){ses=null;cur=null;
+function home(){ses=null;cur=null;adoptPending(false);
  const d=BY[dailyId()],L=level(S.xp),due=dueIds().length,st=curStreak();
  const pct=L.hi?Math.round((S.xp-L.lo)/(L.hi-L.lo)*100):100;
  const t=dn(today()),cells=[];for(let i=90;i>=0;i--){const k=fromDn(t-i),a=S.days[k]?.a||0;cells.push(`<i class="${a>=10?'h3':a>=5?'h2':a?'h1':''}${i===0?' tdy':''}" title="${k}: ${a}"></i>`)}
@@ -343,7 +384,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='pick'){cur.seq.push(+b.dataset.i);quiz()}
  else if(a==='unpick'){cur.seq.splice(+b.dataset.j,1);quiz()}
  else if(a==='check')check();else if(a==='next')next();
- else if(a==='upd'){if(!navigator.serviceWorker){msg('Updates are not supported in this browser.');return}msg('Checking…');navigator.serviceWorker.getRegistration().then(r=>r?r.update().then(()=>setTimeout(()=>{if(!document.getElementById('upd'))msg('You are on the latest version: '+verLine())},2500)):msg('Not installed as an app yet; reload the page.')).catch(()=>msg('Could not check right now. Are you online?'))}
+ else if(a==='upd'){if(!navigator.serviceWorker){msg('Updates are not supported in this browser.');return}msg('Checking…');syncContent(true).then(r=>{if(r==='updated')msg('Questions updated.');else if(r==='needs-app-update')msg('New questions need a newer app version; reload to update the app.')});navigator.serviceWorker.getRegistration().then(r=>r?r.update().then(()=>setTimeout(()=>{if(!document.getElementById('upd'))msg('You are on the latest version: '+verLine())},2500)):msg('Not installed as an app yet; reload the page.')).catch(()=>msg('Could not check right now. Are you online?'))}
  else if(a==='copy'){makeBackup().then(t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{markBackup();msg('Copied. Paste it somewhere safe.');fillStorage()},()=>{const ta=document.getElementById('imp');ta.value=t;ta.select();msg('Copy blocked here; the backup is selected in the box above.')})})}
  else if(a==='dl'){makeBackup().then(t=>{try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='lakehouse-daily-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);markBackup();msg('Download started.');fillStorage()}catch(err){msg('Download not available here; use Copy.')}})}
  else if(a==='imp'){const r=parseBackup(document.getElementById('imp').value);if(r.err){msg(r.err);return}
@@ -356,11 +397,12 @@ document.addEventListener('keydown',e=>{if(!cur||e.target.tagName==='SELECT'||e.
  if(e.key==='Enter'){e.preventDefault();cur.checked?next():check()}
  else if(cur.q.t==='mcq'&&!cur.checked&&/^[1-4]$/.test(e.key)&&+e.key<=cur.q.o.length){cur.sel=+e.key-1;quiz()}
  else if(e.key==='Escape')home()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ses)home()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncContent();if(!ses)home()}});
 function showUpdate(){if(document.getElementById('upd'))return;const b=document.createElement('div');b.id='upd';b.className='upd';b.setAttribute('role','status');b.innerHTML='A new version was installed. <button class="lnk" id="updgo">Reload now</button>';document.body.appendChild(b);document.getElementById('updgo').onclick=()=>location.reload()}
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpdate()})}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 home();
+syncContent(true);
 })();
 </script>
 </body>
