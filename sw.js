@@ -1,6 +1,6 @@
 // Bump VERSION whenever you change index.html or questions.js so phones pick up the update.
-const VERSION = 'lakedrill-v1';
-const ASSETS = ['./', './index.html', './questions.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const VERSION = 'lakedrill-v2';
+const ASSETS = ['./', './index.html', './questions.js', './questions-pg.js', './questions-py.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
