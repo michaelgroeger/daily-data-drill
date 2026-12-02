@@ -3,9 +3,9 @@ name: Content
 on:
   push:
     branches: [main]
-    paths: ['content/**', 'scripts/**', 'index.html', 'sw.js', 'package*.json', '.github/workflows/content.yml']
+    paths: ['content/**', 'scripts/**', 'index.html', 'sw.js', 'manifest.webmanifest', 'CHANGELOG.md', 'package*.json', '.github/workflows/content.yml']
   pull_request:
-    paths: ['content/**', 'scripts/**', 'index.html', 'sw.js', 'package*.json', '.github/workflows/content.yml']
+    paths: ['content/**', 'scripts/**', 'index.html', 'sw.js', 'manifest.webmanifest', 'CHANGELOG.md', 'package*.json', '.github/workflows/content.yml']
 
 permissions:
   contents: read
@@ -23,15 +23,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Validate content (schema, ids, formats, manifest)
+      - name: Validate content, stamps (manifest, version, build) and changelog
         run: node scripts/validate.mjs
-      - name: Service worker VERSION must change with the app or content
-        if: github.event_name == 'pull_request'
+      - name: CHANGELOG must describe app or content changes
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'skip-changelog')
         run: |
           base="origin/${{ github.base_ref }}"
-          if git diff --name-only "$base"...HEAD | grep -qE '^(content/.*\.json|index\.html)$' \
-             && ! git diff "$base"...HEAD -- sw.js | grep -qE '^\+const VERSION'; then
-            echo "::error file=sw.js::index.html or content/ changed but VERSION in sw.js was not bumped. Installed phones would keep the old copy."
+          if git diff --name-only "$base"...HEAD | grep -qE '^(content/.*\.json|index\.html|manifest\.webmanifest)$' \
+             && ! git diff --name-only "$base"...HEAD | grep -qx 'CHANGELOG.md'; then
+            echo "::error file=CHANGELOG.md::This PR changes the app or the content but not CHANGELOG.md. Add a line under [Unreleased] (or label the PR skip-changelog)."
             exit 1
           fi
       - name: Coverage report (job summary)

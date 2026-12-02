@@ -72,6 +72,7 @@ h2.sec{font-size:20px;margin:28px 0 10px;line-height:1.2}
 .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:24px}
 h3.sub2{font-size:15px;margin:14px 0 2px}
 details.tools select{flex:1;min-height:48px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px;color:inherit}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:9;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;box-shadow:0 4px 20px rgba(0,0,0,.3)}.upd .lnk{color:inherit;font-weight:700}
 details.tools{margin:28px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
 details.tools summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 details.tools p{font-size:14px;color:var(--mut);margin:6px 0}
@@ -126,9 +127,9 @@ pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-r
 (async()=>{
 // Content v2: content/manifest.json lists the files; content/units.json names the domains and units.
 const getJSON=async p=>{const r=await fetch('content/'+p);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
-let Q,TOP={},DOM=[],UNIT_DOM={};
+let Q,TOP={},DOM=[],UNIT_DOM={},MAN={};
 try{
- const [man,units]=await Promise.all([getJSON('manifest.json'),getJSON('units.json')]);
+ const [man,units]=await Promise.all([getJSON('manifest.json'),getJSON('units.json')]);MAN=man;
  const files=await Promise.all(man.files.map(f=>getJSON(f.path)));
  for(const [dk,d] of Object.entries(units.domains)){DOM.push([dk,d.title]);for(const [uk,u] of Object.entries(d.units)){TOP[uk]=u.title;UNIT_DOM[uk]=dk}}
  // Internal short names: t=format, tp=unit, lv=difficulty, s=source_url, st=source_title
@@ -138,6 +139,7 @@ try{
  return;
 }
 const BY=Object.fromEntries(Q.map(q=>[q.id,q]));
+const APP={version:'0.1.0',build:'7711cba2'};//@stamp
 const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -233,15 +235,19 @@ function home(){ses=null;cur=null;
    <textarea id="imp" aria-label="Paste backup"></textarea>
    <div class="row2"><button class="btn alt" data-act="imp">Restore</button><button class="btn alt" data-act="reset">Reset all</button></div>
    <p id="msg" role="status"></p>
+   <h3 class="sub2">Version</h3>
+   <p>Lakehouse Daily <b>${verLine()}</b></p>
+   <div class="row2"><button class="btn alt" data-act="upd">Check for updates</button></div>
    <h3 class="sub2">Storage</h3>
    <p id="stor">Checking…</p>
    <p>Automatic snapshots (last ${SNAPS} days, taken before the first answer of a day):</p>
    <div class="row2"><select id="snaps" aria-label="Snapshots"></select><button class="btn alt" data-act="snap">Restore snapshot</button></div>
   </details>
-  <div class="foot">${Q.length} questions · ${Object.keys(TOP).length} topics · works offline${standalone?'':' · Install: Share → Add to Home Screen (iOS) or ⋮ → Install app (Android)'}</div>
+  <div class="foot"><b>${verLine()}</b><br>${Q.length} questions · ${Object.keys(TOP).length} topics · works offline${standalone?'':' · Install: Share → Add to Home Screen (iOS) or ⋮ → Install app (Android)'}</div>
  </div>`;
  fillStorage();
 }
+const verLine=()=>'v'+APP.version+' · build '+APP.build+' · content '+String(MAN.version||'?').slice(0,7);
 const backupAge=()=>dn(today())-dn(S.lastBackup||S.since||today());
 const backupDue=()=>Object.keys(S.cards).length>0&&backupAge()>=BACKUP_DAYS;
 const mb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
@@ -337,6 +343,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='pick'){cur.seq.push(+b.dataset.i);quiz()}
  else if(a==='unpick'){cur.seq.splice(+b.dataset.j,1);quiz()}
  else if(a==='check')check();else if(a==='next')next();
+ else if(a==='upd'){if(!navigator.serviceWorker){msg('Updates are not supported in this browser.');return}msg('Checking…');navigator.serviceWorker.getRegistration().then(r=>r?r.update().then(()=>setTimeout(()=>{if(!document.getElementById('upd'))msg('You are on the latest version: '+verLine())},2500)):msg('Not installed as an app yet; reload the page.')).catch(()=>msg('Could not check right now. Are you online?'))}
  else if(a==='copy'){makeBackup().then(t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{markBackup();msg('Copied. Paste it somewhere safe.');fillStorage()},()=>{const ta=document.getElementById('imp');ta.value=t;ta.select();msg('Copy blocked here; the backup is selected in the box above.')})})}
  else if(a==='dl'){makeBackup().then(t=>{try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='lakehouse-daily-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);markBackup();msg('Download started.');fillStorage()}catch(err){msg('Download not available here; use Copy.')}})}
  else if(a==='imp'){const r=parseBackup(document.getElementById('imp').value);if(r.err){msg(r.err);return}
@@ -350,6 +357,8 @@ document.addEventListener('keydown',e=>{if(!cur||e.target.tagName==='SELECT'||e.
  else if(cur.q.t==='mcq'&&!cur.checked&&/^[1-4]$/.test(e.key)&&+e.key<=cur.q.o.length){cur.sel=+e.key-1;quiz()}
  else if(e.key==='Escape')home()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ses)home()});
+function showUpdate(){if(document.getElementById('upd'))return;const b=document.createElement('div');b.id='upd';b.className='upd';b.setAttribute('role','status');b.innerHTML='A new version was installed. <button class="lnk" id="updgo">Reload now</button>';document.body.appendChild(b);document.getElementById('updgo').onclick=()=>location.reload()}
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpdate()})}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 home();
 })();

@@ -40,13 +40,21 @@ Questions live in `content/<domain>/<unit>.json` (schema: `content/schema.json`,
 - A question needs `source_url`, `source_title` and `verified_at`, or `"draft": true` (counts as unfinished).
 - Ids are stable forever: never reuse or change one, progress is keyed on it. Set `"retired": true` instead of deleting.
 
-After editing, run `node scripts/build-manifest.mjs` and **bump `VERSION` in `sw.js`** so installed copies pick up the change. They update the next time the app is opened online, and use the new version from the launch after that.
+After editing, run `npm run build` (stamps the manifest, the version/build id and the service-worker cache name; CI fails if you forget) and add a line to `CHANGELOG.md` under **Unreleased**. Installed copies update the next time the app is opened online; a banner offers a reload once the new version is installed.
+
+## Versions and releases
+
+- The app version (`v0.1.0`) lives in `package.json`; the home screen footer and *Backup & storage* show **version, build id and content id**, e.g. `v0.1.0 · build 7711cba2 · content 97b8820`. The build id changes with any change to the app or content, so it tells you exactly which state your phone runs. *Check for updates* in *Backup & storage* forces a check.
+- Every user-visible change goes under **Unreleased** in `CHANGELOG.md` (CI enforces it for PRs touching the app or content; label `skip-changelog` to bypass).
+- To release: `npm run release -- patch|minor|major` (moves Unreleased to the new version, bumps `package.json`, rebuilds), commit on a `release/vX.Y.Z` branch, open a PR. When it merges, `release.yml` tags `vX.Y.Z` and creates a GitHub release with the notes and a zip of the deployable files.
+- **Roll back:** revert the PR on `main`, or restore the files of an older release zip, and run `npm run build`; phones pick up the older build on the next online launch.
+- GitHub Pages serves `main`, so a merged change is live even before it is released; the release marks a tested state.
 
 ## Files
 
 - `index.html` – the app (UI and logic)
 - `content/` – question files, `schema.json`, `units.json`, generated `manifest.json`
-- `scripts/build-manifest.mjs` – regenerates `content/manifest.json`
+- `scripts/build.mjs` – stamps `content/manifest.json`, the version/build id in `index.html` and the cache name in `sw.js`
 - `scripts/validate.mjs`, `scripts/coverage.mjs`, `scripts/check-links.mjs` – content checks that CI runs (`npm ci` first); `coverage` shows progress against the v1.0 targets
 - `sw.js` – service worker for offline caching
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` – install metadata
