@@ -47,5 +47,6 @@ After editing, run `node scripts/build-manifest.mjs` and **bump `VERSION` in `sw
 - `index.html` – the app (UI and logic)
 - `content/` – question files, `schema.json`, `units.json`, generated `manifest.json`
 - `scripts/build-manifest.mjs` – regenerates `content/manifest.json`
+- `scripts/validate.mjs`, `scripts/coverage.mjs`, `scripts/check-links.mjs` – content checks that CI runs (`npm ci` first); `coverage` shows progress against the v1.0 targets
 - `sw.js` – service worker for offline caching
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` – install metadata
