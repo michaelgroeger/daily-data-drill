@@ -1,5 +1,5 @@
 // VERSION is stamped by `npm run build` (app version + build id); do not edit by hand.
-const VERSION = 'lakedrill-0.1.0-c4f59f6c';
+const VERSION = 'lakedrill-0.1.0-3bc79023';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './content/manifest.json', './content/units.json'];
 self.addEventListener('install', e => {
   // Precache the shell plus every content file listed in content/manifest.json, so all decks work offline.
@@ -17,6 +17,14 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // Content: network first (the app compares manifests and checks sha256), cache only as the offline fallback.
+  if (new URL(req.url).pathname.includes('/content/')) {
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.open(VERSION).then(c => c.match(req, { ignoreSearch: true })).then(hit => hit || Response.error())));
+    return;
+  }
   e.respondWith(caches.open(VERSION).then(async cache => {
     const key = req.mode === 'navigate' ? './index.html' : req;
     const hit = await cache.match(key, { ignoreSearch: true });

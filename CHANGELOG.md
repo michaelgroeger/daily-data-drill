@@ -13,7 +13,13 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- Content sync: on launch (and when returning to the app) the app checks `content/manifest.json` online, downloads only the files whose checksum changed, verifies their sha256 and stores the complete new set in IndexedDB in one write. A toast reports what arrived ("12 new questions in PostgreSQL & SQL"). Offline, or if anything fails, the last good set keeps working.
+- *Check for updates* now also checks for new questions.
+
 ### Changed
+- The service worker serves `content/` network-first (cache only as the offline fallback), so question updates no longer wait for an app update.
+- Retired questions leave the queue but keep their history.
 - Audited and sourced 87 of the 93 Databricks and lakehouse questions: each now links to its primary source (docs, specs, Kimball Group, original articles) with a `verified_at` date instead of a Google search. Corrections include: UNDROP recovery window is 7 days by default, Delta checkpoint-frequency claim removed (undocumented), Delta Sharing is now called OpenSharing in the Databricks docs, DLT is now Lakeflow pipelines and AUTO CDC is not available in open-source Spark Declarative Pipelines, approx_count_distinct defaults to 5 % error, file-size guidance matches the autotuned 256 MB to 1 GB targets, Databricks AQE broadcast threshold (30 MB) vs open-source 10 MB, Photon limitations, Spark 4.2 Arrow-optimized Python UDFs, UniForm no longer claims Hudi support. Six questions stay `draft` until a primary source is found.
 
 ## [0.1.0] - 2026-12-02
