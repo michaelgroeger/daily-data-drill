@@ -116,7 +116,7 @@
    "unit": "py_deco",
    "format": "ord",
    "difficulty": 2,
-   "q": "Order what happens in: with open(path) as f: body",
+   "q": "Put in order what happens when this statement runs: with open(path) as f: body.",
    "it": [
     "Evaluate open(path) to get the context manager",
     "Call its __enter__() and bind the result to f",

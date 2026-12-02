@@ -1,0 +1,16 @@
+{
+  "name": "lakehouse-daily",
+  "private": true,
+  "type": "module",
+  "description": "Content tooling only. The app itself has no build step and no dependencies.",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "coverage": "node scripts/coverage.mjs",
+    "manifest": "node scripts/build-manifest.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "engines": { "node": ">=20" }
+}
