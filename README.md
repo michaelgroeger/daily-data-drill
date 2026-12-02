@@ -23,7 +23,7 @@ Other options: Netlify Drop (drag the folder onto app.netlify.com/drop) or Cloud
 - **Streak:** goes up on any day you answer at least one question.
 - **Formats:** multiple choice, put-in-order, and matching.
 - **Keyboard:** 1–4 to pick, Enter to check/next, Esc to go home.
-- **Progress** is stored in the browser's localStorage on that device. Use "Back up or move progress" to copy/download it and restore it on another device.
+- **Progress** is stored on the device in IndexedDB (with a localStorage mirror), plus an append-only review log and a snapshot of each day's starting state (last 7 kept). The app asks the browser for persistent storage; "Backup & storage" shows the result, space used, last backup and lets you restore a snapshot. After 14 days without a backup the home screen shows a one-line reminder. Use "Copy progress" or "Download file" to back up or move progress to another device; restoring validates the backup first and keeps the previous progress as a safety snapshot.
 
 ## Adding your own questions
 
