@@ -1,0 +1,178 @@
+{
+ "domain": "databricks",
+ "unit": "perf",
+ "questions": [
+  {
+   "id": "p1",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "You partition a 300 GB Delta table by user_id (2 million users). What goes wrong?",
+   "o": [
+    "Millions of tiny files and directories, so metadata overhead and slow queries",
+    "Nothing; more partitions mean more pruning",
+    "Writes fail; Delta allows 1,000 partitions at most",
+    "Data skipping is turned off"
+   ],
+   "x": "Databricks advises against partitioning tables under about 1 TB and wants partitions of at least about 1 GB. For high-cardinality filters, use liquid clustering.",
+   "draft": true
+  },
+  {
+   "id": "p2",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does OPTIMIZE ... ZORDER BY (a, b) improve?",
+   "o": [
+    "Data skipping: rows with similar a and b values end up in the same files",
+    "Write speed of streaming appends",
+    "Join performance by broadcasting a and b",
+    "Compression of string columns"
+   ],
+   "x": "Z-ordering co-locates values across several columns so min/max file statistics can skip more files. It works best on high-cardinality columns you filter on.",
+   "draft": true
+  },
+  {
+   "id": "p3",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which statement about liquid clustering is true?",
+   "o": [
+    "You can change clustering keys with ALTER TABLE ... CLUSTER BY without rewriting existing data",
+    "It must be combined with PARTITIONED BY",
+    "It only works on external tables",
+    "It replaces VACUUM"
+   ],
+   "x": "Liquid clustering replaces partitioning and Z-order (it cannot be combined with them). Clustering is incremental, and CLUSTER BY AUTO lets Databricks pick keys for managed tables.",
+   "draft": true
+  },
+  {
+   "id": "p4",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does predictive optimization do?",
+   "o": [
+    "Runs maintenance like OPTIMIZE, VACUUM and ANALYZE on Unity Catalog managed tables automatically",
+    "Predicts query results before they run",
+    "Sizes your clusters for you",
+    "Rewrites SQL to use materialized views"
+   ],
+   "x": "It works out when maintenance is worth running, based on usage. That is one reason to prefer managed tables.",
+   "draft": true
+  },
+  {
+   "id": "p5",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "By default, on how many leading columns does Delta collect min/max statistics for data skipping?",
+   "o": [
+    "32",
+    "8",
+    "All columns",
+    "None until you run ANALYZE"
+   ],
+   "x": "delta.dataSkippingNumIndexedCols defaults to 32. Put filter columns early or set delta.dataSkippingStatsColumns. Long strings in those columns make stats more expensive.",
+   "draft": true
+  },
+  {
+   "id": "p6",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A dashboard used by 60 analysts queues queries on a SQL warehouse; each query alone runs fast. What do you change?",
+   "o": [
+    "Raise the maximum number of clusters (scale out)",
+    "Raise the cluster size (scale up)",
+    "Turn off Photon",
+    "Switch to an all-purpose cluster"
+   ],
+   "x": "Queuing under concurrency means you need more clusters. A larger size helps when single queries are slow or spill.",
+   "draft": true
+  },
+  {
+   "id": "p7",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which query benefits from partition pruning on a table partitioned by event_date?",
+   "o": [
+    "WHERE event_date = '2026-11-01'",
+    "WHERE to_date(event_ts) = '2026-11-01' (event_ts is not the partition column)",
+    "WHERE user_id = 42",
+    "ORDER BY event_date"
+   ],
+   "x": "Pruning needs a filter on the partition column itself, or on a generated column Delta can map back to it. Then only matching directories are read.",
+   "draft": true
+  },
+  {
+   "id": "p8",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match each table maintenance feature to what it does.",
+   "p": [
+    [
+     "Optimized writes",
+     "Shuffles data before writing so fewer, larger files are produced"
+    ],
+    [
+     "Auto compaction",
+     "Runs a small compaction after a write when small files pile up"
+    ],
+    [
+     "OPTIMIZE",
+     "Rewrites small files into large ones on demand or on a schedule"
+    ],
+    [
+     "VACUUM",
+     "Deletes unreferenced files older than the retention period"
+    ]
+   ],
+   "x": "The first two prevent small files as you write; OPTIMIZE fixes them afterwards; VACUUM reclaims storage.",
+   "draft": true
+  },
+  {
+   "id": "p9",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "The query profile shows a lot of spill to disk in an aggregation. A reasonable first fix?",
+   "o": [
+    "Use larger or more memory-rich compute, or more shuffle partitions, so each task holds less data",
+    "Turn on deletion vectors",
+    "Add a CHECK constraint",
+    "Reduce spark.sql.shuffle.partitions to 1"
+   ],
+   "x": "Spill means task memory is too small for its share of data. Spread the work wider or give it more memory; also check for skew.",
+   "draft": true
+  },
+  {
+   "id": "p10",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Why is a 10 TB Delta table with 4 million 2 MB files slow to query even with good filters?",
+   "o": [
+    "Planning and opening millions of files costs more than reading the data; compact to about 128 MB–1 GB files",
+    "2 MB files cannot be compressed",
+    "Delta ignores statistics on small files",
+    "Photon cannot read files under 16 MB"
+   ],
+   "x": "Each file adds listing, metadata and open overhead. That is the small-file problem; fix it with OPTIMIZE, optimized writes, auto compaction or predictive optimization.",
+   "draft": true
+  }
+ ]
+}

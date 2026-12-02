@@ -1,0 +1,182 @@
+{
+ "domain": "databricks",
+ "unit": "stream",
+ "questions": [
+  {
+   "id": "st1",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is Auto Loader?",
+   "o": [
+    "A Structured Streaming source (format \"cloudFiles\") that discovers and ingests new files from cloud storage incrementally",
+    "A tool that loads CSVs into Excel",
+    "A cluster auto-scaling policy",
+    "A JDBC connector for databases"
+   ],
+   "x": "It keeps track of processed files in the checkpoint, so each file is loaded once. It finds new files by directory listing or by file notifications.",
+   "draft": true
+  },
+  {
+   "id": "st2",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "You delete a streaming query's checkpoint directory and restart it. What happens?",
+   "o": [
+    "It loses its progress and starts over as a new query (reprocessing or skipping data depending on starting options)",
+    "It continues from the last offset stored in the table",
+    "It fails permanently",
+    "Nothing; checkpoints are optional"
+   ],
+   "x": "The checkpoint holds offsets, commit logs and state. It is what gives you exactly-once processing together with an idempotent sink such as Delta.",
+   "draft": true
+  },
+  {
+   "id": "st3",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does withWatermark(\"event_ts\", \"10 minutes\") do in a windowed aggregation?",
+   "o": [
+    "Lets Spark drop state and finalize windows once events are more than 10 minutes behind the latest event time seen",
+    "Delays every micro-batch by 10 minutes",
+    "Rejects events with timestamps in the future",
+    "Triggers a micro-batch every 10 minutes"
+   ],
+   "x": "Watermarks bound state size and define how late data may arrive. Data later than the watermark may be dropped.",
+   "draft": true
+  },
+  {
+   "id": "st4",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which trigger processes everything available now in several micro-batches and then stops?",
+   "o": [
+    "trigger(availableNow=True)",
+    "trigger(processingTime=\"0 seconds\")",
+    "trigger(continuous=\"1 second\")",
+    "trigger(once=False)"
+   ],
+   "x": "availableNow is the recommended way to run streaming code as an incremental batch job. It replaced Trigger.Once, which put everything into one batch.",
+   "draft": true
+  },
+  {
+   "id": "st5",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which output mode writes the whole result table on every trigger?",
+   "o": [
+    "complete",
+    "append",
+    "update",
+    "overwrite"
+   ],
+   "x": "complete is for aggregations and rewrites everything. append only emits finalized new rows (needs a watermark for aggregations); update emits only changed rows.",
+   "draft": true
+  },
+  {
+   "id": "st6",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "In Lakeflow Declarative Pipelines (formerly DLT), what does an expectation do if you give no ON VIOLATION clause?",
+   "o": [
+    "Keeps invalid rows and records the violations in pipeline metrics",
+    "Drops invalid rows",
+    "Fails the update",
+    "Moves invalid rows to a quarantine table"
+   ],
+   "x": "The default is warn. ON VIOLATION DROP ROW drops invalid rows, ON VIOLATION FAIL UPDATE stops the update. Quarantine tables are a pattern you build yourself.",
+   "draft": true
+  },
+  {
+   "id": "st7",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "In a declarative pipeline, when should you use a streaming table rather than a materialized view?",
+   "o": [
+    "For append-only sources where each input row should be processed once (for example ingestion with Auto Loader)",
+    "When the result must always reflect deletes and updates in the source",
+    "For complex aggregations over the full history",
+    "Never; they are the same"
+   ],
+   "x": "Streaming tables process new data incrementally and keep it. Materialized views return results that match the current sources and are refreshed (incrementally where possible).",
+   "draft": true
+  },
+  {
+   "id": "st8",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Which built-in pipeline feature handles CDC feeds into SCD type 1 or 2 tables, including out-of-order events?",
+   "o": [
+    "AUTO CDC (formerly APPLY CHANGES INTO)",
+    "MERGE INTO with WHEN NOT MATCHED BY SOURCE",
+    "COPY INTO",
+    "Delta Sharing"
+   ],
+   "x": "You give keys and a sequence column; the pipeline orders changes, applies them and keeps __START_AT/__END_AT for SCD2.",
+   "draft": true
+  },
+  {
+   "id": "st9",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "With Auto Loader's default schema evolution mode, what happens when a new column appears in incoming JSON?",
+   "o": [
+    "The stream stops with an error, updates the schema, and picks up the new column after a restart",
+    "The column is silently dropped",
+    "The column goes into _rescued_data forever",
+    "The whole file is rejected"
+   ],
+   "x": "Default mode is addNewColumns. Jobs with retries restart automatically. _rescued_data catches values that do not fit the schema (for example type mismatches).",
+   "draft": true
+  },
+  {
+   "id": "st10",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "ord",
+   "difficulty": 3,
+   "q": "Order what Structured Streaming does in one micro-batch.",
+   "it": [
+    "Work out the offset range to read from the source",
+    "Write those offsets to the offsets log in the checkpoint",
+    "Process the batch and write it to the sink",
+    "Write an entry to the commit log"
+   ],
+   "x": "Offsets are logged before processing and the commit after. On failure Spark replays the logged range, which together with idempotent sinks gives exactly-once results.",
+   "draft": true
+  },
+  {
+   "id": "st11",
+   "domain": "databricks",
+   "unit": "stream",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A Kafka-to-Delta stream with a 1-second trigger creates thousands of tiny files per hour. Best fix?",
+   "o": [
+    "Use a longer trigger interval and turn on optimized writes / auto compaction",
+    "Switch to complete output mode",
+    "Partition the target by event second",
+    "Delete the checkpoint every hour"
+   ],
+   "x": "Each micro-batch writes at least one file per task. Fewer, larger batches plus compaction keep file sizes healthy.",
+   "draft": true
+  }
+ ]
+}

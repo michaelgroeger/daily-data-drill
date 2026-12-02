@@ -1,0 +1,227 @@
+{
+ "domain": "databricks",
+ "unit": "spark",
+ "questions": [
+  {
+   "id": "s1",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which transformation causes a shuffle?",
+   "o": [
+    "groupBy().agg()",
+    "filter()",
+    "select()",
+    "withColumn()"
+   ],
+   "x": "Wide transformations (groupBy, join, distinct, repartition) need data from many partitions, so rows move across the network. Narrow ones work within one partition.",
+   "draft": true
+  },
+  {
+   "id": "s2",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which call actually starts a Spark job?",
+   "o": [
+    "df.count()",
+    "df.filter(...)",
+    "df.withColumn(...)",
+    "df.join(other, \"id\")"
+   ],
+   "x": "Transformations are lazy and only build a plan. Actions such as count, collect, show and write run it.",
+   "draft": true
+  },
+  {
+   "id": "s3",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which of these is NOT something Adaptive Query Execution does?",
+   "o": [
+    "Z-orders the output files",
+    "Coalesces small shuffle partitions",
+    "Switches a sort-merge join to a broadcast join at runtime",
+    "Splits skewed partitions in joins"
+   ],
+   "x": "AQE re-optimizes using runtime shuffle statistics: it coalesces partitions, changes join strategies and handles skew. File layout (Z-order, clustering) is a separate step.",
+   "draft": true
+  },
+  {
+   "id": "s4",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A 5 MB dimension table is joined to a 2 TB fact table. Which join strategy should you expect?",
+   "o": [
+    "Broadcast hash join",
+    "Sort-merge join",
+    "Cartesian product",
+    "Broadcast nested loop join"
+   ],
+   "x": "The small side is shipped to every executor, so the large side does not shuffle. In open-source Spark the automatic threshold is 10 MB (spark.sql.autoBroadcastJoinThreshold); you can also add a BROADCAST hint.",
+   "draft": true
+  },
+  {
+   "id": "s5",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "One task in a join stage runs 40 minutes while the other 199 finish in 30 seconds. Most likely cause?",
+   "o": [
+    "Data skew: one join key holds a huge share of the rows",
+    "Too many executors",
+    "Photon is disabled",
+    "The driver has too little memory"
+   ],
+   "x": "Skew shows up as a few very slow tasks. Fixes: AQE skew join handling, salting the hot key, or handling the hot key separately.",
+   "draft": true
+  },
+  {
+   "id": "s6",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is Photon?",
+   "o": [
+    "A native, vectorized C++ query engine that runs Spark SQL and DataFrame operations on Databricks",
+    "A Python library for GPU training",
+    "The Databricks job scheduler",
+    "A new file format that replaces Parquet"
+   ],
+   "x": "Photon runs supported operators natively and falls back to the JVM engine for unsupported ones. It helps most with scan, aggregation and join-heavy SQL work.",
+   "draft": true
+  },
+  {
+   "id": "s7",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is the default value of spark.sql.shuffle.partitions?",
+   "o": [
+    "200",
+    "8",
+    "Number of cores",
+    "1000"
+   ],
+   "x": "200 is the long-standing default. With AQE on, Spark coalesces them at runtime; Databricks also offers an \"auto\" setting.",
+   "draft": true
+  },
+  {
+   "id": "s8",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why is a plain row-at-a-time Python UDF often slow?",
+   "o": [
+    "Each row is serialized between the JVM and a Python worker, and Catalyst cannot optimize inside it",
+    "Python UDFs always run on the driver only",
+    "They disable caching",
+    "They force a full shuffle"
+   ],
+   "x": "Prefer built-in functions. If you need Python, use pandas (vectorized) UDFs, which move data in Arrow batches.",
+   "draft": true
+  },
+  {
+   "id": "s9",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "df.collect() on a 300 GB DataFrame crashes. Where?",
+   "o": [
+    "On the driver, which runs out of memory",
+    "On the executors, which run out of disk",
+    "In the metastore",
+    "Nowhere; Spark streams it"
+   ],
+   "x": "collect() brings every row to the driver. Use write, take/limit or display for samples.",
+   "draft": true
+  },
+  {
+   "id": "s10",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "You need to cut 2,000 partitions down to 50 before writing, with as little data movement as possible. Use:",
+   "o": [
+    "coalesce(50)",
+    "repartition(50)",
+    "sortWithinPartitions()",
+    "distinct()"
+   ],
+   "x": "coalesce merges existing partitions without a full shuffle. repartition does a full shuffle, which gives evenly sized partitions at a higher cost.",
+   "draft": true
+  },
+  {
+   "id": "s11",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does the Databricks disk cache do?",
+   "o": [
+    "Keeps copies of remote Parquet/Delta data on the workers' local SSDs to speed up repeated reads",
+    "Caches query results on the driver",
+    "Persists DataFrames in executor memory like df.cache()",
+    "Stores table metadata in Unity Catalog"
+   ],
+   "x": "The disk cache (formerly called Delta cache) works automatically on supported instance types and SQL warehouses. Unlike df.cache(), it caches files, not DataFrames.",
+   "draft": true
+  },
+  {
+   "id": "s12",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "ord",
+   "difficulty": 3,
+   "q": "Order the stages Catalyst goes through for a query.",
+   "it": [
+    "Parse into an unresolved logical plan",
+    "Analyze: resolve tables and columns against the catalog",
+    "Optimize the logical plan with rules (pushdown, pruning)",
+    "Generate physical plans and pick one using cost",
+    "Generate code and run on executors"
+   ],
+   "x": "Analysis, logical optimization, physical planning and code generation. AQE can re-plan between stages at runtime.",
+   "draft": true
+  },
+  {
+   "id": "s13",
+   "domain": "databricks",
+   "unit": "spark",
+   "format": "mat",
+   "difficulty": 3,
+   "q": "Match the join strategy to when Spark uses it.",
+   "p": [
+    [
+     "Broadcast hash join",
+     "Equi-join where one side is small enough to send to every executor"
+    ],
+    [
+     "Sort-merge join",
+     "Equi-join of two large tables"
+    ],
+    [
+     "Shuffle hash join",
+     "Equi-join where one side's partitions fit in memory as hash tables"
+    ],
+    [
+     "Broadcast nested loop join",
+     "Non-equi join with a small side"
+    ]
+   ],
+   "x": "Sort-merge is the default for large equi-joins. Nested loop joins are the fallback when there is no equality condition.",
+   "draft": true
+  }
+ ]
+}

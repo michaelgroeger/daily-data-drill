@@ -1,0 +1,78 @@
+{
+ "domain": "python",
+ "unit": "py_tool",
+ "questions": [
+  {
+   "id": "py37",
+   "domain": "python",
+   "unit": "py_tool",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Where does modern Python project metadata (name, version, dependencies) belong?",
+   "o": [
+    "The [project] table in pyproject.toml",
+    "setup.py only",
+    "requirements.txt",
+    "setup.cfg only"
+   ],
+   "x": "PEP 621 standardized the [project] table, and build backends (hatchling, setuptools, uv_build…) read it. requirements.txt is for pinned environments, not package metadata.",
+   "source_url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/",
+   "source_title": "Python Packaging User Guide: Writing pyproject.toml",
+   "draft": true
+  },
+  {
+   "id": "py38",
+   "domain": "python",
+   "unit": "py_tool",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is uv?",
+   "o": [
+    "A fast, Rust-based Python package and project manager from Astral (installs packages, manages venvs, lockfiles and Python versions)",
+    "A web server for ASGI apps",
+    "A Python type checker",
+    "A replacement for the Python interpreter"
+   ],
+   "x": "uv replaces pip, pip-tools, virtualenv and pyenv workflows for many teams; uv.lock pins the environment.",
+   "source_url": "https://docs.astral.sh/uv/",
+   "source_title": "uv documentation",
+   "draft": true
+  },
+  {
+   "id": "py39",
+   "domain": "python",
+   "unit": "py_tool",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "How does a pytest test get a fixture called spark_session?",
+   "o": [
+    "By declaring a parameter named spark_session in the test function",
+    "By importing it in the test",
+    "By calling spark_session() inside the test",
+    "By decorating the test with @spark_session"
+   ],
+   "x": "pytest injects fixtures by argument name. scope=\"session\" creates an expensive fixture (like a SparkSession) once for the whole run.",
+   "source_url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+   "source_title": "pytest: How to use fixtures",
+   "draft": true
+  },
+  {
+   "id": "py40",
+   "domain": "python",
+   "unit": "py_tool",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "You want the same test to run for five input/expected pairs. Use:",
+   "o": [
+    "@pytest.mark.parametrize(\"raw, expected\", [...])",
+    "A for loop inside one test",
+    "Five copies of the test",
+    "pytest.fixture(params=...) only"
+   ],
+   "x": "parametrize reports each case as its own test, so one failing case does not hide the others.",
+   "source_url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+   "source_title": "pytest: How to parametrize",
+   "draft": true
+  }
+ ]
+}

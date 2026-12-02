@@ -1,0 +1,116 @@
+{
+ "domain": "postgres-sql",
+ "unit": "pg_win",
+ "questions": [
+  {
+   "id": "pg33",
+   "domain": "postgres-sql",
+   "unit": "pg_win",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Rows: (2026-01-01, 10), (2026-01-01, 5), (2026-01-02, 1). What does this return per row?",
+   "code": "SELECT d, x,\n  SUM(x) OVER (ORDER BY d) AS running\nFROM t;",
+   "o": [
+    "15, 15, 16",
+    "10, 15, 16",
+    "15, 5, 1",
+    "10, 5, 1"
+   ],
+   "x": "With ORDER BY and no frame, the default frame is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, which includes all peers (rows with the same d). Use ROWS BETWEEN … for a row-by-row running total.",
+   "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-WINDOW-FUNCTIONS",
+   "source_title": "PostgreSQL docs: Window function calls",
+   "draft": true
+  },
+  {
+   "id": "pg34",
+   "domain": "postgres-sql",
+   "unit": "pg_win",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Since PostgreSQL 12, what happens to a non-recursive, side-effect-free CTE that is referenced once?",
+   "o": [
+    "It is inlined into the main query so filters can be pushed into it; write AS MATERIALIZED to force the old fence behaviour",
+    "It is always materialized as an optimization fence",
+    "It is cached across sessions",
+    "It is rejected unless marked NOT MATERIALIZED"
+   ],
+   "x": "Before 12, every CTE was an optimization fence. MATERIALIZED / NOT MATERIALIZED let you choose explicitly.",
+   "source_url": "https://www.postgresql.org/docs/current/queries-with.html",
+   "source_title": "PostgreSQL docs: WITH queries (CTEs)",
+   "draft": true
+  },
+  {
+   "id": "pg35",
+   "domain": "postgres-sql",
+   "unit": "pg_win",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Order the parts of a recursive CTE that walks an org chart.",
+   "it": [
+    "WITH RECURSIVE tree AS (",
+    "non-recursive term: SELECT the root employee",
+    "UNION ALL",
+    "recursive term: SELECT employees whose manager_id is in tree",
+    ") SELECT * FROM tree"
+   ],
+   "x": "The non-recursive term seeds the working table; the recursive term runs repeatedly against the newest rows until it returns nothing. UNION (without ALL) removes duplicates and can stop cycles.",
+   "source_url": "https://www.postgresql.org/docs/current/queries-with.html#QUERIES-WITH-RECURSIVE",
+   "source_title": "PostgreSQL docs: Recursive queries",
+   "draft": true
+  },
+  {
+   "id": "pg36",
+   "domain": "postgres-sql",
+   "unit": "pg_win",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which PostgreSQL query returns the latest order per customer most concisely?",
+   "o": [
+    "SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC",
+    "SELECT DISTINCT customer_id, MAX(*) FROM orders",
+    "SELECT * FROM orders GROUP BY customer_id HAVING created_at = MAX(created_at)",
+    "SELECT LAST(*) FROM orders GROUP BY customer_id"
+   ],
+   "x": "DISTINCT ON keeps the first row per key according to ORDER BY. It is PostgreSQL-specific; the portable alternative is ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) = 1.",
+   "source_url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-DISTINCT",
+   "source_title": "PostgreSQL docs: DISTINCT ON",
+   "draft": true
+  },
+  {
+   "id": "pg37",
+   "domain": "postgres-sql",
+   "unit": "pg_win",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which function gives each row the previous row's value within its partition?",
+   "o": [
+    "LAG(value) OVER (PARTITION BY … ORDER BY …)",
+    "LEAD(value) OVER (…)",
+    "FIRST_VALUE(value) OVER (…)",
+    "PREV(value)"
+   ],
+   "x": "LAG looks back, LEAD looks forward; both take an optional offset and default. They are handy for day-over-day deltas.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-window.html",
+   "source_title": "PostgreSQL docs: Window functions",
+   "draft": true
+  },
+  {
+   "id": "pg38",
+   "domain": "postgres-sql",
+   "unit": "pg_win",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why is keyset (\"seek\") pagination preferred over OFFSET for deep pages?",
+   "o": [
+    "OFFSET still reads and discards all skipped rows, so page 10,000 is slow; keyset uses WHERE (created_at, id) < (…) with an index",
+    "OFFSET returns wrong results",
+    "Keyset pagination needs no index",
+    "OFFSET is not supported with ORDER BY"
+   ],
+   "x": "Keyset pagination remembers the last row seen and seeks directly to it. It also avoids duplicates or skips when rows are inserted between pages.",
+   "source_url": "https://use-the-index-luke.com/no-offset",
+   "source_title": "Use The Index, Luke: No offset",
+   "draft": true
+  }
+ ]
+}

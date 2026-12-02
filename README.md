@@ -27,23 +27,25 @@ Other options: Netlify Drop (drag the folder onto app.netlify.com/drop) or Cloud
 
 ## Adding your own questions
 
-Edit `questions.js`. Each entry needs a unique `id`, a topic key from `TOPICS`, a difficulty `lv` (1–3), the question `q`, an explanation `x` and search keywords `k`.
+Questions live in `content/<domain>/<unit>.json` (schema: `content/schema.json`, units and domains: `content/units.json`). Each file is `{domain, unit, questions:[...]}`.
 
-```js
-{id:'my1',t:'mcq',tp:'delta',lv:2,q:'Question?',o:['Correct answer first','Wrong','Wrong','Wrong'],x:'Why.',k:'search words'},
-{id:'my2',t:'ord',tp:'arch',lv:1,q:'Put in order',it:['First','Second','Third'],x:'Why.',k:'...'},
-{id:'my3',t:'mat',tp:'olap',lv:2,q:'Match',p:[['Left A','Right A'],['Left B','Right B']],x:'Why.',k:'...'}
+```json
+{"id":"my1","domain":"databricks","unit":"delta","format":"mcq","difficulty":2,
+ "q":"Question?","o":["Correct answer first","Wrong","Wrong","Wrong"],
+ "x":"Why (explanation).",
+ "source_url":"https://docs.databricks.com/...","source_title":"Docs: topic","verified_at":"2026-12-02"}
 ```
 
-The first option of an `mcq` is always the right one; options are shuffled on screen. Optional `code:'...'` shows a code block under the question.
+- `format`: `mcq` (`o`, first option is correct, shuffled on screen), `ord` (`it`, items in correct order) or `mat` (`p`, `[left, right]` pairs). Optional `code` shows a code block.
+- A question needs `source_url`, `source_title` and `verified_at`, or `"draft": true` (counts as unfinished).
+- Ids are stable forever: never reuse or change one, progress is keyed on it. Set `"retired": true` instead of deleting.
 
-**After editing (or adding a question file to `ASSETS`), bump `VERSION` in `sw.js`** (e.g. `lakedrill-v2`) so installed copies pick up the change. They update the next time the app is opened online, and use the new version from the launch after that.
+After editing, run `node scripts/build-manifest.mjs` and **bump `VERSION` in `sw.js`** so installed copies pick up the change. They update the next time the app is opened online, and use the new version from the launch after that.
 
 ## Files
 
 - `index.html` – the app (UI and logic)
-- `questions.js` – Databricks & lakehouse questions (93)
-- `questions-pg.js` – PostgreSQL & SQL questions (54)
-- `questions-py.js` – Python questions (51)
+- `content/` – question files, `schema.json`, `units.json`, generated `manifest.json`
+- `scripts/build-manifest.mjs` – regenerates `content/manifest.json`
 - `sw.js` – service worker for offline caching
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` – install metadata

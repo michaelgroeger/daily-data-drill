@@ -1,0 +1,97 @@
+{
+ "domain": "python",
+ "unit": "py_iter",
+ "questions": [
+  {
+   "id": "py8",
+   "domain": "python",
+   "unit": "py_iter",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does this print?",
+   "code": "g = (x * x for x in range(3))\nprint(list(g), list(g))",
+   "o": [
+    "[0, 1, 4] []",
+    "[0, 1, 4] [0, 1, 4]",
+    "[] []",
+    "TypeError"
+   ],
+   "x": "A generator is an iterator: it can be consumed only once. Create it again, or store the results in a list if you need them twice.",
+   "source_url": "https://docs.python.org/3/glossary.html#term-generator-iterator",
+   "source_title": "Python glossary: generator iterator",
+   "draft": true
+  },
+  {
+   "id": "py9",
+   "domain": "python",
+   "unit": "py_iter",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Order what happens in \"for x in obj:\".",
+   "it": [
+    "Call iter(obj), which calls obj.__iter__()",
+    "Call next() on the returned iterator (its __next__)",
+    "Bind the value to x and run the loop body",
+    "Repeat next() until it raises StopIteration, which ends the loop"
+   ],
+   "x": "Iterables return a fresh iterator from __iter__; iterators return themselves. That is why a list can be looped over many times and a generator only once.",
+   "source_url": "https://docs.python.org/3/library/stdtypes.html#iterator-types",
+   "source_title": "Python docs: Iterator types",
+   "draft": true
+  },
+  {
+   "id": "py10",
+   "domain": "python",
+   "unit": "py_iter",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "You need to count error lines in a 50 GB log file. Which approach keeps memory flat?",
+   "o": [
+    "sum(1 for line in open(path) if \"ERROR\" in line)",
+    "open(path).readlines() then loop",
+    "open(path).read().split(\"\\n\")",
+    "list(open(path)) then filter"
+   ],
+   "x": "File objects are lazy line iterators, and a generator expression processes one line at a time. The other options load the whole file into memory.",
+   "source_url": "https://docs.python.org/3/tutorial/inputoutput.html#methods-of-file-objects",
+   "source_title": "Python tutorial: Methods of file objects",
+   "draft": true
+  },
+  {
+   "id": "py11",
+   "domain": "python",
+   "unit": "py_iter",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does yield from sub() do inside a generator?",
+   "o": [
+    "Delegates to sub: yields each of its values (and passes send/throw through) until it is exhausted",
+    "Yields the generator object sub once",
+    "Returns from the outer generator",
+    "Runs sub in a separate thread"
+   ],
+   "x": "It was introduced by PEP 380 and is the clean way to chain or flatten generators. The return value of sub becomes the value of the yield from expression.",
+   "source_url": "https://docs.python.org/3/reference/expressions.html#yield-expressions",
+   "source_title": "Python reference: Yield expressions",
+   "draft": true
+  },
+  {
+   "id": "py12",
+   "domain": "python",
+   "unit": "py_iter",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "How do you take the first 10 items of an infinite generator lazily?",
+   "o": [
+    "itertools.islice(gen, 10)",
+    "gen[:10]",
+    "list(gen)[:10]",
+    "gen.take(10)"
+   ],
+   "x": "Generators do not support slicing; list(gen) never finishes on an infinite generator. itertools holds many lazy building blocks: islice, chain, groupby, batched.",
+   "source_url": "https://docs.python.org/3/library/itertools.html#itertools.islice",
+   "source_title": "Python docs: itertools.islice",
+   "draft": true
+  }
+ ]
+}

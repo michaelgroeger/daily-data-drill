@@ -1,0 +1,158 @@
+{
+ "domain": "postgres-sql",
+ "unit": "pg_ops",
+ "questions": [
+  {
+   "id": "pg45",
+   "domain": "postgres-sql",
+   "unit": "pg_ops",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does write-ahead logging (WAL) guarantee?",
+   "o": [
+    "Changes are written to the log before the data pages, so the database can recover after a crash by replaying it",
+    "Writes go to a cache before the disk to speed up reads",
+    "Data pages are written before the log for safety",
+    "The log is only used for replication"
+   ],
+   "x": "The WAL also powers point-in-time recovery and both physical (streaming) and logical replication.",
+   "source_url": "https://www.postgresql.org/docs/current/wal-intro.html",
+   "source_title": "PostgreSQL docs: Write-ahead logging",
+   "draft": true
+  },
+  {
+   "id": "pg46",
+   "domain": "postgres-sql",
+   "unit": "pg_ops",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "You add a column on the publisher of a logical replication setup. What happens on the subscriber?",
+   "o": [
+    "Nothing automatically; DDL is not replicated, so you must apply the schema change there yourself",
+    "The column is added automatically",
+    "The subscription is dropped",
+    "Replication switches to physical mode"
+   ],
+   "x": "Logical replication only sends row changes. Apply schema changes to the subscriber first (adding columns) to avoid replication errors.",
+   "source_url": "https://www.postgresql.org/docs/current/logical-replication-restrictions.html",
+   "source_title": "PostgreSQL docs: Logical replication restrictions",
+   "draft": true
+  },
+  {
+   "id": "pg47",
+   "domain": "postgres-sql",
+   "unit": "pg_ops",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "What does PostgreSQL 19 add for sequences in logical replication?",
+   "o": [
+    "Publications can include all sequences (ALL SEQUENCES), with REFRESH SEQUENCES on the subscriber",
+    "Sequences are now replicated by physical replication only",
+    "Sequences were removed in favour of identity columns",
+    "Nothing; sequences still cannot be published"
+   ],
+   "x": "Before 19, sequence values were not replicated logically, which made failover with logical replication awkward. CREATE/ALTER PUBLICATION can now publish all sequences.",
+   "source_url": "https://www.postgresql.org/docs/release/19.0/",
+   "source_title": "PostgreSQL 19 release notes",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "pg48",
+   "domain": "postgres-sql",
+   "unit": "pg_ops",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "An app writes to the primary and immediately reads from a standby, sometimes missing its own write. Which PostgreSQL 19 feature helps?",
+   "o": [
+    "The new WAIT command lets a standby session wait until a given WAL position (LSN) is replayed",
+    "Synchronous commit is now automatic for all standbys",
+    "Standbys now forward reads to the primary",
+    "REPACK (CONCURRENTLY)"
+   ],
+   "x": "The release notes describe \"read-your-writes consistency on standbys via the new WAIT command\". The app takes the LSN after writing and waits for it on the replica before reading.",
+   "source_url": "https://www.postgresql.org/docs/release/19.0/",
+   "source_title": "PostgreSQL 19 release notes",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "pg49",
+   "domain": "postgres-sql",
+   "unit": "pg_ops",
+   "format": "mat",
+   "difficulty": 3,
+   "q": "Match the PgBouncer pool mode to what it means for the app.",
+   "p": [
+    [
+     "Session",
+     "A server connection is held for the whole client session; all features work"
+    ],
+    [
+     "Transaction",
+     "A server connection is held only during a transaction; session state such as SET or session advisory locks does not carry over"
+    ],
+    [
+     "Statement",
+     "The connection returns after every statement; multi-statement transactions are not allowed"
+    ]
+   ],
+   "x": "Transaction mode gives the biggest connection savings and is the usual choice. Avoid session-level state, or use SET LOCAL inside transactions.",
+   "source_url": "https://www.pgbouncer.org/features.html",
+   "source_title": "PgBouncer: Feature map for pooling modes",
+   "draft": true
+  },
+  {
+   "id": "pg50",
+   "domain": "postgres-sql",
+   "unit": "pg_ops",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "PostgreSQL 18 deprecated md5 password authentication. What should you use?",
+   "o": [
+    "SCRAM (scram-sha-256)",
+    "trust",
+    "Plain password",
+    "Kerberos only"
+   ],
+   "x": "md5 \"will be removed in a future release\". PostgreSQL 18 also added OAuth 2.0 authentication through extensions.",
+   "source_url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
+   "source_title": "PostgreSQL 18 release announcement",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "pg51",
+   "domain": "postgres-sql",
+   "unit": "pg_ops",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Which of these did NOT ship in PostgreSQL 19.0, although several mid-2026 blog posts listed it?",
+   "o": [
+    "SQL/PGQ property graph queries",
+    "REPACK (CONCURRENTLY)",
+    "INSERT … ON CONFLICT DO SELECT",
+    "pg_plan_advice"
+   ],
+   "x": "SQL/PGQ, FOR PORTION OF updates/deletes and MERGE/SPLIT PARTITIONS were reverted during the 19 beta (Beta 4). Check the final release notes, not beta write-ups.",
+   "source_url": "https://www.postgresql.org/about/news/postgresql-19-beta-4-released-3386/",
+   "source_title": "PostgreSQL 19 Beta 4 announcement",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "pg52",
+   "domain": "postgres-sql",
+   "unit": "pg_ops",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Which default changed for TOAST compression in PostgreSQL 19?",
+   "o": [
+    "From pglz to lz4",
+    "From lz4 to zstd",
+    "TOAST compression is now off by default",
+    "From pglz to gzip"
+   ],
+   "x": "The release notes: \"Change the default TOAST compression method from pglz to the more efficient lz4.\" Existing values keep their compression until rewritten.",
+   "source_url": "https://www.postgresql.org/docs/release/19.0/",
+   "source_title": "PostgreSQL 19 release notes",
+   "verified_at": "2026-12-02"
+  }
+ ]
+}

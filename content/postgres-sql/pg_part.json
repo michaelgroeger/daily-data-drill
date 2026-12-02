@@ -1,0 +1,145 @@
+{
+ "domain": "postgres-sql",
+ "unit": "pg_part",
+ "questions": [
+  {
+   "id": "pg39",
+   "domain": "postgres-sql",
+   "unit": "pg_part",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "How does jsonb differ from json in PostgreSQL?",
+   "o": [
+    "jsonb is stored in a decomposed binary form: no whitespace, no duplicate keys, key order not kept, and it supports GIN indexing",
+    "jsonb keeps the exact input text",
+    "json is faster to query",
+    "They are identical aliases"
+   ],
+   "x": "json stores the input text and re-parses it on every access. jsonb costs a little more to write but is much faster to process. Use json only if you must keep the exact text.",
+   "source_url": "https://www.postgresql.org/docs/current/datatype-json.html",
+   "source_title": "PostgreSQL docs: JSON types",
+   "draft": true
+  },
+  {
+   "id": "pg40",
+   "domain": "postgres-sql",
+   "unit": "pg_part",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which operator checks jsonb containment and can use a default GIN index?",
+   "code": "SELECT * FROM events\nWHERE payload ____ '{\"type\": \"click\"}';",
+   "o": [
+    "@>",
+    "->>",
+    "=",
+    "?|"
+   ],
+   "x": "@> tests whether the left value contains the right one. ->> extracts a field as text; to index that, you need an expression index on the extracted field.",
+   "source_url": "https://www.postgresql.org/docs/current/datatype-json.html#JSON-CONTAINMENT",
+   "source_title": "PostgreSQL docs: jsonb containment",
+   "draft": true
+  },
+  {
+   "id": "pg41",
+   "domain": "postgres-sql",
+   "unit": "pg_part",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which is NOT a declarative partitioning method in PostgreSQL?",
+   "o": [
+    "ROUND ROBIN",
+    "RANGE",
+    "LIST",
+    "HASH"
+   ],
+   "x": "RANGE suits time series, LIST suits categories such as country, and HASH spreads rows evenly by key.",
+   "source_url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
+   "source_title": "PostgreSQL docs: Table partitioning",
+   "draft": true
+  },
+  {
+   "id": "pg42",
+   "domain": "postgres-sql",
+   "unit": "pg_part",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A table is partitioned by month on created_at. A query filters only on customer_id. What happens?",
+   "o": [
+    "Every partition is scanned; pruning needs a condition on the partition key",
+    "Only the newest partition is scanned",
+    "PostgreSQL rejects the query",
+    "The planner builds a temporary global index"
+   ],
+   "x": "Partitioning helps queries that filter on the partition key, and it makes bulk deletes cheap. It is not a general speed-up; for other filters you still need indexes on each partition.",
+   "source_url": "https://www.postgresql.org/docs/current/ddl-partitioning.html#DDL-PARTITION-PRUNING",
+   "source_title": "PostgreSQL docs: Partition pruning",
+   "draft": true
+  },
+  {
+   "id": "pg43",
+   "domain": "postgres-sql",
+   "unit": "pg_part",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Fastest way to remove one month of old data from a monthly partitioned table?",
+   "o": [
+    "DETACH (CONCURRENTLY) and DROP that partition",
+    "DELETE … WHERE created_at < …",
+    "TRUNCATE the parent table",
+    "VACUUM FULL the parent table"
+   ],
+   "x": "Dropping a partition removes its files directly, without dead tuples or vacuum work. A large DELETE writes WAL for every row and leaves bloat.",
+   "source_url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
+   "source_title": "PostgreSQL docs: Partition maintenance",
+   "draft": true
+  },
+  {
+   "id": "pg44",
+   "domain": "postgres-sql",
+   "unit": "pg_part",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "In PostgreSQL 18, what is the default when you declare a generated column without STORED or VIRTUAL?",
+   "o": [
+    "VIRTUAL: computed when read, not stored",
+    "STORED: computed on write and stored",
+    "An error: you must specify one",
+    "It depends on the table size"
+   ],
+   "x": "Virtual generated columns \"compute values at query time instead of storing them. This is now the default option for generated columns.\" Add STORED if you need it materialized, for example to index it.",
+   "source_url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
+   "source_title": "PostgreSQL 18 release announcement",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "pg53",
+   "domain": "postgres-sql",
+   "unit": "pg_part",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the jsonb operator to what it does.",
+   "p": [
+    [
+     "->",
+     "Get a field or array element as jsonb"
+    ],
+    [
+     "->>",
+     "Get a field or array element as text"
+    ],
+    [
+     "@>",
+     "Does the left value contain the right one?"
+    ],
+    [
+     "?",
+     "Does this key (or array string) exist at the top level?"
+    ]
+   ],
+   "x": "Compare as text with ->> (for example ->> 'status' = 'paid'). For indexed lookups prefer @> or ? with a GIN index, or an expression index on the extracted field.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-json.html",
+   "source_title": "PostgreSQL docs: JSON functions and operators",
+   "draft": true
+  }
+ ]
+}

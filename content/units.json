@@ -1,0 +1,115 @@
+{
+ "domains": {
+  "databricks": {
+   "title": "Databricks & lakehouse",
+   "units": {
+    "delta": {
+     "title": "Delta Lake",
+     "card": ""
+    },
+    "spark": {
+     "title": "Spark & Photon",
+     "card": ""
+    },
+    "perf": {
+     "title": "Performance & layout",
+     "card": ""
+    },
+    "stream": {
+     "title": "Streaming & ingestion",
+     "card": ""
+    },
+    "uc": {
+     "title": "Unity Catalog",
+     "card": ""
+    },
+    "arch": {
+     "title": "Lakehouse architecture",
+     "card": ""
+    },
+    "olap": {
+     "title": "OLAP & modeling",
+     "card": ""
+    },
+    "fmt": {
+     "title": "Formats & engines",
+     "card": ""
+    }
+   }
+  },
+  "postgres-sql": {
+   "title": "PostgreSQL & SQL",
+   "units": {
+    "pg_sem": {
+     "title": "SQL query semantics",
+     "card": ""
+    },
+    "pg_idx": {
+     "title": "Indexes",
+     "card": ""
+    },
+    "pg_plan": {
+     "title": "Planner & EXPLAIN",
+     "card": ""
+    },
+    "pg_mvcc": {
+     "title": "MVCC & vacuum",
+     "card": ""
+    },
+    "pg_tx": {
+     "title": "Transactions & locking",
+     "card": ""
+    },
+    "pg_win": {
+     "title": "Window functions & CTEs",
+     "card": ""
+    },
+    "pg_part": {
+     "title": "Partitioning & JSONB",
+     "card": ""
+    },
+    "pg_ops": {
+     "title": "WAL, replication & ops",
+     "card": ""
+    }
+   }
+  },
+  "python": {
+   "title": "Python",
+   "units": {
+    "py_model": {
+     "title": "Data model & semantics",
+     "card": ""
+    },
+    "py_iter": {
+     "title": "Iterators & generators",
+     "card": ""
+    },
+    "py_deco": {
+     "title": "Decorators & context managers",
+     "card": ""
+    },
+    "py_conc": {
+     "title": "Concurrency & asyncio",
+     "card": ""
+    },
+    "py_type": {
+     "title": "Typing",
+     "card": ""
+    },
+    "py_mem": {
+     "title": "Memory & performance",
+     "card": ""
+    },
+    "py_tool": {
+     "title": "Packaging & testing",
+     "card": ""
+    },
+    "py_new": {
+     "title": "Data stack & new releases",
+     "card": ""
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,171 @@
+{
+ "domain": "databricks",
+ "unit": "fmt",
+ "questions": [
+  {
+   "id": "f1",
+   "domain": "databricks",
+   "unit": "fmt",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does Iceberg's hidden partitioning mean?",
+   "o": [
+    "Tables are partitioned by transforms such as days(ts), and queries filtering on ts are pruned without knowing about a partition column",
+    "Partition folders are hidden from object storage listing",
+    "Partitions are encrypted",
+    "Partitioning is decided at random"
+   ],
+   "x": "Users filter on the real column. Iceberg also supports partition evolution without rewriting old data.",
+   "draft": true
+  },
+  {
+   "id": "f2",
+   "domain": "databricks",
+   "unit": "fmt",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does Delta UniForm do?",
+   "o": [
+    "Writes Iceberg (and Hudi) metadata for a Delta table so those readers can read the same Parquet files",
+    "Converts Delta tables to Iceberg and deletes the Delta log",
+    "Merges several tables into one",
+    "Applies one schema to all tables"
+   ],
+   "x": "There is one copy of data and several metadata layers. Unity Catalog can also serve these tables to Iceberg clients.",
+   "draft": true
+  },
+  {
+   "id": "f3",
+   "domain": "databricks",
+   "unit": "fmt",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the update strategy to its trade-off.",
+   "p": [
+    [
+     "Copy-on-write",
+     "Rewrites affected files on update: slower writes, fastest reads"
+    ],
+    [
+     "Merge-on-read",
+     "Writes small delete/delta files: faster writes, extra work at read time"
+    ],
+    [
+     "Compaction",
+     "Rewrites small and delta/delete files into larger read-optimized files"
+    ]
+   ],
+   "x": "Delta deletion vectors, Iceberg v2 delete files and Hudi MOR tables are all merge-on-read. Compaction moves data back to a read-optimized layout.",
+   "draft": true
+  },
+  {
+   "id": "f4",
+   "domain": "databricks",
+   "unit": "fmt",
+   "format": "ord",
+   "difficulty": 3,
+   "q": "Order the Iceberg metadata hierarchy from the top down.",
+   "it": [
+    "Catalog pointer to the current metadata file",
+    "Table metadata file (schema, partition spec, snapshots)",
+    "Manifest list of the current snapshot",
+    "Manifest files",
+    "Data files"
+   ],
+   "x": "A commit swaps the catalog pointer to a new metadata file atomically. Manifests carry per-file statistics used for pruning.",
+   "draft": true
+  },
+  {
+   "id": "f5",
+   "domain": "databricks",
+   "unit": "fmt",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How is a Parquet file organized?",
+   "o": [
+    "Row groups, each with one column chunk per column, split into pages; metadata and statistics sit in the footer",
+    "One file per column",
+    "Rows stored as JSON with a schema header",
+    "Key-value pairs sorted by key"
+   ],
+   "x": "Readers read the footer first, then only the row groups and columns they need. Row-group min/max stats allow skipping inside a file.",
+   "draft": true
+  },
+  {
+   "id": "f6",
+   "domain": "databricks",
+   "unit": "fmt",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the engine to what it is best known for.",
+   "p": [
+    [
+     "DuckDB",
+     "In-process analytical database, like SQLite for OLAP"
+    ],
+    [
+     "ClickHouse",
+     "Columnar OLAP server built on MergeTree tables"
+    ],
+    [
+     "Apache Druid",
+     "Real-time ingestion and sub-second slice-and-dice on time series"
+    ],
+    [
+     "Trino",
+     "Distributed SQL engine that queries many sources without its own storage"
+    ]
+   ],
+   "x": "Many teams combine them: the lakehouse as the system of record and a fast serving engine for specific low-latency use cases.",
+   "draft": true
+  },
+  {
+   "id": "f7",
+   "domain": "databricks",
+   "unit": "fmt",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Why is Avro common for Kafka messages while Parquet is common for analytics tables?",
+   "o": [
+    "Avro is row-based and compact for writing single records with schema evolution; Parquet is columnar for scans",
+    "Avro is columnar",
+    "Parquet cannot be compressed",
+    "Kafka cannot carry binary data"
+   ],
+   "x": "Row formats suit write-heavy, record-at-a-time workloads; columnar formats suit reading a few columns over many rows.",
+   "draft": true
+  },
+  {
+   "id": "f8",
+   "domain": "databricks",
+   "unit": "fmt",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Apache Hudi was originally built mainly for:",
+   "o": [
+    "Fast upserts and incremental pulls on data lakes (at Uber)",
+    "Machine learning model serving",
+    "Graph analytics",
+    "Replacing Kafka"
+   ],
+   "x": "Hudi offers record-level indexes, COW/MOR tables and incremental queries. Delta and Iceberg cover similar ground today.",
+   "draft": true
+  },
+  {
+   "id": "f9",
+   "domain": "databricks",
+   "unit": "fmt",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "What does the \"open\" in open table format mainly protect you from?",
+   "o": [
+    "Lock-in: the data and metadata layout is documented, so several engines can read and write the same tables",
+    "Paying for storage",
+    "Needing a catalog",
+    "Schema changes"
+   ],
+   "x": "You still need a catalog and compatible engine versions, and features vary by engine. Check feature support (for example deletion vectors) before relying on cross-engine reads.",
+   "draft": true
+  }
+ ]
+}

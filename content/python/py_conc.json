@@ -1,0 +1,158 @@
+{
+ "domain": "python",
+ "unit": "py_conc",
+ "questions": [
+  {
+   "id": "py19",
+   "domain": "python",
+   "unit": "py_conc",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "In a default (GIL) CPython build, when do threads speed up your program?",
+   "o": [
+    "For I/O-bound work like HTTP calls or file reads, because the GIL is released while waiting",
+    "For CPU-bound number crunching in pure Python",
+    "Never",
+    "Only on machines with one core"
+   ],
+   "x": "The GIL lets only one thread execute Python bytecode at a time. For CPU-bound pure-Python work, use processes, native libraries that release the GIL, or the free-threaded build.",
+   "source_url": "https://docs.python.org/3/glossary.html#term-global-interpreter-lock",
+   "source_title": "Python glossary: global interpreter lock",
+   "draft": true
+  },
+  {
+   "id": "py20",
+   "domain": "python",
+   "unit": "py_conc",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "You must parse 10,000 files with a CPU-heavy pure-Python function on an 8-core machine (default build). Best tool?",
+   "o": [
+    "concurrent.futures.ProcessPoolExecutor",
+    "ThreadPoolExecutor with 8 threads",
+    "asyncio.gather",
+    "A for loop with time.sleep(0)"
+   ],
+   "x": "Separate processes each have their own interpreter and GIL. Arguments and results are pickled, so send file paths, not big objects.",
+   "source_url": "https://docs.python.org/3/library/concurrent.futures.html#processpoolexecutor",
+   "source_title": "Python docs: ProcessPoolExecutor",
+   "draft": true
+  },
+  {
+   "id": "py21",
+   "domain": "python",
+   "unit": "py_conc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What is the status of the free-threaded (no-GIL) build in Python 3.14?",
+   "o": [
+    "Officially supported but optional; you install and run it separately (e.g. python3.14t)",
+    "The GIL was removed from all builds",
+    "Still an unsupported experiment",
+    "Default on Linux only"
+   ],
+   "x": "PEP 779 moved free-threading to \"supported\" in 3.14; the default build still has the GIL. C extensions need wheels built for it, and single-threaded code runs a bit slower.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.14.html",
+   "source_title": "What's new in Python 3.14",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "py22",
+   "domain": "python",
+   "unit": "py_conc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "An async web handler calls requests.get(url) (a blocking library). What happens?",
+   "o": [
+    "The whole event loop is blocked until the call returns; nothing else runs",
+    "It runs in the background automatically",
+    "It raises an error inside async def",
+    "Only that coroutine waits; others continue"
+   ],
+   "x": "asyncio is cooperative: a coroutine only yields at await. Use an async client (httpx, aiohttp) or move the blocking call into a thread with await asyncio.to_thread(…).",
+   "source_url": "https://docs.python.org/3/library/asyncio-dev.html",
+   "source_title": "Python docs: Developing with asyncio",
+   "draft": true
+  },
+  {
+   "id": "py23",
+   "domain": "python",
+   "unit": "py_conc",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "In an asyncio.TaskGroup (3.11+), one task raises. What happens to the others?",
+   "o": [
+    "The remaining tasks are cancelled, and the errors are raised together as an ExceptionGroup",
+    "They keep running and the error is logged",
+    "The event loop stops",
+    "Only the first task that was started is cancelled"
+   ],
+   "x": "TaskGroup gives structured concurrency: no task outlives the block. Handle the errors with except*.",
+   "source_url": "https://docs.python.org/3/library/asyncio-task.html#task-groups",
+   "source_title": "Python docs: Task groups",
+   "draft": true
+  },
+  {
+   "id": "py24",
+   "domain": "python",
+   "unit": "py_conc",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "With asyncio.gather(a(), b(), c()) and the default return_exceptions=False, a() raises. What happens to b() and c()?",
+   "o": [
+    "The exception propagates to the awaiter, but b() and c() are not cancelled and keep running",
+    "b() and c() are cancelled",
+    "gather waits for all, then raises",
+    "The exception is swallowed and None is returned for a()"
+   ],
+   "x": "This is a classic difference from TaskGroup and a source of orphaned tasks. Prefer TaskGroup for \"all or nothing\" semantics.",
+   "source_url": "https://docs.python.org/3/library/asyncio-task.html#asyncio.gather",
+   "source_title": "Python docs: asyncio.gather",
+   "draft": true
+  },
+  {
+   "id": "py25",
+   "domain": "python",
+   "unit": "py_conc",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "What does the concurrent.interpreters module (Python 3.14, PEP 734) provide?",
+   "o": [
+    "Multiple isolated interpreters in one process, each able to run in parallel",
+    "A JIT compiler",
+    "Green threads",
+    "A replacement for asyncio"
+   ],
+   "x": "Subinterpreters isolate state like processes but are cheaper to start. There is also an InterpreterPoolExecutor in concurrent.futures.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.14.html",
+   "source_title": "What's new in Python 3.14",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "py51",
+   "domain": "python",
+   "unit": "py_conc",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the workload to the best tool (default GIL build).",
+   "p": [
+    [
+     "Thousands of HTTP calls with an async client library",
+     "asyncio"
+    ],
+    [
+     "Dozens of calls through a blocking library like requests",
+     "ThreadPoolExecutor"
+    ],
+    [
+     "CPU-heavy pure-Python parsing of many files",
+     "ProcessPoolExecutor"
+    ]
+   ],
+   "x": "I/O-bound work suits asyncio or threads because waiting releases the GIL. CPU-bound pure Python needs separate processes, or the free-threaded build.",
+   "source_url": "https://docs.python.org/3/library/concurrent.futures.html",
+   "source_title": "Python docs: concurrent.futures",
+   "draft": true
+  }
+ ]
+}

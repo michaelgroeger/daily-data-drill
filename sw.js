@@ -1,8 +1,14 @@
-// Bump VERSION whenever you change index.html or questions.js so phones pick up the update.
-const VERSION = 'lakedrill-v2';
-const ASSETS = ['./', './index.html', './questions.js', './questions-pg.js', './questions-py.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+// Bump VERSION whenever you change index.html or anything under content/ so phones pick up the update.
+const VERSION = 'lakedrill-v3';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './content/manifest.json', './content/units.json'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // Precache the shell plus every content file listed in content/manifest.json, so all decks work offline.
+  e.waitUntil((async () => {
+    const c = await caches.open(VERSION);
+    const man = await (await fetch('./content/manifest.json', { cache: 'reload' })).json();
+    await c.addAll([...ASSETS, ...man.files.map(f => './content/' + f.path)]);
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

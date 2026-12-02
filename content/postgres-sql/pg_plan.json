@@ -1,0 +1,122 @@
+{
+ "domain": "postgres-sql",
+ "unit": "pg_plan",
+ "questions": [
+  {
+   "id": "pg15",
+   "domain": "postgres-sql",
+   "unit": "pg_plan",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "You run EXPLAIN ANALYZE DELETE FROM events WHERE ts < now() - interval '1 year'. What happens?",
+   "o": [
+    "The rows are really deleted; wrap it in BEGIN … ROLLBACK to only measure",
+    "It only shows estimates; nothing is deleted",
+    "It deletes the rows only if autocommit is off",
+    "It errors: EXPLAIN cannot be used with DELETE"
+   ],
+   "x": "ANALYZE executes the statement to measure actual times and row counts. Plain EXPLAIN only plans it.",
+   "source_url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "source_title": "PostgreSQL docs: Using EXPLAIN",
+   "draft": true
+  },
+  {
+   "id": "pg16",
+   "domain": "postgres-sql",
+   "unit": "pg_plan",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the join method to when the planner likes it.",
+   "p": [
+    [
+     "Nested loop",
+     "Small outer input with an index on the inner side"
+    ],
+    [
+     "Hash join",
+     "Equi-join where one input fits in a hash table; no ordering needed"
+    ],
+    [
+     "Merge join",
+     "Both inputs already sorted on the join key (e.g. from indexes)"
+    ]
+   ],
+   "x": "Only nested loop supports arbitrary join conditions; hash and merge joins need equality conditions (merge join needs mergeable operators).",
+   "source_url": "https://www.postgresql.org/docs/current/planner-optimizer.html",
+   "source_title": "PostgreSQL docs: Planner/optimizer",
+   "draft": true
+  },
+  {
+   "id": "pg17",
+   "domain": "postgres-sql",
+   "unit": "pg_plan",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "EXPLAIN ANALYZE shows rows=12 (estimated) but actual rows=480000 on a scan, and a slow nested loop on top. First thing to check?",
+   "o": [
+    "Statistics: run ANALYZE, raise the statistics target, or add extended statistics for correlated columns",
+    "Increase shared_buffers",
+    "Rewrite the query as a CTE",
+    "Disable nested loops globally"
+   ],
+   "x": "Bad row estimates cause bad join choices. Extended statistics (CREATE STATISTICS) help when conditions on several columns are correlated, which the planner otherwise assumes are independent.",
+   "source_url": "https://www.postgresql.org/docs/current/planner-stats.html",
+   "source_title": "PostgreSQL docs: Statistics used by the planner",
+   "draft": true
+  },
+  {
+   "id": "pg18",
+   "domain": "postgres-sql",
+   "unit": "pg_plan",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "A query returns 40 % of a table and the planner picks a sequential scan although an index exists. Is that a bug?",
+   "o": [
+    "No: reading most of the table sequentially is cheaper than many random index lookups",
+    "Yes: indexes should always be used when they exist",
+    "Yes: run REINDEX",
+    "No, but only because the index is a hash index"
+   ],
+   "x": "Index scans pay off for selective queries. The cost model weighs random vs sequential page reads (random_page_cost, seq_page_cost).",
+   "source_url": "https://www.postgresql.org/docs/current/indexes-examine.html",
+   "source_title": "PostgreSQL docs: Examining index usage",
+   "draft": true
+  },
+  {
+   "id": "pg19",
+   "domain": "postgres-sql",
+   "unit": "pg_plan",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What changed for JIT compilation in PostgreSQL 19?",
+   "o": [
+    "JIT is disabled by default",
+    "JIT is now always on",
+    "JIT was removed",
+    "JIT now compiles PL/pgSQL functions only"
+   ],
+   "x": "The PostgreSQL 19 release notes list \"Change JIT to be disabled by default\". JIT compilation overhead often outweighed its benefit for short OLTP-style queries.",
+   "source_url": "https://www.postgresql.org/docs/release/19.0/",
+   "source_title": "PostgreSQL 19 release notes",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "pg20",
+   "domain": "postgres-sql",
+   "unit": "pg_plan",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "What is pg_plan_advice, new in PostgreSQL 19?",
+   "o": [
+    "An extension to stabilize and control query planner decisions",
+    "A built-in optimizer hint syntax inside SQL comments that has existed for years",
+    "A tool that rewrites slow SQL automatically",
+    "An index advisor that creates indexes"
+   ],
+   "x": "PostgreSQL long avoided optimizer hints in core. Version 19 ships pg_plan_advice as a module for controlling planner decisions, for example to keep a known-good plan stable.",
+   "source_url": "https://www.postgresql.org/docs/release/19.0/",
+   "source_title": "PostgreSQL 19 release notes",
+   "verified_at": "2026-12-02"
+  }
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "domain": "databricks",
+ "unit": "uc",
+ "questions": [
+  {
+   "id": "u1",
+   "domain": "databricks",
+   "unit": "uc",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is the Unity Catalog namespace for a table?",
+   "o": [
+    "catalog.schema.table",
+    "workspace.database.table",
+    "metastore.table",
+    "schema.table only"
+   ],
+   "x": "Three levels: catalog, schema (database), then table, view, volume, function or model.",
+   "draft": true
+  },
+  {
+   "id": "u2",
+   "domain": "databricks",
+   "unit": "uc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How many Unity Catalog metastores can an account have per cloud region?",
+   "o": [
+    "One; workspaces in that region attach to it",
+    "One per workspace",
+    "Unlimited",
+    "Exactly one for the whole account across regions"
+   ],
+   "x": "Isolation between teams is done with catalogs, permissions and workspace bindings, not separate metastores.",
+   "draft": true
+  },
+  {
+   "id": "u3",
+   "domain": "databricks",
+   "unit": "uc",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which privileges does an analyst need to query main.sales.orders?",
+   "o": [
+    "USE CATALOG on main, USE SCHEMA on main.sales, SELECT on the table",
+    "SELECT on the table only",
+    "ALL PRIVILEGES on main",
+    "MODIFY on the schema"
+   ],
+   "x": "USE CATALOG and USE SCHEMA let you reach the object; SELECT lets you read it. Missing USE privileges is a common cause of \"table not found\".",
+   "draft": true
+  },
+  {
+   "id": "u4",
+   "domain": "databricks",
+   "unit": "uc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "GRANT SELECT ON CATALOG sales TO analysts. What does that cover?",
+   "o": [
+    "SELECT on all current and future tables and views in the catalog (they still need USE CATALOG / USE SCHEMA)",
+    "Only tables that already exist",
+    "Only the catalog object, nothing inside it",
+    "Write access as well"
+   ],
+   "x": "Privileges are inherited downwards in Unity Catalog, so one grant at a high level covers new objects too.",
+   "draft": true
+  },
+  {
+   "id": "u5",
+   "domain": "databricks",
+   "unit": "uc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How do you hide salary values from everyone outside HR without making a second table?",
+   "o": [
+    "A column mask: a SQL function attached to the column that checks group membership",
+    "A row filter on the salary column",
+    "A shallow clone without the column",
+    "A CHECK constraint"
+   ],
+   "x": "Column masks change the values returned; row filters decide which rows are returned. Both are SQL UDFs, often using is_account_group_member().",
+   "draft": true
+  },
+  {
+   "id": "u6",
+   "domain": "databricks",
+   "unit": "uc",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the Unity Catalog object to what it is.",
+   "p": [
+    [
+     "Storage credential",
+     "Wraps a cloud identity (IAM role, managed identity) for storage access"
+    ],
+    [
+     "External location",
+     "A cloud storage path combined with a storage credential"
+    ],
+    [
+     "Volume",
+     "Governed storage for non-tabular files"
+    ],
+    [
+     "Catalog",
+     "The top-level container for schemas"
+    ]
+   ],
+   "x": "External locations let you govern who can create external tables or read files under a path without giving out cloud keys.",
+   "draft": true
+  },
+  {
+   "id": "u7",
+   "domain": "databricks",
+   "unit": "uc",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does Delta Sharing let you do?",
+   "o": [
+    "Share live tables with other organizations through an open protocol, without copying them, also to users who do not use Databricks",
+    "Replicate tables between regions every night",
+    "Share notebooks inside a workspace",
+    "Export tables to CSV on a schedule"
+   ],
+   "x": "Databricks-to-Databricks sharing is integrated with Unity Catalog; open sharing gives token-based access for clients like pandas, Spark or Power BI.",
+   "draft": true
+  },
+  {
+   "id": "u8",
+   "domain": "databricks",
+   "unit": "uc",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Where do you query DBU consumption per workspace and SKU with SQL?",
+   "o": [
+    "system.billing.usage",
+    "information_schema.tables",
+    "system.access.audit",
+    "You cannot; only the account console shows it"
+   ],
+   "x": "System tables cover billing, audit, lineage, compute and more. Join usage with system.billing.list_prices to get costs.",
+   "draft": true
+  },
+  {
+   "id": "u9",
+   "domain": "databricks",
+   "unit": "uc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which lineage does Unity Catalog capture automatically?",
+   "o": [
+    "Table and column-level lineage for queries run on Unity Catalog-enabled compute",
+    "Only table-level lineage you declare in YAML",
+    "None; you need an external tool",
+    "Only lineage from Lakeflow pipelines"
+   ],
+   "x": "Lineage covers notebooks, jobs, SQL and dashboards and is in Catalog Explorer and the system.access lineage tables.",
+   "draft": true
+  }
+ ]
+}

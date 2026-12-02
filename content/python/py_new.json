@@ -1,0 +1,162 @@
+{
+ "domain": "python",
+ "unit": "py_new",
+ "questions": [
+  {
+   "id": "py41",
+   "domain": "python",
+   "unit": "py_new",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why does pl.scan_parquet(...).filter(...).select(...).collect() in Polars often beat the eager equivalent?",
+   "o": [
+    "The lazy query is optimized as a whole: filters and column selection are pushed down into the Parquet scan",
+    "Lazy mode uses more threads",
+    "collect() caches results on disk",
+    "Eager mode does not support Parquet"
+   ],
+   "x": "The lazy API builds a plan, like Spark, and optimizes it before running. pandas is eager and reads everything you ask for.",
+   "source_url": "https://docs.pola.rs/user-guide/lazy/",
+   "source_title": "Polars user guide: Lazy API",
+   "draft": true
+  },
+  {
+   "id": "py42",
+   "domain": "python",
+   "unit": "py_new",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why is a pandas UDF in PySpark usually much faster than a plain Python UDF?",
+   "o": [
+    "Data moves in Apache Arrow batches and the function runs vectorized on whole pandas Series",
+    "It runs on the driver",
+    "It is compiled to Java",
+    "It skips serialization entirely"
+   ],
+   "x": "Plain UDFs pickle row by row between the JVM and Python. Built-in Spark functions are still faster than either.",
+   "source_url": "https://spark.apache.org/docs/latest/api/python/tutorial/sql/arrow_pandas.html",
+   "source_title": "PySpark docs: Arrow and pandas UDFs",
+   "draft": true
+  },
+  {
+   "id": "py43",
+   "domain": "python",
+   "unit": "py_new",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Python 3.15 adds explicit lazy imports (PEP 810). Which line is valid?",
+   "o": [
+    "lazy import json  (at module level)",
+    "import lazy json",
+    "from __future__ import lazy",
+    "lazy import json  (inside a function)"
+   ],
+   "x": "The lazy soft keyword defers loading until first use. It is only allowed at module scope; inside a function, class or try block it is a SyntaxError, and star imports cannot be lazy. Import errors then surface at first use.",
+   "source_url": "https://docs.python.org/3.15/whatsnew/3.15.html",
+   "source_title": "What's new in Python 3.15",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "py44",
+   "domain": "python",
+   "unit": "py_new",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What is true about the new built-in frozendict in Python 3.15 (PEP 814)?",
+   "o": [
+    "It is immutable, not a subclass of dict, and hashable if all its keys and values are hashable",
+    "It is a subclass of dict with a frozen flag",
+    "It deep-freezes nested lists",
+    "It was always available in collections"
+   ],
+   "x": "Because it inherits from object, isinstance(fd, dict) is False. Check code that type-checks against dict before using it as a drop-in.",
+   "source_url": "https://docs.python.org/3.15/whatsnew/3.15.html",
+   "source_title": "What's new in Python 3.15",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "py45",
+   "domain": "python",
+   "unit": "py_new",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "In Python 3.15, what encoding does open(path) use when you pass no encoding argument?",
+   "o": [
+    "UTF-8 (PEP 686)",
+    "The system locale, as before",
+    "ASCII",
+    "Latin-1"
+   ],
+   "x": "This removes a classic Windows bug where the same code read files differently than on Linux. Being explicit (encoding=\"utf-8\") is still good style.",
+   "source_url": "https://docs.python.org/3.15/whatsnew/3.15.html",
+   "source_title": "What's new in Python 3.15",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "py46",
+   "domain": "python",
+   "unit": "py_new",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Python 3.15 allows unpacking in comprehensions (PEP 798). What does [*xs for xs in [[1, 2], [3]]] produce?",
+   "o": [
+    "[1, 2, 3]",
+    "[[1, 2], [3]]",
+    "SyntaxError",
+    "[(1, 2), (3,)]"
+   ],
+   "x": "It flattens one level, like [x for xs in lists for x in xs] but shorter. ** works the same way in dict comprehensions.",
+   "source_url": "https://docs.python.org/3.15/whatsnew/3.15.html",
+   "source_title": "What's new in Python 3.15",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "py47",
+   "domain": "python",
+   "unit": "py_new",
+   "format": "mat",
+   "difficulty": 3,
+   "q": "Match the PEP to the feature.",
+   "p": [
+    [
+     "PEP 750",
+     "Template strings (t-strings), Python 3.14"
+    ],
+    [
+     "PEP 779",
+     "Free-threaded build officially supported, Python 3.14"
+    ],
+    [
+     "PEP 810",
+     "Explicit lazy imports, Python 3.15"
+    ],
+    [
+     "PEP 686",
+     "UTF-8 as the default text encoding, Python 3.15"
+    ]
+   ],
+   "x": "The What's New pages are the fastest way to keep up: skim the summary of each release, then dive into the PEPs that matter for your code.",
+   "source_url": "https://docs.python.org/3.15/whatsnew/3.15.html",
+   "source_title": "What's new in Python 3.15",
+   "verified_at": "2026-12-02"
+  },
+  {
+   "id": "py48",
+   "domain": "python",
+   "unit": "py_new",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "What is Tachyon in Python 3.15?",
+   "o": [
+    "The sampling profiler in the new profiling package (profiling.sampling)",
+    "The new JIT compiler",
+    "A free-threaded build flag",
+    "A packaging tool"
+   ],
+   "x": "Python 3.15 adds a profiling package with profiling.tracing (deterministic) and profiling.sampling (low overhead, for production-like runs).",
+   "source_url": "https://docs.python.org/3.15/whatsnew/3.15.html",
+   "source_title": "What's new in Python 3.15",
+   "verified_at": "2026-12-02"
+  }
+ ]
+}

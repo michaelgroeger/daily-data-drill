@@ -1,0 +1,307 @@
+{
+ "domain": "databricks",
+ "unit": "olap",
+ "questions": [
+  {
+   "id": "o1",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Why is columnar storage faster for analytical queries?",
+   "o": [
+    "Queries read only the columns they need, and similar values in a column compress well",
+    "Rows are stored in order of insertion",
+    "It supports more concurrent writes",
+    "It avoids the need for indexes on primary keys"
+   ],
+   "x": "OLAP scans few columns over many rows. Columnar formats also allow vectorized execution and per-column statistics.",
+   "draft": true
+  },
+  {
+   "id": "o2",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "How does a snowflake schema differ from a star schema?",
+   "o": [
+    "Dimensions are normalized into several related tables",
+    "It has several fact tables",
+    "It has no fact table",
+    "Facts are stored inside dimensions"
+   ],
+   "x": "Star schemas keep denormalized dimensions for simpler, faster joins. Snowflaking saves some space but adds joins.",
+   "draft": true
+  },
+  {
+   "id": "o3",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Order Kimball's four steps of dimensional design.",
+   "it": [
+    "Select the business process",
+    "Declare the grain",
+    "Identify the dimensions",
+    "Identify the facts"
+   ],
+   "x": "The grain (what one fact row means) comes before dimensions and facts. Mixing grains in one fact table is a classic mistake.",
+   "draft": true
+  },
+  {
+   "id": "o4",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "An account balance fact can be summed across accounts but not across days. It is:",
+   "o": [
+    "Semi-additive",
+    "Fully additive",
+    "Non-additive",
+    "Derived"
+   ],
+   "x": "Across time you take the last value or an average. Ratios such as margin % are non-additive: compute them from additive parts.",
+   "draft": true
+  },
+  {
+   "id": "o5",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mat",
+   "difficulty": 1,
+   "q": "Match the slowly changing dimension type to its behaviour.",
+   "p": [
+    [
+     "Type 0",
+     "Keep the original value; never change it"
+    ],
+    [
+     "Type 1",
+     "Overwrite the old value; no history"
+    ],
+    [
+     "Type 2",
+     "Add a new row with validity dates for each change"
+    ],
+    [
+     "Type 3",
+     "Keep the previous value in an extra column"
+    ]
+   ],
+   "x": "Type 2 is the usual choice when history matters; it needs surrogate keys and current/validity columns.",
+   "draft": true
+  },
+  {
+   "id": "o6",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why use surrogate keys in dimensions instead of source system IDs?",
+   "o": [
+    "SCD type 2 needs several rows per business key, and they protect you from source key changes or collisions",
+    "They make joins with sources easier",
+    "They are required by Delta",
+    "They replace the need for a fact table"
+   ],
+   "x": "The business key stays as an attribute. On Databricks, identity columns (GENERATED ... AS IDENTITY) or hashes are common choices.",
+   "draft": true
+  },
+  {
+   "id": "o7",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How many grouping combinations does GROUP BY CUBE(region, product, year) produce?",
+   "o": [
+    "8",
+    "3",
+    "4",
+    "6"
+   ],
+   "x": "CUBE gives every subset: 2^3 = 8, including the grand total. ROLLUP(region, product, year) gives only the 4 hierarchical levels.",
+   "draft": true
+  },
+  {
+   "id": "o8",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Scores 100, 100, 90 ordered descending. What does RANK() return?",
+   "o": [
+    "1, 1, 3",
+    "1, 1, 2",
+    "1, 2, 3",
+    "1, 2, 2"
+   ],
+   "x": "RANK leaves gaps after ties. DENSE_RANK gives 1, 1, 2 and ROW_NUMBER 1, 2, 3.",
+   "draft": true
+  },
+  {
+   "id": "o9",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which SQL gives a running total of amount per customer?",
+   "code": "SUM(amount) OVER (\n  PARTITION BY customer_id\n  ORDER BY order_ts\n  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
+   "o": [
+    "The window shown above",
+    "SUM(amount) GROUP BY customer_id, order_ts",
+    "SUM(amount) OVER (ORDER BY customer_id)",
+    "CUMSUM(amount) PARTITION BY customer_id"
+   ],
+   "x": "PARTITION BY restarts per customer, ORDER BY sets the sequence, and the ROWS frame makes the sum cumulative. Using ROWS avoids surprises with ties that RANGE would group.",
+   "draft": true
+  },
+  {
+   "id": "o10",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "You need distinct users per day over billions of events, and 1–2 % error is fine. Use:",
+   "o": [
+    "approx_count_distinct (HyperLogLog)",
+    "COUNT(DISTINCT user_id) with more shuffle partitions",
+    "A Python UDF with a set",
+    "SELECT DISTINCT then count in pandas"
+   ],
+   "x": "HLL sketches use little memory and can be merged. Databricks also has hll_sketch_agg / hll_union so you can store sketches and combine them later.",
+   "draft": true
+  },
+  {
+   "id": "o11",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match the OLAP storage approach to its description.",
+   "p": [
+    [
+     "MOLAP",
+     "Pre-computed multidimensional cubes stored in a specialized engine"
+    ],
+    [
+     "ROLAP",
+     "Queries run directly on relational tables"
+    ],
+    [
+     "HOLAP",
+     "Aggregates in a cube, details in relational tables"
+    ]
+   ],
+   "x": "Modern lakehouse BI is mostly ROLAP on columnar engines, with materialized views or aggregation tables where needed.",
+   "draft": true
+  },
+  {
+   "id": "o12",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A table records which students attended which classes, with no numeric measures. It is a:",
+   "o": [
+    "Factless fact table",
+    "Junk dimension",
+    "Bridge table",
+    "Degenerate dimension"
+   ],
+   "x": "Factless fact tables record events or coverage; you count rows to analyze them.",
+   "draft": true
+  },
+  {
+   "id": "o13",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why do conformed dimensions matter?",
+   "o": [
+    "They have the same keys and meaning across fact tables, so you can drill across processes (for example sales vs. returns by product)",
+    "They compress better",
+    "They let you skip surrogate keys",
+    "They are needed for streaming"
+   ],
+   "x": "Conformed dimensions are the backbone of Kimball's bus matrix and keep marts consistent.",
+   "draft": true
+  },
+  {
+   "id": "o14",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "An orders fact has order_date, ship_date and delivery_date, all joined to one date dimension. This is a:",
+   "o": [
+    "Role-playing dimension",
+    "Junk dimension",
+    "Mini-dimension",
+    "Outrigger"
+   ],
+   "x": "One physical dimension plays several roles, often through views or aliases such as dim_order_date and dim_ship_date.",
+   "draft": true
+  },
+  {
+   "id": "o15",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mat",
+   "difficulty": 3,
+   "q": "Match the Data Vault table type to what it holds.",
+   "p": [
+    [
+     "Hub",
+     "Unique business keys"
+    ],
+    [
+     "Link",
+     "Relationships between business keys"
+    ],
+    [
+     "Satellite",
+     "Descriptive attributes with history over time"
+    ]
+   ],
+   "x": "Data Vault fits an auditable, insert-only integration layer (often silver); marts on top are usually dimensional.",
+   "draft": true
+  },
+  {
+   "id": "o16",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Which column compresses best with run-length encoding?",
+   "o": [
+    "A low-cardinality column with the data sorted by it (for example country)",
+    "A UUID column",
+    "A free-text comments column",
+    "A high-precision timestamp in random order"
+   ],
+   "x": "RLE stores (value, count) pairs, so long runs of the same value shrink a lot. Sorting or clustering creates those runs. Dictionary encoding also helps low-cardinality columns.",
+   "draft": true
+  },
+  {
+   "id": "o17",
+   "domain": "databricks",
+   "unit": "olap",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What is the main trade-off of a materialized view for a heavy dashboard query?",
+   "o": [
+    "Faster reads in exchange for storage, refresh cost and possibly stale results between refreshes",
+    "No trade-off; it is always better",
+    "It slows down reads but speeds up writes",
+    "It cannot be refreshed incrementally"
+   ],
+   "x": "On Databricks, materialized views are refreshed by pipelines and can often refresh incrementally on serverless compute.",
+   "draft": true
+  }
+ ]
+}
