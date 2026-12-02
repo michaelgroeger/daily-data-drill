@@ -15,8 +15,10 @@
     "Writes fail; Delta allows 1,000 partitions at most",
     "Data skipping is turned off"
    ],
-   "x": "Databricks advises against partitioning tables under about 1 TB and wants partitions of at least about 1 GB. For high-cardinality filters, use liquid clustering.",
-   "draft": true
+   "x": "Databricks advises not partitioning tables under 1 TB and verifying that each partition holds at least about 1 GB; partitioning only works well for low or known cardinality columns. For high-cardinality filters, use liquid clustering.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/partitions",
+   "source_title": "Databricks docs: Partitions",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "p2",
@@ -31,8 +33,10 @@
     "Join performance by broadcasting a and b",
     "Compression of string columns"
    ],
-   "x": "Z-ordering co-locates values across several columns so min/max file statistics can skip more files. It works best on high-cardinality columns you filter on.",
-   "draft": true
+   "x": "Z-ordering co-locates related values in the same set of files so min/max file statistics can skip more files. It works best on high-cardinality columns you filter on, and its effectiveness drops with each extra column. Databricks recommends liquid clustering for new tables.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/data-skipping",
+   "source_title": "Databricks docs: Data skipping and Z-ordering",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "p3",
@@ -47,8 +51,11 @@
     "It only works on external tables",
     "It replaces VACUUM"
    ],
-   "x": "Liquid clustering replaces partitioning and Z-order (it cannot be combined with them). Clustering is incremental, and CLUSTER BY AUTO lets Databricks pick keys for managed tables.",
-   "draft": true
+   "x": "Liquid clustering replaces partitioning and ZORDER and cannot be combined with them. Changing keys with ALTER TABLE ... CLUSTER BY does not rewrite existing data (OPTIMIZE FULL reclusters it). CLUSTER BY AUTO lets Databricks choose the keys, but it needs predictive optimization on Unity Catalog managed tables; a CREATE OR REPLACE without CLUSTER BY AUTO turns automatic clustering off.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/clustering",
+   "source_title": "Databricks docs: Use liquid clustering",
+   "changed_recently": true,
+   "verified_at": "2026-12-02"
   },
   {
    "id": "p4",
@@ -63,8 +70,10 @@
     "Sizes your clusters for you",
     "Rewrites SQL to use materialized views"
    ],
-   "x": "It works out when maintenance is worth running, based on usage. That is one reason to prefer managed tables.",
-   "draft": true
+   "x": "It identifies tables that would benefit from maintenance and queues OPTIMIZE, VACUUM and ANALYZE for them. It supports only Unity Catalog managed tables, which is one reason to prefer them.",
+   "source_url": "https://docs.databricks.com/aws/en/optimizations/predictive-optimization",
+   "source_title": "Databricks docs: Predictive optimization",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "p5",
@@ -79,8 +88,10 @@
     "All columns",
     "None until you run ANALYZE"
    ],
-   "x": "delta.dataSkippingNumIndexedCols defaults to 32. Put filter columns early or set delta.dataSkippingStatsColumns. Long strings in those columns make stats more expensive.",
-   "draft": true
+   "x": "By default statistics are collected on the first 32 columns of the schema (delta.dataSkippingNumIndexedCols). Put filter columns early, or list them in delta.dataSkippingStatsColumns, which supersedes the count. Long strings are truncated in statistics, so exclude rarely filtered long string columns.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/data-skipping",
+   "source_title": "Databricks docs: Data skipping and Z-ordering",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "p6",
@@ -95,8 +106,10 @@
     "Turn off Photon",
     "Switch to an all-purpose cluster"
    ],
-   "x": "Queuing under concurrency means you need more clusters. A larger size helps when single queries are slow or spill.",
-   "draft": true
+   "x": "Cluster size sets the resources of one cluster; the number of clusters controls how many queries run concurrently. Queuing under concurrency means you need more clusters (scale out), while spilling to disk or slow single queries call for a larger size.",
+   "source_url": "https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior",
+   "source_title": "Databricks docs: SQL warehouse sizing, scaling and queuing behavior",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "p7",
@@ -111,8 +124,10 @@
     "WHERE user_id = 42",
     "ORDER BY event_date"
    ],
-   "x": "Pruning needs a filter on the partition column itself, or on a generated column Delta can map back to it. Then only matching directories are read.",
-   "draft": true
+   "x": "Pruning needs a filter on the partition column itself, or on a base column for which the partition is a generated column (for example eventDate = CAST(eventTime AS DATE)), from which Delta derives partition filters. Wrapping another column in a function does not prune. Then only matching directories are read.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/features/generated-columns",
+   "source_title": "Databricks docs: Delta Lake generated columns",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "p8",
@@ -139,8 +154,10 @@
      "Deletes unreferenced files older than the retention period"
     ]
    ],
-   "x": "The first two prevent small files as you write; OPTIMIZE fixes them afterwards; VACUUM reclaims storage.",
-   "draft": true
+   "x": "Optimized writes improve file size as data is written; auto compaction combines small files within partitions after a write succeeds. OPTIMIZE rewrites data files on demand, and VACUUM deletes unreferenced files past the retention period.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/tune-file-size",
+   "source_title": "Databricks docs: Configure Delta Lake to control data file size",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "p9",
@@ -155,8 +172,10 @@
     "Add a CHECK constraint",
     "Reduce spark.sql.shuffle.partitions to 1"
    ],
-   "x": "Spill means task memory is too small for its share of data. Spread the work wider or give it more memory; also check for skew.",
-   "draft": true
+   "x": "Spill means each task's share of data does not fit in memory. The docs advise increasing the cluster size when queries spill to disk (check the query profile); spreading work across more shuffle partitions or fixing skew also reduces per-task memory.",
+   "source_url": "https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior",
+   "source_title": "Databricks docs: SQL warehouse sizing, scaling and queuing behavior",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "p10",
@@ -166,13 +185,15 @@
    "difficulty": 3,
    "q": "Why is a 10 TB Delta table with 4 million 2 MB files slow to query even with good filters?",
    "o": [
-    "Planning and opening millions of files costs more than reading the data; compact to about 128 MB–1 GB files",
+    "Planning and opening millions of files costs more than reading the data; compact to files of roughly 256 MB to 1 GB",
     "2 MB files cannot be compressed",
     "Delta ignores statistics on small files",
     "Photon cannot read files under 16 MB"
    ],
-   "x": "Each file adds listing, metadata and open overhead. That is the small-file problem; fix it with OPTIMIZE, optimized writes, auto compaction or predictive optimization.",
-   "draft": true
+   "x": "Each file adds listing, metadata and open overhead: the small-file problem. Databricks autotunes target file size from the table size (256 MB for tables under 2.56 TB, growing to 1 GB above 10 TB). Fix it with OPTIMIZE, optimized writes, auto compaction or predictive optimization.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/tune-file-size",
+   "source_title": "Databricks docs: Configure Delta Lake to control data file size",
+   "verified_at": "2026-12-02"
   }
  ]
 }

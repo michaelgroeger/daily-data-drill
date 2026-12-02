@@ -13,6 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Changed
+- Audited and sourced the Databricks Delta Lake, Performance & layout and Spark & Photon questions (37): every question now links to its primary source with `verified_at`, instead of a Google search. Corrections: UNDROP recovery window is 7 days by default (configurable), Delta checkpoint frequency claim removed (not documented), Photon limitations stated, file-size guidance matches the autotuned 256 MB to 1 GB targets, `CLUSTER BY AUTO` requirements and the `CREATE OR REPLACE` behaviour added, Databricks AQE broadcast threshold (30 MB) vs open-source 10 MB, Spark 4.2 Arrow-optimized Python UDFs noted.
+
 ## [0.1.0] - 2026-12-02
 
 First versioned release. Everything built so far:

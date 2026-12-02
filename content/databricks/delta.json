@@ -15,8 +15,10 @@
     "Checksums in each Parquet file footer",
     "A ZooKeeper ensemble coordinating writers"
    ],
-   "x": "Every commit is an atomic JSON entry in _delta_log. Readers see a consistent snapshot by replaying the log; writers use optimistic concurrency and fail on conflicting commits instead of taking locks.",
-   "draft": true
+   "x": "Every commit is a new Delta file in _delta_log named with the next version number; that file is the unit of atomicity. Readers see a consistent snapshot by replaying the log (starting from a checkpoint). Writers work optimistically and fail on conflicting commits instead of taking locks.",
+   "source_url": "https://github.com/delta-io/delta/blob/master/PROTOCOL.md",
+   "source_title": "Delta Transaction Log Protocol",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d2",
@@ -32,7 +34,9 @@
     "SELECT * FROM history(sales, 12)"
    ],
    "x": "Time travel uses VERSION AS OF n or TIMESTAMP AS OF ts. DESCRIBE HISTORY shows which versions exist.",
-   "draft": true
+   "source_url": "https://docs.databricks.com/aws/en/tables/history",
+   "source_title": "Databricks docs: Work with table history",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d3",
@@ -47,8 +51,10 @@
     "All table history; DESCRIBE HISTORY becomes empty",
     "Nothing until you also run OPTIMIZE"
    ],
-   "x": "VACUUM deletes data files that are no longer referenced by the current table state and are older than the retention threshold (default 7 days). Time travel to versions that needed those files then fails, even if log entries still exist (logs are kept 30 days by default).",
-   "draft": true
+   "x": "VACUUM deletes data files that are no longer referenced by the current table state and are older than the retention threshold (deletedFileRetentionDuration, default 7 days). Time travel to versions that needed those files then fails, even though the log entries still exist (logRetentionDuration defaults to 30 days).",
+   "source_url": "https://docs.databricks.com/aws/en/tables/history",
+   "source_title": "Databricks docs: Table history and data retention",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d4",
@@ -63,8 +69,10 @@
     "To lock the table while OPTIMIZE runs",
     "To store the Z-order curve for each file"
    ],
-   "x": "A checkpoint aggregates the table state up to a version (by default every 10 commits). Readers start from the latest checkpoint and replay only the newer JSON commits.",
-   "draft": true
+   "x": "A checkpoint contains the complete replay of all actions up to and including a table version. Readers start from the latest checkpoint and replay only the newer JSON commits instead of the whole log. Checkpoints are written periodically after commits.",
+   "source_url": "https://github.com/delta-io/delta/blob/master/PROTOCOL.md",
+   "source_title": "Delta Transaction Log Protocol: Checkpoints",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d5",
@@ -79,8 +87,10 @@
     "The row is set to NULL in place inside the Parquet file",
     "The delete is queued until the next VACUUM"
    ],
-   "x": "Deletion vectors are merge-on-read: rows are soft-deleted in a bitmap and filtered at read time. Files are physically rewritten later (for example by OPTIMIZE or REORG ... APPLY (PURGE)).",
-   "draft": true
+   "x": "Deletion vectors are soft deletes: changed rows are marked in metadata and filtered at read time, so the Parquet file is not rewritten. Files are physically rewritten later, for example by OPTIMIZE, REORG TABLE ... APPLY (PURGE) or auto compaction. On Delta tables you must enable the feature (or rely on your workspace default).",
+   "source_url": "https://docs.databricks.com/aws/en/tables/features/deletion-vectors",
+   "source_title": "Databricks docs: Deletion vectors",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d6",
@@ -95,8 +105,10 @@
     "Run OPTIMIZE on the target first",
     "Switch the target to append-only"
    ],
-   "x": "MERGE needs at most one source row per target row, otherwise the update is ambiguous. Deduplicate with a window function (ROW_NUMBER over key ORDER BY ts DESC) first.",
-   "draft": true
+   "x": "Only a single source row may match a given target row, otherwise the update is ambiguous and MERGE can fail. Deduplicate the source within itself first, for example with ROW_NUMBER() over the key ordered by timestamp descending.",
+   "source_url": "https://docs.databricks.com/aws/en/delta/merge",
+   "source_title": "Databricks docs: Upsert into a table using MERGE",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d7",
@@ -111,8 +123,10 @@
     "inferSchema = true",
     "spark.sql.caseSensitive = true"
    ],
-   "x": "Schema enforcement rejects mismatches by default. mergeSchema evolves the schema by adding new columns. overwriteSchema is for replacing the schema during an overwrite.",
-   "draft": true
+   "x": "The mergeSchema write option adds source columns that are missing from the target table. overwriteSchema is for replacing the schema and partitioning during an overwrite; by default an overwrite does not change the schema.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/update-schema",
+   "source_title": "Databricks docs: Update table schema",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d8",
@@ -127,8 +141,11 @@
     "delete followed by insert",
     "modified"
    ],
-   "x": "CDF emits insert, delete, update_preimage (old row) and update_postimage (new row). Enable it with delta.enableChangeDataFeed = true and read it with table_changes() or readChangeFeed.",
-   "draft": true
+   "x": "The change feed emits insert, delete, update_preimage (the old row) and update_postimage (the new row) in _change_type. Read it with table_changes() or the readChangeFeed option. Enable it with delta.enableChangeDataFeed = true; newer Unity Catalog tables on Databricks Runtime 19+ can use automatic change data feed without the property.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/features/change-data-feed",
+   "source_title": "Databricks docs: Change data feed",
+   "changed_recently": true,
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d9",
@@ -143,8 +160,10 @@
     "UNIQUE and PRIMARY KEY",
     "All of them, if the table is managed"
    ],
-   "x": "NOT NULL and CHECK constraints are enforced and reject bad writes. Primary and foreign keys in Unity Catalog are informational; the optimizer can use them (RELY), but uniqueness is not enforced.",
-   "draft": true
+   "x": "NOT NULL and CHECK constraints are enforced: a violating write fails. Primary key, foreign key and unique constraints are informational only and are not enforced, even if they might help query optimization.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/constraints",
+   "source_title": "Databricks docs: Constraints on Databricks",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d10",
@@ -160,7 +179,9 @@
     "Re-run the job with mergeSchema"
    ],
    "x": "RESTORE writes a new commit that brings back the earlier state. It is itself recorded in history, so it can be undone too.",
-   "draft": true
+   "source_url": "https://docs.databricks.com/aws/en/tables/history",
+   "source_title": "Databricks docs: Restore a Delta table to an earlier state",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d11",
@@ -175,8 +196,10 @@
     "The second job waits on a lock until the first finishes",
     "The table is corrupted until you run FSCK"
    ],
-   "x": "Optimistic concurrency: each writer checks commits made since it started. If those touched the same data, it throws a concurrent modification exception. Row-level concurrency with deletion vectors reduces such conflicts.",
-   "draft": true
+   "x": "Optimistic concurrency: before committing, each writer checks the commits made since it started. If they touched the same data, the write fails with a conflict exception such as ConcurrentAppendException instead of corrupting the table, and can be retried. Row-level concurrency (tables with deletion vectors, Databricks Runtime 14.2+) reduces such conflicts.",
+   "source_url": "https://docs.databricks.com/aws/en/optimizations/isolation",
+   "source_title": "Databricks docs: Isolation levels and write conflicts",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d12",
@@ -191,8 +214,10 @@
     "Deletes data but keeps the schema",
     "Fails unless you VACUUM first"
    ],
-   "x": "For external tables you own the storage path, so drop only removes metadata. For Unity Catalog managed tables, Databricks deletes the data (UNDROP is possible for a limited window).",
-   "draft": true
+   "x": "For external tables you own the storage path, so dropping only removes the metadata and the files stay. Unity Catalog tables can be recovered with UNDROP within a recovery period of 7 days by default (configurable on the catalog or schema).",
+   "source_url": "https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-undrop-table",
+   "source_title": "Databricks docs: UNDROP TABLE",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d13",
@@ -207,8 +232,10 @@
     "Only the latest data files, without history",
     "Nothing until the first write"
    ],
-   "x": "Shallow clones are cheap and good for tests, but they depend on the source files (VACUUM on the source can break them). DEEP CLONE copies the data too.",
-   "draft": true
+   "x": "A shallow clone copies only metadata and reads the source's data files; a deep clone copies the data too and is independent of the source. Shallow clones are cheap and good for tests. For legacy Hive metastore tables, running VACUUM on the source can remove files a shallow clone still needs.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/operations/clone",
+   "source_title": "Databricks docs: Clone a table",
+   "verified_at": "2026-12-02"
   },
   {
    "id": "d14",
@@ -223,8 +250,10 @@
     "Check commits made since the start version for conflicts",
     "Atomically write the next JSON entry in _delta_log"
    ],
-   "x": "Data files are written first and are invisible until the commit. At commit time the writer checks for conflicting commits and then tries to create the next log entry atomically; if another writer took that version number, it re-checks and retries.",
-   "draft": true
+   "x": "A writer reads the latest version, stages new data files (invisible until the commit), then validates that no conflicting commit happened since its snapshot and commits a new version by writing the next entry in _delta_log. If another writer already took that version number or the changes conflict, the write fails with a concurrent modification exception.",
+   "source_url": "https://docs.delta.io/concurrency-control/",
+   "source_title": "Delta Lake docs: Concurrency control",
+   "verified_at": "2026-12-02"
   }
  ]
 }
