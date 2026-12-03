@@ -67,7 +67,7 @@
     "The new WAIT command lets a standby session wait until a given WAL position (LSN) is replayed",
     "Synchronous commit is now automatic for all standbys",
     "Standbys now forward reads to the primary",
-    "REPACK (CONCURRENTLY)"
+    "`REPACK (CONCURRENTLY)`"
    ],
    "x": "The release notes describe \"read-your-writes consistency on standbys via the new WAIT command\". The app takes the LSN after writing and waits for it on the replica before reading.",
    "source_url": "https://www.postgresql.org/docs/release/19.0/",
@@ -127,11 +127,11 @@
    "q": "Which of these did NOT ship in PostgreSQL 19.0, although several mid-2026 blog posts listed it?",
    "o": [
     "SQL/PGQ property graph queries",
-    "REPACK (CONCURRENTLY)",
-    "INSERT … ON CONFLICT DO SELECT",
-    "pg_plan_advice"
+    "`REPACK (CONCURRENTLY)`",
+    "INSERT … `ON CONFLICT DO SELECT`",
+    "`pg_plan_advice`"
    ],
-   "x": "SQL/PGQ, FOR PORTION OF updates/deletes and MERGE/SPLIT PARTITIONS were reverted during the 19 beta (Beta 4). Check the final release notes, not beta write-ups.",
+   "x": "SQL/PGQ, FOR PORTION OF updates/deletes and `MERGE`/SPLIT PARTITIONS were reverted during the 19 beta (Beta 4). Check the final release notes, not beta write-ups.",
    "source_url": "https://www.postgresql.org/about/news/postgresql-19-beta-4-released-3386/",
    "source_title": "PostgreSQL 19 Beta 4 announcement",
    "verified_at": "2026-12-02"

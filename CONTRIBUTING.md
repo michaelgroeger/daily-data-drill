@@ -55,6 +55,16 @@ Use the prefix already used in the unit and take the next free number.
 - Exactly one option is defensibly correct. Wrong options are real misconceptions, not nonsense.
 - Do not duplicate an existing question. Search first: `grep -ri "<key term>" content/`.
 
+## Markup
+
+All text fields except `code`, `a` and the source fields understand a small Markdown subset:
+
+- `` `inline code` `` for identifiers, calls, SQL keywords and any answer that is code. SQL and Python are highlighted automatically (the subject decides; elsewhere the content does).
+- ```` ```sql ```` or ```` ```python ```` fenced blocks in explanations and model answers.
+- `**bold**`.
+
+A put-in-order line that is code goes entirely in backticks, which keeps its indentation. Options of a matching question are shown without backticks (a drop-down cannot style them). Do not put backticks in `code` or in typed answers `a`.
+
 ## Sourcing rules
 
 - `source_url` must be a **primary source**: official documentation (postgresql.org, docs.python.org, peps.python.org, docs.databricks.com, docs.delta.io, spark.apache.org, kafka.apache.org), the original paper or book, or an established engineering source (AWS Builders' Library, Google SRE book, Jepsen, use-the-index-luke.com, modern-sql.com, engineering blogs such as Stripe, Discord or Cloudflare). No Medium or SEO blogs, no AI summaries, no community forum as the only source.

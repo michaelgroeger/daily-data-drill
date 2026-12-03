@@ -10,10 +10,10 @@
    "difficulty": 1,
    "q": "What is the Unity Catalog namespace for a table?",
    "o": [
-    "catalog.schema.table",
-    "workspace.database.table",
-    "metastore.table",
-    "schema.table only"
+    "`catalog.schema.table`",
+    "`workspace.database.table`",
+    "`metastore.table`",
+    "`schema.table` only"
    ],
    "x": "Three levels: catalog, schema (database), then table, view, volume, function or model.",
    "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
@@ -44,14 +44,14 @@
    "unit": "uc",
    "format": "mcq",
    "difficulty": 1,
-   "q": "Which privileges does an analyst need to query main.sales.orders?",
+   "q": "Which privileges does an analyst need to query `main.sales.orders`?",
    "o": [
-    "USE CATALOG on main, USE SCHEMA on main.sales, SELECT on the table",
-    "SELECT on the table only",
+    "USE CATALOG on main, USE SCHEMA on `main.sales`, `SELECT` on the table",
+    "`SELECT` on the table only",
     "ALL PRIVILEGES on main",
     "MODIFY on the schema"
    ],
-   "x": "USE CATALOG and USE SCHEMA let you reach the object; SELECT lets you read it. Missing USE privileges is a common cause of \"table not found\".",
+   "x": "USE CATALOG and USE SCHEMA let you reach the object; `SELECT` lets you read it. Missing USE privileges is a common cause of \"table not found\".",
    "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference",
    "source_title": "Databricks docs: Unity Catalog privileges reference",
    "verified_at": "2026-12-02"
@@ -62,14 +62,14 @@
    "unit": "uc",
    "format": "mcq",
    "difficulty": 2,
-   "q": "GRANT SELECT ON CATALOG sales TO analysts. What does that cover?",
+   "q": "GRANT `SELECT` ON CATALOG sales TO analysts. What does that cover?",
    "o": [
-    "SELECT on all current and future tables and views in the catalog (they still need USE CATALOG / USE SCHEMA)",
+    "`SELECT` on all current and future tables and views in the catalog (they still need USE CATALOG / USE SCHEMA)",
     "Only tables that already exist",
     "Only the catalog object, nothing inside it",
     "Write access as well"
    ],
-   "x": "Privileges such as SELECT can be granted at the catalog level and then apply to current and future objects in the catalog, because Unity Catalog privileges are inherited downwards. The grantee still needs USE CATALOG and USE SCHEMA to reach the objects.",
+   "x": "Privileges such as `SELECT` can be granted at the catalog level and then apply to current and future objects in the catalog, because Unity Catalog privileges are inherited downwards. The grantee still needs USE CATALOG and USE SCHEMA to reach the objects.",
    "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference",
    "source_title": "Databricks docs: Unity Catalog privileges and inheritance",
    "verified_at": "2026-12-02"
@@ -149,12 +149,12 @@
    "difficulty": 1,
    "q": "Where do you query DBU consumption per workspace and SKU with SQL?",
    "o": [
-    "system.billing.usage",
-    "information_schema.tables",
-    "system.access.audit",
+    "`system.billing.usage`",
+    "`information_schema.tables`",
+    "`system.access.audit`",
     "You cannot; only the account console shows it"
    ],
-   "x": "system.billing.usage holds billable usage with workspace_id, sku_name and usage_quantity (in DBUs). Join it with system.billing.list_prices to get costs. System tables also cover audit, lineage, compute and more.",
+   "x": "`system.billing.usage` holds billable usage with `workspace_id`, `sku_name` and `usage_quantity` (in DBUs). Join it with `system.billing.list_prices` to get costs. System tables also cover audit, lineage, compute and more.",
    "source_url": "https://docs.databricks.com/aws/en/admin/system-tables/billing",
    "source_title": "Databricks docs: Billable usage system table reference",
    "verified_at": "2026-12-02"
@@ -172,7 +172,7 @@
     "None; you need an external tool",
     "Only lineage from Lakeflow pipelines"
    ],
-   "x": "Unity Catalog captures table and column-level lineage automatically for queries on Databricks that use Spark DataFrame or SQL interfaces over Unity Catalog tables. It covers notebooks, jobs, pipelines and dashboards, and is visible in Catalog Explorer and in the system.access.table_lineage and column_lineage tables.",
+   "x": "Unity Catalog captures table and column-level lineage automatically for queries on Databricks that use Spark DataFrame or SQL interfaces over Unity Catalog tables. It covers notebooks, jobs, pipelines and dashboards, and is visible in Catalog Explorer and in the `system.access.table_lineage` and `column_lineage` tables.",
    "source_url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage",
    "source_title": "Databricks docs: View data lineage using Unity Catalog",
    "verified_at": "2026-12-02"

@@ -10,10 +10,10 @@
    "difficulty": 1,
    "q": "Which transformation causes a shuffle?",
    "o": [
-    "groupBy().agg()",
-    "filter()",
-    "select()",
-    "withColumn()"
+    "`groupBy().agg()`",
+    "`filter()`",
+    "`select()`",
+    "`withColumn()`"
    ],
    "x": "Wide transformations (groupBy, join, distinct, repartition) need data from many partitions, so rows move across the network. Narrow ones work within one partition.",
    "source_url": "https://spark.apache.org/docs/latest/rdd-programming-guide.html#shuffle-operations",
@@ -28,10 +28,10 @@
    "difficulty": 1,
    "q": "Which call actually starts a Spark job?",
    "o": [
-    "df.count()",
-    "df.filter(...)",
-    "df.withColumn(...)",
-    "df.join(other, \"id\")"
+    "`df.count()`",
+    "`df.filter(...)`",
+    "`df.withColumn(...)`",
+    "`df.join(other, \"id\")`"
    ],
    "x": "Transformations are lazy and only build a plan. Actions such as count, collect, show and write run it.",
    "source_url": "https://spark.apache.org/docs/latest/rdd-programming-guide.html#rdd-operations",
@@ -69,7 +69,7 @@
     "Cartesian product",
     "Broadcast nested loop join"
    ],
-   "x": "The small side is shipped to every executor, so the large side does not shuffle. In open-source Spark the automatic threshold is spark.sql.autoBroadcastJoinThreshold (10 MB by default). On Databricks, AQE can also switch a sort-merge join to a broadcast join at runtime using its own threshold, spark.databricks.adaptive.autoBroadcastJoinThreshold (30 MB by default). A BROADCAST hint forces it either way.",
+   "x": "The small side is shipped to every executor, so the large side does not shuffle. In open-source Spark the automatic threshold is `spark.sql.autoBroadcastJoinThreshold` (10 MB by default). On Databricks, AQE can also switch a sort-merge join to a broadcast join at runtime using its own threshold, `spark.databricks.adaptive.autoBroadcastJoinThreshold` (30 MB by default). A BROADCAST hint forces it either way.",
    "source_url": "https://docs.databricks.com/aws/en/optimizations/aqe",
    "source_title": "Databricks docs: Adaptive query execution",
    "verified_at": "2026-12-02"
@@ -116,7 +116,7 @@
    "unit": "spark",
    "format": "mcq",
    "difficulty": 1,
-   "q": "What is the default value of spark.sql.shuffle.partitions?",
+   "q": "What is the default value of `spark.sql.shuffle.partitions`?",
    "o": [
     "200",
     "8",
@@ -153,14 +153,14 @@
    "unit": "spark",
    "format": "mcq",
    "difficulty": 1,
-   "q": "A notebook calls df.collect() on a 300 GB DataFrame and crashes with an out-of-memory error. Which part of the cluster ran out of memory?",
+   "q": "A notebook calls `df.collect()` on a 300 GB DataFrame and crashes with an out-of-memory error. Which part of the cluster ran out of memory?",
    "o": [
     "On the driver, which runs out of memory",
     "On the executors, which run out of disk",
     "In the metastore",
     "Nowhere; Spark streams it"
    ],
-   "x": "collect() brings every row to the driver. Use write, take/limit or display for samples.",
+   "x": "`collect()` brings every row to the driver. Use write, take/limit or display for samples.",
    "source_url": "https://spark.apache.org/docs/latest/rdd-programming-guide.html#actions",
    "source_title": "Spark docs: Actions (collect returns all elements to the driver)",
    "verified_at": "2026-12-02"
@@ -173,10 +173,10 @@
    "difficulty": 1,
    "q": "After heavy filtering a DataFrame has 2,000 mostly empty partitions. Before writing it you want about 50 partitions while moving as little data as possible. Which call do you use?",
    "o": [
-    "coalesce(50)",
-    "repartition(50)",
-    "sortWithinPartitions()",
-    "distinct()"
+    "`coalesce(50)`",
+    "`repartition(50)`",
+    "`sortWithinPartitions()`",
+    "`distinct()`"
    ],
    "x": "coalesce results in a narrow dependency: going from 1000 to 100 partitions, each new partition simply claims 10 of the old ones, with no shuffle. repartition does a full shuffle, which gives evenly sized partitions at a higher cost, and it is the fix when a drastic coalesce (for example to 1) leaves the work on too few nodes.",
    "source_url": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.coalesce.html",
@@ -193,10 +193,10 @@
    "o": [
     "Keeps copies of remote Parquet/Delta data on the workers' local SSDs to speed up repeated reads",
     "Caches query results on the driver",
-    "Persists DataFrames in executor memory like df.cache()",
+    "Persists DataFrames in executor memory like `df.cache()`",
     "Stores table metadata in Unity Catalog"
    ],
-   "x": "The disk cache (formerly the Delta cache or DBIO cache) keeps a copy of Parquet data files, including Delta tables, on the workers' local SSDs after the first read. It is enabled automatically on worker types that support it. Unlike df.cache(), which holds in-memory blocks you trigger in code, it caches files, not DataFrames.",
+   "x": "The disk cache (formerly the Delta cache or DBIO cache) keeps a copy of Parquet data files, including Delta tables, on the workers' local SSDs after the first read. It is enabled automatically on worker types that support it. Unlike `df.cache()`, which holds in-memory blocks you trigger in code, it caches files, not DataFrames.",
    "source_url": "https://docs.databricks.com/aws/en/optimizations/disk-cache",
    "source_title": "Databricks docs: Optimize performance with caching on Databricks",
    "verified_at": "2026-12-02"
@@ -245,7 +245,7 @@
      "Non-equi join with a small side"
     ]
    ],
-   "x": "A broadcast join is a broadcast hash join when there is an equi-join key and a broadcast nested loop join when there is not. MERGE hints at a shuffle sort-merge join (the strategy for large equi-joins) and SHUFFLE_HASH at a shuffle hash join. Hints prefer a strategy but are not guaranteed, since not every strategy supports every join type.",
+   "x": "A broadcast join is a broadcast hash join when there is an equi-join key and a broadcast nested loop join when there is not. `MERGE` hints at a shuffle sort-merge join (the strategy for large equi-joins) and `SHUFFLE_HASH` at a shuffle hash join. Hints prefer a strategy but are not guaranteed, since not every strategy supports every join type.",
    "source_url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html#join-strategy-hints",
    "source_title": "Spark docs: Join strategy hints",
    "verified_at": "2026-12-02"

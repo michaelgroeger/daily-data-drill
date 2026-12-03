@@ -8,17 +8,17 @@
    "unit": "pg_sem",
    "format": "ord",
    "difficulty": 1,
-   "q": "Put the logical evaluation order of a SELECT statement in order.",
+   "q": "Put the logical evaluation order of a `SELECT` statement in order.",
    "it": [
     "FROM / JOIN",
-    "WHERE",
-    "GROUP BY",
-    "HAVING",
-    "SELECT (expressions and aliases)",
-    "ORDER BY",
+    "`WHERE`",
+    "`GROUP BY`",
+    "`HAVING`",
+    "`SELECT` (expressions and aliases)",
+    "`ORDER BY`",
     "LIMIT / OFFSET"
    ],
-   "x": "This logical order explains a lot: WHERE runs before SELECT (so it cannot see column aliases), HAVING filters groups after aggregation, and ORDER BY can use aliases because it runs after SELECT. The planner may physically execute things differently, but the results must match this order.",
+   "x": "This logical order explains a lot: `WHERE` runs before `SELECT` (so it cannot see column aliases), `HAVING` filters groups after aggregation, and `ORDER BY` can use aliases because it runs after `SELECT`. The planner may physically execute things differently, but the results must match this order.",
    "source_url": "https://www.postgresql.org/docs/current/sql-select.html",
    "source_title": "PostgreSQL docs: SELECT",
    "verified_at": "2026-12-03"
@@ -29,7 +29,7 @@
    "unit": "pg_sem",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Table a has a column id. Table b has a column a_id that refers to a.id, and one row of b has a_id = NULL. What does this query return?",
+   "q": "Table a has a column id. Table b has a column `a_id` that refers to a.id, and one row of b has `a_id` = NULL. What does this query return?",
    "code": "SELECT * FROM a\nWHERE a.id NOT IN (SELECT a_id FROM b);",
    "o": [
     "No rows at all",
@@ -37,7 +37,7 @@
     "All rows of a",
     "An error about NULL in a subquery"
    ],
-   "x": "x NOT IN (…, NULL) is never true: it is either false or NULL (unknown), and WHERE only keeps true rows. Use NOT EXISTS (SELECT 1 FROM b WHERE b.a_id = a.id), which is NULL-safe and usually plans as an anti-join.",
+   "x": "x `NOT IN` (…, NULL) is never true: it is either false or NULL (unknown), and `WHERE` only keeps true rows. Use `NOT EXISTS` (`SELECT` 1 FROM b `WHERE` b.a_id = a.id), which is NULL-safe and usually plans as an anti-join.",
    "source_url": "https://www.postgresql.org/docs/current/functions-subquery.html",
    "source_title": "PostgreSQL docs: Subquery expressions",
    "verified_at": "2026-12-03"
@@ -51,12 +51,12 @@
    "q": "Why does this fail with \"column dbl does not exist\"?",
    "code": "SELECT amount * 2 AS dbl\nFROM orders\nWHERE dbl > 100;",
    "o": [
-    "WHERE is evaluated before the SELECT list, so the alias does not exist yet",
+    "`WHERE` is evaluated before the `SELECT` list, so the alias does not exist yet",
     "Aliases need double quotes",
     "dbl is a reserved word",
-    "Aliases only work with GROUP BY"
+    "Aliases only work with `GROUP BY`"
    ],
-   "x": "Repeat the expression in WHERE, or compute it in a subquery or CTE. ORDER BY can use the alias because it runs after SELECT.",
+   "x": "Repeat the expression in `WHERE`, or compute it in a subquery or CTE. `ORDER BY` can use the alias because it runs after `SELECT`.",
    "source_url": "https://www.postgresql.org/docs/current/sql-select.html",
    "source_title": "PostgreSQL docs: SELECT",
    "verified_at": "2026-12-03"
@@ -74,7 +74,7 @@
     "false",
     "An error"
    ],
-   "x": "Ordinary comparisons with NULL yield NULL. Use IS NULL, or IS NOT DISTINCT FROM to compare two values where NULL should equal NULL.",
+   "x": "Ordinary comparisons with NULL yield NULL. Use IS NULL, or `IS NOT DISTINCT FROM` to compare two values where NULL should equal NULL.",
    "source_url": "https://www.postgresql.org/docs/current/functions-comparison.html",
    "source_title": "PostgreSQL docs: Comparison functions and operators",
    "verified_at": "2026-12-03"
@@ -85,14 +85,14 @@
    "unit": "pg_sem",
    "format": "mcq",
    "difficulty": 1,
-   "q": "A column email has 100 rows, 20 of them NULL. What do COUNT(*) and COUNT(email) return?",
+   "q": "A column email has 100 rows, 20 of them NULL. What do `COUNT(*)` and COUNT(email) return?",
    "o": [
     "100 and 80",
     "100 and 100",
     "80 and 80",
     "80 and 100"
    ],
-   "x": "COUNT(*) counts rows; COUNT(expr) counts rows where expr is not NULL. Most aggregates ignore NULL inputs.",
+   "x": "`COUNT(*)` counts rows; COUNT(expr) counts rows where expr is not NULL. Most aggregates ignore NULL inputs.",
    "source_url": "https://www.postgresql.org/docs/current/functions-aggregate.html",
    "source_title": "PostgreSQL docs: Aggregate functions",
    "verified_at": "2026-12-03"
@@ -103,12 +103,12 @@
    "unit": "pg_sem",
    "format": "mcq",
    "difficulty": 1,
-   "q": "Which is the standard-SQL way to count only paid orders inside a GROUP BY query?",
+   "q": "Which is the standard-SQL way to count only paid orders inside a `GROUP BY` query?",
    "o": [
-    "COUNT(*) FILTER (WHERE status = 'paid')",
-    "COUNT(status = 'paid')",
-    "COUNT_IF(status = 'paid')",
-    "COUNT(*) WHERE status = 'paid'"
+    "`COUNT(*) FILTER (WHERE status = 'paid')`",
+    "`COUNT(status = 'paid')`",
+    "`COUNT_IF(status = 'paid')`",
+    "`COUNT(*) WHERE status = 'paid'`"
    ],
    "x": "The FILTER clause works with any aggregate and is clearer than SUM(CASE WHEN … THEN 1 ELSE 0 END). COUNT(boolean) counts every non-NULL value, true and false alike.",
    "source_url": "https://modern-sql.com/feature/filter",
@@ -121,14 +121,14 @@
    "unit": "pg_sem",
    "format": "mcq",
    "difficulty": 2,
-   "q": "You LEFT JOIN customers to orders and add WHERE orders.status = 'paid'. Customers without orders disappear. Why?",
+   "q": "You `LEFT JOIN` customers to orders and add `WHERE` orders.status = 'paid'. Customers without orders disappear. Why?",
    "o": [
-    "The WHERE filter removes rows where orders.* is NULL, turning the result into an inner join; put the condition in ON instead",
-    "LEFT JOIN never keeps unmatched rows in PostgreSQL",
-    "The planner rewrites LEFT JOIN to INNER JOIN for performance",
+    "The `WHERE` filter removes rows where orders.* is NULL, turning the result into an inner join; put the condition in ON instead",
+    "`LEFT JOIN` never keeps unmatched rows in PostgreSQL",
+    "The planner rewrites `LEFT JOIN` to `INNER JOIN` for performance",
     "status needs an index"
    ],
-   "x": "Conditions on the right-hand table belong in the ON clause if you want to keep unmatched left rows. In WHERE, NULL = 'paid' is not true, so those rows are dropped.",
+   "x": "Conditions on the right-hand table belong in the ON clause if you want to keep unmatched left rows. In `WHERE`, NULL = 'paid' is not true, so those rows are dropped.",
    "source_url": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
    "source_title": "PostgreSQL docs: Table expressions (joins)",
    "verified_at": "2026-12-03"

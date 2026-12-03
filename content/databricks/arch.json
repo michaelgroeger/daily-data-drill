@@ -153,12 +153,12 @@
    "difficulty": 2,
    "q": "A daily job appends new rows into a silver table with INSERT. After a failure it is sometimes re-run for the same day, and the table then holds duplicates. Which change fixes this properly?",
    "o": [
-    "Make it idempotent: MERGE on a business key (or replace a well-defined partition/range) instead of plain INSERT",
+    "Make it idempotent: `MERGE` on a business key (or replace a well-defined partition/range) instead of plain INSERT",
     "Add a CHECK constraint for uniqueness",
     "Turn off retries",
-    "Run VACUUM after each run"
+    "Run `VACUUM` after each run"
    ],
-   "x": "Re-running a pipeline should give the same result. MERGE on a business key, or replaceWhere to replace a well-defined range, achieves that; a plain INSERT appends the rows again.",
+   "x": "Re-running a pipeline should give the same result. `MERGE` on a business key, or replaceWhere to replace a well-defined range, achieves that; a plain INSERT appends the rows again.",
    "source_url": "https://docs.databricks.com/aws/en/delta/selective-overwrite",
    "source_title": "Databricks docs: Selectively overwrite data with Delta Lake",
    "verified_at": "2026-12-02"

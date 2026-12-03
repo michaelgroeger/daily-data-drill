@@ -14,9 +14,9 @@
     "One row: a, 30",
     "Two rows: a, 30 and b, 5",
     "No rows",
-    "An error: HAVING needs WHERE"
+    "An error: `HAVING` needs `WHERE`"
    ],
-   "x": "WHERE filters rows before grouping; HAVING filters the groups afterwards and may use aggregates. Customer b's total of 5 does not pass. An alias from the SELECT list cannot be used in HAVING in PostgreSQL, so the aggregate is repeated.",
+   "x": "`WHERE` filters rows before grouping; `HAVING` filters the groups afterwards and may use aggregates. Customer b's total of 5 does not pass. An alias from the `SELECT` list cannot be used in `HAVING` in PostgreSQL, so the aggregate is repeated.",
    "source_url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
    "source_title": "PostgreSQL docs: Aggregate functions tutorial",
    "verified_at": "2026-12-03"
@@ -27,7 +27,7 @@
    "unit": "pg_code",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Table events has columns id, user_id and ts with rows (1, u1, 10), (2, u1, 20) and (3, u2, 5). Which ids does this query return?",
+   "q": "Table events has columns id, `user_id` and ts with rows (1, u1, 10), (2, u1, 20) and (3, u2, 5). Which ids does this query return?",
    "code": "WITH r AS (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY user_id ORDER BY ts DESC) AS rn\n  FROM events)\nSELECT id FROM r WHERE rn = 1;",
    "o": [
     "2 and 3",
@@ -35,7 +35,7 @@
     "1 and 2",
     "Only 2"
    ],
-   "x": "ROW_NUMBER numbers the rows of each user from the newest down, so rn = 1 is the latest row per user. The filter needs a CTE or subquery because window functions are evaluated after WHERE. This is the portable deduplication pattern.",
+   "x": "`ROW_NUMBER` numbers the rows of each user from the newest down, so rn = 1 is the latest row per user. The filter needs a CTE or subquery because window functions are evaluated after `WHERE`. This is the portable deduplication pattern.",
    "source_url": "https://www.postgresql.org/docs/current/tutorial-window.html",
    "source_title": "PostgreSQL docs: Window functions tutorial",
    "verified_at": "2026-12-03"
@@ -73,7 +73,7 @@
     "a 2 only",
     "a 2, b NULL"
    ],
-   "x": "COUNT(o.id) counts only rows where o.id is not NULL, so the unmatched customer b gets 0. COUNT(*) would count the NULL-extended row and wrongly report 1 for b.",
+   "x": "COUNT(o.id) counts only rows where o.id is not NULL, so the unmatched customer b gets 0. `COUNT(*)` would count the NULL-extended row and wrongly report 1 for b.",
    "source_url": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
    "source_title": "PostgreSQL docs: Table expressions (joins)",
    "verified_at": "2026-12-03"
@@ -103,7 +103,7 @@
    "unit": "pg_code",
    "format": "mcq",
    "difficulty": 3,
-   "q": "Table hits has a column ts, a time in seconds, with the values 0, 10, 20, 100, 110 and 200. A new session starts when the gap to the previous hit is more than 30 seconds. Which session_id does the query give the row with ts = 110?",
+   "q": "Table hits has a column ts, a time in seconds, with the values 0, 10, 20, 100, 110 and 200. A new session starts when the gap to the previous hit is more than 30 seconds. Which `session_id` does the query give the row with ts = 110?",
    "code": "WITH x AS (\n  SELECT ts, CASE WHEN ts - LAG(ts) OVER (ORDER BY ts) > 30\n                  THEN 1 ELSE 0 END AS is_new\n  FROM hits)\nSELECT ts, SUM(is_new) OVER (ORDER BY ts) AS session_id\nFROM x;",
    "o": [
     "1",
@@ -124,12 +124,12 @@
    "difficulty": 1,
    "q": "Which query returns the customers that have no orders?",
    "o": [
-    "SELECT name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)",
-    "SELECT name FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL",
-    "SELECT name FROM customers WHERE id <> ALL (SELECT NULL)",
-    "SELECT name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id <> c.id)"
+    "`SELECT name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)`",
+    "`SELECT name FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL`",
+    "`SELECT name FROM customers WHERE id <> ALL (SELECT NULL)`",
+    "`SELECT name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id <> c.id)`"
    ],
-   "x": "NOT EXISTS is the anti-join: it is true when the subquery finds no row, and it is safe with NULLs. NOT IN returns no rows at all as soon as the subquery yields a single NULL.",
+   "x": "`NOT EXISTS` is the anti-join: it is true when the subquery finds no row, and it is safe with NULLs. `NOT IN` returns no rows at all as soon as the subquery yields a single NULL.",
    "source_url": "https://www.postgresql.org/docs/current/functions-subquery.html",
    "source_title": "PostgreSQL docs: Subquery expressions",
    "verified_at": "2026-12-03"
@@ -140,7 +140,7 @@
    "unit": "pg_code",
    "format": "mcq",
    "difficulty": 2,
-   "q": "emp holds (id, manager_id): (1, NULL), (2, 1), (3, 2), (4, 1). What does this return?",
+   "q": "emp holds (id, `manager_id`): (1, NULL), (2, 1), (3, 2), (4, 1). What does this return?",
    "code": "WITH RECURSIVE t(id, depth) AS (\n  SELECT id, 0 FROM emp WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, t.depth + 1\n  FROM emp e JOIN t ON e.manager_id = t.id)\nSELECT MAX(depth) FROM t;",
    "o": [
     "2",
@@ -148,7 +148,7 @@
     "1",
     "4"
    ],
-   "x": "The first SELECT seeds the result with the root at depth 0. The recursive part repeatedly joins employees to the rows found in the previous step: 2 and 4 get depth 1, then 3 gets depth 2, then nothing is left.",
+   "x": "The first `SELECT` seeds the result with the root at depth 0. The recursive part repeatedly joins employees to the rows found in the previous step: 2 and 4 get depth 1, then 3 gets depth 2, then nothing is left.",
    "source_url": "https://www.postgresql.org/docs/current/queries-with.html",
    "source_title": "PostgreSQL docs: WITH queries (recursive)",
    "verified_at": "2026-12-03"
@@ -167,7 +167,7 @@
     "2",
     "5"
    ],
-   "x": "DENSE_RANK gives ties the same rank without gaps: A gets 1, 1, 2, 3, so three rows pass, plus one in B. ROW_NUMBER() <= 2 would keep exactly two rows in A (3 in total) and break the tie arbitrarily; RANK would give 1, 1, 3, 4.",
+   "x": "`DENSE_RANK` gives ties the same rank without gaps: A gets 1, 1, 2, 3, so three rows pass, plus one in B. `ROW_NUMBER()` <= 2 would keep exactly two rows in A (3 in total) and break the tie arbitrarily; RANK would give 1, 1, 3, 4.",
    "source_url": "https://www.postgresql.org/docs/current/functions-window.html",
    "source_title": "PostgreSQL docs: Window functions (dense_rank)",
    "verified_at": "2026-12-03"
@@ -218,14 +218,14 @@
    "difficulty": 2,
    "q": "Write a query that returns the latest reading per sensor: put the lines in order.",
    "it": [
-    "WITH ranked AS (",
-    "  SELECT *, ROW_NUMBER() OVER (PARTITION BY sensor_id ORDER BY ts DESC) AS rn",
-    "  FROM readings",
-    ")",
-    "SELECT sensor_id, ts FROM ranked",
-    "WHERE rn = 1"
+    "`WITH ranked AS (`",
+    "`  SELECT *, ROW_NUMBER() OVER (PARTITION BY sensor_id ORDER BY ts DESC) AS rn`",
+    "`  FROM readings`",
+    "`)`",
+    "`SELECT sensor_id, ts FROM ranked`",
+    "`WHERE rn = 1`"
    ],
-   "x": "Rank the rows of each sensor from newest to oldest in a CTE, then keep rank 1 in the outer query. The window function cannot be filtered in the same SELECT because WHERE runs before window functions.",
+   "x": "Rank the rows of each sensor from newest to oldest in a CTE, then keep rank 1 in the outer query. The window function cannot be filtered in the same `SELECT` because `WHERE` runs before window functions.",
    "source_url": "https://www.postgresql.org/docs/current/tutorial-window.html",
    "source_title": "PostgreSQL docs: Window functions tutorial",
    "verified_at": "2026-12-03"
@@ -243,7 +243,7 @@
     "round(7 / 2, 1)",
     "(7 / 2)::numeric"
    ],
-   "x": "Dividing two integers truncates toward zero, so 7 / 2 is 3. Make one operand non-integer (7 / 2.0, or a cast such as 7::numeric / 2) to get a fractional result. This silently breaks ratios such as paid_count / total_count.",
+   "x": "Dividing two integers truncates toward zero, so 7 / 2 is 3. Make one operand non-integer (7 / 2.0, or a cast such as 7::numeric / 2) to get a fractional result. This silently breaks ratios such as `paid_count` / `total_count`.",
    "source_url": "https://www.postgresql.org/docs/current/functions-math.html",
    "source_title": "PostgreSQL docs: Mathematical functions and operators",
    "verified_at": "2026-12-03"
@@ -262,7 +262,7 @@
     "kv",
     "INSERTED"
    ],
-   "x": "In ON CONFLICT DO UPDATE, the special table EXCLUDED holds the row that was proposed for insertion, while the table name refers to the existing row. This makes loads idempotent: running the same batch twice gives the same result.",
+   "x": "In `ON CONFLICT DO UPDATE`, the special table EXCLUDED holds the row that was proposed for insertion, while the table name refers to the existing row. This makes loads idempotent: running the same batch twice gives the same result.",
    "source_url": "https://www.postgresql.org/docs/current/sql-insert.html",
    "source_title": "PostgreSQL docs: INSERT (ON CONFLICT)",
    "verified_at": "2026-12-03"
@@ -278,7 +278,7 @@
    "a": [
     "2"
    ],
-   "x": "COUNT(column) counts only rows where the column is not NULL; COUNT(*) would return 3.",
+   "x": "COUNT(column) counts only rows where the column is not NULL; `COUNT(*)` would return 3.",
    "source_url": "https://www.postgresql.org/docs/current/functions-aggregate.html",
    "source_title": "PostgreSQL docs: Aggregate functions",
    "verified_at": "2026-12-03"
@@ -311,7 +311,7 @@
    "a": [
     "1"
    ],
-   "x": "NULL <> 10 is unknown, not true, so the NULL row is filtered out along with the 10. Use IS DISTINCT FROM to treat NULL as a value.",
+   "x": "NULL <> 10 is unknown, not true, so the NULL row is filtered out along with the 10. Use `IS DISTINCT FROM` to treat NULL as a value.",
    "source_url": "https://www.postgresql.org/docs/current/functions-comparison.html",
    "source_title": "PostgreSQL docs: Comparison operators",
    "verified_at": "2026-12-03"
@@ -327,7 +327,7 @@
    "a": [
     "10"
    ],
-   "x": "The default frame with ORDER BY is RANGE up to the current row, which includes all peers with the same d, so both rows of day 1 already show 10.",
+   "x": "The default frame with `ORDER BY` is RANGE up to the current row, which includes all peers with the same d, so both rows of day 1 already show 10.",
    "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html",
    "source_title": "PostgreSQL docs: Window function calls",
    "verified_at": "2026-12-03"

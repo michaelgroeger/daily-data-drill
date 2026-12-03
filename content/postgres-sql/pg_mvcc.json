@@ -26,14 +26,14 @@
    "unit": "pg_mvcc",
    "format": "mcq",
    "difficulty": 2,
-   "q": "How do plain VACUUM and VACUUM FULL differ?",
+   "q": "How do plain `VACUUM` and `VACUUM FULL` differ?",
    "o": [
-    "VACUUM makes dead space reusable without an exclusive lock and usually does not shrink the file; VACUUM FULL rewrites the table under an ACCESS EXCLUSIVE lock and returns space to the OS",
-    "They are the same; FULL just also runs ANALYZE",
-    "VACUUM FULL can run concurrently with writes",
-    "Plain VACUUM returns all free space to the operating system"
+    "`VACUUM` makes dead space reusable without an exclusive lock and usually does not shrink the file; `VACUUM FULL` rewrites the table under an ACCESS EXCLUSIVE lock and returns space to the OS",
+    "They are the same; FULL just also runs `ANALYZE`",
+    "`VACUUM FULL` can run concurrently with writes",
+    "Plain `VACUUM` returns all free space to the operating system"
    ],
-   "x": "Autovacuum runs plain VACUUM. Use the rewriting variant only for heavy bloat, and plan for the lock (or use REPACK (CONCURRENTLY) in PostgreSQL 19).",
+   "x": "Autovacuum runs plain `VACUUM`. Use the rewriting variant only for heavy bloat, and plan for the lock (or use `REPACK (CONCURRENTLY)` in PostgreSQL 19).",
    "source_url": "https://www.postgresql.org/docs/current/routine-vacuuming.html",
    "source_title": "PostgreSQL docs: Routine vacuuming",
    "verified_at": "2026-12-03"
@@ -44,14 +44,14 @@
    "unit": "pg_mvcc",
    "format": "mcq",
    "difficulty": 2,
-   "q": "PostgreSQL 19 adds REPACK. What does REPACK (CONCURRENTLY) do?",
+   "q": "PostgreSQL 19 adds `REPACK`. What does `REPACK (CONCURRENTLY)` do?",
    "o": [
     "Rebuilds a table to reclaim space without blocking reads and writes to it",
     "Compresses WAL files",
     "Rebuilds only indexes",
     "Moves the table to another tablespace"
    ],
-   "x": "REPACK \"reclaims disk space and reorganizes table contents\" and replaces VACUUM FULL and CLUSTER. The CONCURRENTLY option avoids the long exclusive lock; before that you needed an extension such as pg_repack.",
+   "x": "`REPACK` \"reclaims disk space and reorganizes table contents\" and replaces `VACUUM FULL` and CLUSTER. The CONCURRENTLY option avoids the long exclusive lock; before that you needed an extension such as `pg_repack`.",
    "source_url": "https://www.postgresql.org/docs/release/19.0/",
    "source_title": "PostgreSQL 19 release notes",
    "verified_at": "2026-12-02"
@@ -87,7 +87,7 @@
     "It blocks all other writes",
     "It forces checkpoints every minute"
    ],
-   "x": "Set idle_in_transaction_session_timeout and keep transactions short. Long-running transactions and abandoned replication slots are the classic causes of bloat.",
+   "x": "Set `idle_in_transaction_session_timeout` and keep transactions short. Long-running transactions and abandoned replication slots are the classic causes of bloat.",
    "source_url": "https://www.postgresql.org/docs/current/runtime-config-client.html",
    "source_title": "PostgreSQL docs: Client connection defaults (idle_in_transaction_session_timeout)",
    "verified_at": "2026-12-03"

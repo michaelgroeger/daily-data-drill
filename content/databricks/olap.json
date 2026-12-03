@@ -128,7 +128,7 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 2,
-   "q": "How many grouping combinations does GROUP BY CUBE(region, product, year) produce?",
+   "q": "How many grouping combinations does `GROUP BY CUBE`(region, product, year) produce?",
    "o": [
     "8",
     "3",
@@ -146,14 +146,14 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 1,
-   "q": "Scores 100, 100, 90 ordered descending. What does RANK() return?",
+   "q": "Scores 100, 100, 90 ordered descending. What does `RANK()` return?",
    "o": [
     "1, 1, 3",
     "1, 1, 2",
     "1, 2, 3",
     "1, 2, 2"
    ],
-   "x": "RANK does not break ties and leaves gaps after them, so 100, 100, 90 gets 1, 1, 3. dense_rank gives 1, 1, 2 and row_number breaks ties arbitrarily: 1, 2, 3.",
+   "x": "RANK does not break ties and leaves gaps after them, so 100, 100, 90 gets 1, 1, 3. `dense_rank` gives 1, 1, 2 and `row_number` breaks ties arbitrarily: 1, 2, 3.",
    "source_url": "https://docs.databricks.com/aws/en/sql/language-manual/functions/rank",
    "source_title": "Databricks docs: rank function",
    "verified_at": "2026-12-02"
@@ -164,7 +164,7 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 2,
-   "q": "For a table of orders with customer_id, order_ts and amount, what does this window expression compute for each row?",
+   "q": "For a table of orders with `customer_id`, `order_ts` and amount, what does this window expression compute for each row?",
    "code": "SUM(amount) OVER (\n  PARTITION BY customer_id\n  ORDER BY order_ts\n  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
    "o": [
     "The running total of that customer's amounts, from their first order up to this one",
@@ -172,7 +172,7 @@
     "A running total across all customers together, ordered by time",
     "The sum of this order and the one immediately before it"
    ],
-   "x": "PARTITION BY restarts the window per customer, ORDER BY sets the sequence, and the frame from UNBOUNDED PRECEDING to CURRENT ROW makes the sum cumulative. ROWS counts physical rows, so rows with equal order values are not added together before the running total moves on.",
+   "x": "`PARTITION BY` restarts the window per customer, `ORDER BY` sets the sequence, and the frame from UNBOUNDED PRECEDING to CURRENT ROW makes the sum cumulative. ROWS counts physical rows, so rows with equal order values are not added together before the running total moves on.",
    "source_url": "https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-window-functions",
    "source_title": "Databricks docs: Window functions",
    "verified_at": "2026-12-02"
@@ -185,12 +185,12 @@
    "difficulty": 2,
    "q": "A dashboard needs the number of distinct users per day over billions of events. Exact counting is too slow, and an error of about 2 % is acceptable. What should you use?",
    "o": [
-    "approx_count_distinct (HyperLogLog++) with relativeSD set to about 0.02",
-    "COUNT(DISTINCT user_id) with more shuffle partitions",
+    "`approx_count_distinct` (HyperLogLog++) with relativeSD set to about 0.02",
+    "COUNT(DISTINCT `user_id`) with more shuffle partitions",
     "A Python UDF with a set",
-    "SELECT DISTINCT then count in pandas"
+    "`SELECT` DISTINCT then count in pandas"
    ],
-   "x": "approx_count_distinct uses the HyperLogLog++ algorithm with small memory; its default maximum relative standard deviation is 5 %, configurable with relativeSD. Databricks also has hll_sketch_agg and hll_union, so you can store sketches and merge them later.",
+   "x": "`approx_count_distinct` uses the HyperLogLog++ algorithm with small memory; its default maximum relative standard deviation is 5 %, configurable with relativeSD. Databricks also has `hll_sketch_agg` and `hll_union`, so you can store sketches and merge them later.",
    "source_url": "https://docs.databricks.com/aws/en/sql/language-manual/functions/approx_count_distinct",
    "source_title": "Databricks docs: approx_count_distinct function",
    "verified_at": "2026-12-02"
@@ -261,14 +261,14 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 1,
-   "q": "An orders fact table has three date columns, order_date, ship_date and delivery_date, and all three join to the same date dimension. What is that dimension called in this use?",
+   "q": "An orders fact table has three date columns, `order_date`, `ship_date` and `delivery_date`, and all three join to the same date dimension. What is that dimension called in this use?",
    "o": [
     "Role-playing dimension",
     "Junk dimension",
     "Mini-dimension",
     "Outrigger"
    ],
-   "x": "One physical dimension plays several roles, often through views or aliases such as dim_order_date and dim_ship_date.",
+   "x": "One physical dimension plays several roles, often through views or aliases such as `dim_order_date` and `dim_ship_date`.",
    "source_url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/role-playing-dimension/",
    "source_title": "Kimball Group: Role-playing dimensions",
    "verified_at": "2026-12-02"

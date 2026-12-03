@@ -38,12 +38,12 @@
    "unit": "pg_idx",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A service often runs a query that filters WHERE customer_id = $1 AND created_at >= $2 ($1 and $2 are query parameters). Which single index serves this query best?",
+   "q": "A service often runs a query that filters `WHERE` `customer_id` = $1 AND `created_at` >= $2 ($1 and $2 are query parameters). Which single index serves this query best?",
    "o": [
-    "(customer_id, created_at)",
-    "(created_at, customer_id)",
+    "`(customer_id, created_at)`",
+    "`(created_at, customer_id)`",
     "Two separate single-column indexes, always",
-    "(created_at) only"
+    "`(created_at)` only"
    ],
    "x": "Put equality columns first and the range column last. Then the matching entries are one contiguous slice of the index. With the range column first, the index has to scan every customer in the date range.",
    "source_url": "https://use-the-index-luke.com/sql/where-clause/searching-for-ranges/greater-less-between-tuning-sql-access-filter-predicates",
@@ -56,7 +56,7 @@
    "unit": "pg_idx",
    "format": "mcq",
    "difficulty": 3,
-   "q": "There is an index on (region, created_at) and a query filters only on created_at. What did PostgreSQL 18 change?",
+   "q": "There is an index on (region, `created_at`) and a query filters only on `created_at`. What did PostgreSQL 18 change?",
    "o": [
     "A skip scan can use the multicolumn B-tree even without an = condition on the leading column, which helps most when region has few distinct values",
     "Nothing; leading columns must still be constrained",
@@ -74,14 +74,14 @@
    "unit": "pg_idx",
    "format": "mcq",
    "difficulty": 2,
-   "q": "What is true about CREATE INDEX CONCURRENTLY?",
+   "q": "What is true about `CREATE INDEX CONCURRENTLY`?",
    "o": [
     "It avoids blocking writes, but cannot run inside a transaction block, and a failure leaves an INVALID index you must drop",
-    "It is faster than a normal CREATE INDEX",
+    "It is faster than a normal `CREATE INDEX`",
     "It blocks reads but not writes",
     "It can be rolled back like any DDL"
    ],
-   "x": "It does more work in several passes so that writes can continue. Check for invalid indexes after a failure (pg_index.indisvalid) and drop or rebuild them.",
+   "x": "It does more work in several passes so that writes can continue. Check for invalid indexes after a failure (`pg_index.indisvalid`) and drop or rebuild them.",
    "source_url": "https://www.postgresql.org/docs/current/sql-createindex.html",
    "source_title": "PostgreSQL docs: CREATE INDEX",
    "verified_at": "2026-12-03"
@@ -92,11 +92,11 @@
    "unit": "pg_idx",
    "format": "mcq",
    "difficulty": 1,
-   "q": "Users log in by e-mail, and the query uses WHERE lower(email) = lower($1) to ignore case. There is a normal index on email, but the query does not use it. What should you do?",
+   "q": "Users log in by e-mail, and the query uses `WHERE` `lower(email)` = lower($1) to ignore case. There is a normal index on email, but the query does not use it. What should you do?",
    "o": [
-    "Create an expression index on (lower(email))",
-    "Add a partial index WHERE email IS NOT NULL",
-    "Increase work_mem",
+    "Create an expression index on (`lower(email)`)",
+    "Add a partial index `WHERE` email IS NOT NULL",
+    "Increase `work_mem`",
     "Use a hash index on email"
    ],
    "x": "An index only matches the exact expression it was built on. Alternatives are the citext type or a case-insensitive collation.",
@@ -110,9 +110,9 @@
    "unit": "pg_idx",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A tickets table has 50 million rows, but the application only ever queries the roughly 20,000 rows with status = 'open', usually sorted by created_at. Which index fits this situation?",
+   "q": "A tickets table has 50 million rows, but the application only ever queries the roughly 20,000 rows with status = 'open', usually sorted by `created_at`. Which index fits this situation?",
    "o": [
-    "A partial index: CREATE INDEX … ON tickets (created_at) WHERE status = 'open'",
+    "A partial index: `CREATE INDEX` … ON tickets (`created_at`) `WHERE` status = 'open'",
     "A BRIN index on status",
     "A full index on status",
     "No index; use a sequential scan"
@@ -135,7 +135,7 @@
     "They are stored as integers",
     "They cannot collide"
    ],
-   "x": "Random keys touch random index pages, which hurts caching and causes page splits everywhere. PostgreSQL 18 added uuidv7() natively; uuidv4() is an alias for gen_random_uuid(). Note that v7 leaks the creation time.",
+   "x": "Random keys touch random index pages, which hurts caching and causes page splits everywhere. PostgreSQL 18 added `uuidv7()` natively; `uuidv4()` is an alias for `gen_random_uuid()`. Note that v7 leaks the creation time.",
    "source_url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
    "source_title": "PostgreSQL 18 release announcement",
    "verified_at": "2026-12-02"

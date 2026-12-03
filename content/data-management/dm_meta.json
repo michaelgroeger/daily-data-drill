@@ -113,14 +113,14 @@
    "unit": "dm_meta",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Orders(order_id, customer_id, customer_city) stores the city of the customer on every order. Which normal form does this violate?",
+   "q": "Orders(`order_id`, `customer_id`, `customer_city`) stores the city of the customer on every order. Which normal form does this violate?",
    "o": [
     "Third normal form (a transitive dependency)",
     "First normal form (repeating groups)",
     "Second normal form (partial dependency on a composite key)",
     "None; it is fully normalised"
    ],
-   "x": "customer_city depends on customer_id, not on the key order_id: a transitive dependency. Third normal form requires every non-key attribute to depend on the key, the whole key and nothing but the key. The cost is update anomalies; analytics models denormalise on purpose and accept them.",
+   "x": "`customer_city` depends on `customer_id`, not on the key `order_id`: a transitive dependency. Third normal form requires every non-key attribute to depend on the key, the whole key and nothing but the key. The cost is update anomalies; analytics models denormalise on purpose and accept them.",
    "source_url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
    "source_title": "Microsoft Learn: Database normalization basics",
    "verified_at": "2026-12-03"

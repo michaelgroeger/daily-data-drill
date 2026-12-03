@@ -13,6 +13,12 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- Code is now formatted and highlighted: SQL and Python snippets, code answers, inline names in questions and explanations (a small built-in Markdown subset: inline code, fenced blocks, bold).
+
+### Fixed
+- Put-the-lines-in-order coding tasks keep their indentation.
+
 ## [0.8.0] - 2026-12-03
 
 ### Changed

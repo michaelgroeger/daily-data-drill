@@ -14,6 +14,7 @@ export const Q = {
   t1: { ...base_q, id: 't1', format: 'out', q: 'What does this print?', code: 'print([1, 2], "a b")', a: ['[1, 2] a b'], x: 'Explanation of what the snippet prints and why the spacing looks like this.' },
   r1: { ...base_q, id: 'r1', format: 'recall', q: 'Explain why a transaction log gives atomic commits.', answer: 'A commit is a single new log file, so readers see either all of it or none of it.', x: 'Explanation that supports the model answer given for this recall question.' },
   b3: { ...base_q, difficulty: 3, id: 'b3', format: 'mcq', q: 'Which option solves the hard one?', o: ['Hard right', 'Hard wrong', 'Also wrong', 'Wrong again'], x: 'Explanation for the difficult question that serves as the boss in tests.' },
+  md1: { ...base_q, id: 'md1', format: 'ord', q: 'Order these lines of `total()` and ignore <img src=x onerror=alert(1)>?', code: 'SELECT count(*) -- rows\nFROM t WHERE a = \'x\' LIMIT 10;', it: ['`def total(xs):`', '`    s = 0  # start`', '`    return s`'], x: 'Use `sum()` instead of a loop.\n\n```python\ndef total(xs):\n    return sum(xs)\n```\nIt is **much** clearer, and 2 ** 3 ** 2 stays as written.' },
   n1: { ...base_q, id: 'n1', format: 'mcq', q: 'A question added in a later content version?', o: ['Added answer', 'Other a', 'Other b', 'Other c'], x: 'Explanation for the question that arrives with a content update later.' },
 };
 const units = { domains: { databricks: { title: 'Databricks & lakehouse', units: { delta: { title: 'Delta Lake', card: '' } } } } };

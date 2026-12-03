@@ -29,10 +29,10 @@
    "q": "Which operator checks jsonb containment and can use a default GIN index?",
    "code": "SELECT * FROM events\nWHERE payload ____ '{\"type\": \"click\"}';",
    "o": [
-    "@>",
-    "->>",
-    "=",
-    "?|"
+    "`@>`",
+    "`->>`",
+    "`=`",
+    "`?|`"
    ],
    "x": "@> tests whether the left value contains the right one. ->> extracts a field as text; to index that, you need an expression index on the extracted field.",
    "source_url": "https://www.postgresql.org/docs/current/datatype-json.html#JSON-CONTAINMENT",
@@ -63,7 +63,7 @@
    "unit": "pg_part",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A table is partitioned by month on created_at. A query filters only on customer_id. What happens?",
+   "q": "A table is partitioned by month on `created_at`. A query filters only on `customer_id`. What happens?",
    "o": [
     "Every partition is scanned; pruning needs a condition on the partition key",
     "Only the newest partition is scanned",
@@ -84,9 +84,9 @@
    "q": "A table is partitioned by month and you must remove all data of the oldest month while the application keeps running. Which approach is fastest and leaves no cleanup work behind?",
    "o": [
     "DETACH (CONCURRENTLY) and DROP that partition",
-    "DELETE … WHERE created_at < …",
+    "DELETE … `WHERE` `created_at` < …",
     "TRUNCATE the parent table",
-    "VACUUM FULL the parent table"
+    "`VACUUM FULL` the parent table"
    ],
    "x": "Dropping a partition removes its files directly, without dead tuples or vacuum work. A large DELETE writes WAL for every row and leaves bloat.",
    "source_url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
@@ -120,19 +120,19 @@
    "q": "Match the jsonb operator to what it does.",
    "p": [
     [
-     "->",
+     "`->`",
      "Get a field or array element as jsonb"
     ],
     [
-     "->>",
+     "`->>`",
      "Get a field or array element as text"
     ],
     [
-     "@>",
+     "`@>`",
      "Does the left value contain the right one?"
     ],
     [
-     "?",
+     "`?`",
      "Does this key (or array string) exist at the top level?"
     ]
    ],

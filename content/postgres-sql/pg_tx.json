@@ -81,7 +81,7 @@
     "Only Serializable",
     "None; PostgreSQL prevents write skew at every level"
    ],
-   "x": "Each transaction reads a consistent snapshot and writes a different row, so snapshot isolation sees no conflict. Serializable (SSI) detects the read/write dependency and aborts one. Alternatives are SELECT … FOR UPDATE or a constraint.",
+   "x": "Each transaction reads a consistent snapshot and writes a different row, so snapshot isolation sees no conflict. Serializable (SSI) detects the read/write dependency and aborts one. Alternatives are `SELECT` … `FOR UPDATE` or a constraint.",
    "source_url": "https://jepsen.io/consistency/models/snapshot-isolation",
    "source_title": "Jepsen: Snapshot isolation",
    "verified_at": "2026-12-03"
@@ -95,12 +95,12 @@
    "q": "Several workers pull jobs from a jobs table. Which query lets each grab a different job without waiting on each other?",
    "code": "SELECT id FROM jobs\nWHERE status = 'queued'\nORDER BY id\nLIMIT 1\nFOR UPDATE ____;",
    "o": [
-    "SKIP LOCKED",
-    "NOWAIT",
-    "SHARE",
-    "OF jobs"
+    "`SKIP LOCKED`",
+    "`NOWAIT`",
+    "`SHARE`",
+    "`OF jobs`"
    ],
-   "x": "SKIP LOCKED skips rows another transaction already locked, which is the standard Postgres queue pattern. NOWAIT would error instead of skipping.",
+   "x": "`SKIP LOCKED` skips rows another transaction already locked, which is the standard Postgres queue pattern. NOWAIT would error instead of skipping.",
    "source_url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE",
    "source_title": "PostgreSQL docs: SELECT … FOR UPDATE / SKIP LOCKED",
    "verified_at": "2026-12-03"
@@ -113,12 +113,12 @@
    "difficulty": 3,
    "q": "Which PostgreSQL 19 feature gives an atomic \"get or create\" that returns the existing row on conflict?",
    "o": [
-    "INSERT … ON CONFLICT DO SELECT … RETURNING",
-    "INSERT … ON CONFLICT DO NOTHING RETURNING (always returned the existing row)",
-    "MERGE … WHEN MATCHED THEN RETURN",
+    "INSERT … `ON CONFLICT DO SELECT` … RETURNING",
+    "INSERT … `ON CONFLICT DO NOTHING` RETURNING (always returned the existing row)",
+    "`MERGE` … WHEN MATCHED THEN RETURN",
     "UPSERT … RETURNING EXISTING"
    ],
-   "x": "ON CONFLICT DO NOTHING returns nothing for the conflicting row, so you needed a second SELECT. PostgreSQL 19 lets \"conflicting rows … be returned, and optionally locked with FOR UPDATE/SHARE\".",
+   "x": "`ON CONFLICT DO NOTHING` returns nothing for the conflicting row, so you needed a second `SELECT`. PostgreSQL 19 lets \"conflicting rows … be returned, and optionally locked with `FOR UPDATE/SHARE`\".",
    "source_url": "https://www.postgresql.org/docs/release/19.0/",
    "source_title": "PostgreSQL 19 release notes",
    "verified_at": "2026-12-02"

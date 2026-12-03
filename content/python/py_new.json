@@ -8,11 +8,11 @@
    "unit": "py_new",
    "format": "mcq",
    "difficulty": 2,
-   "q": "You filter a large Parquet file and keep a few columns with Polars (imported as pl). Why does the lazy version, pl.scan_parquet(...).filter(...).select(...).collect(), often beat reading the whole file first?",
+   "q": "You filter a large Parquet file and keep a few columns with Polars (imported as pl). Why does the lazy version, `pl.scan_parquet(...)`.filter(...).select(...).collect(), often beat reading the whole file first?",
    "o": [
     "The lazy query is optimized as a whole: filters and column selection are pushed down into the Parquet scan",
     "Lazy mode uses more threads",
-    "collect() caches results on disk",
+    "`collect()` caches results on disk",
     "Eager mode does not support Parquet"
    ],
    "x": "The lazy API builds a plan, like Spark, and optimizes it before running. pandas is eager and reads everything you ask for.",
@@ -46,10 +46,10 @@
    "difficulty": 2,
    "q": "Python 3.15 adds explicit lazy imports (PEP 810). Which line is valid?",
    "o": [
-    "lazy import json  (at module level)",
-    "import lazy json",
-    "from __future__ import lazy",
-    "lazy import json  (inside a function)"
+    "`lazy import json`  (at module level)",
+    "`import lazy json`",
+    "`from __future__ import lazy`",
+    "`lazy import json`  (inside a function)"
    ],
    "x": "The lazy soft keyword defers loading until first use. It is only allowed at module scope; inside a function, class or try block it is a SyntaxError, and star imports cannot be lazy. Import errors then surface at first use.",
    "source_url": "https://docs.python.org/3.15/whatsnew/3.15.html",
@@ -69,7 +69,7 @@
     "It deep-freezes nested lists",
     "It was always available in collections"
    ],
-   "x": "Because it inherits from object, isinstance(fd, dict) is False. Check code that type-checks against dict before using it as a drop-in.",
+   "x": "Because it inherits from object, `isinstance(fd, dict)` is False. Check code that type-checks against dict before using it as a drop-in.",
    "source_url": "https://docs.python.org/3.15/whatsnew/3.15.html",
    "source_title": "What's new in Python 3.15",
    "verified_at": "2026-12-02"
@@ -80,7 +80,7 @@
    "unit": "py_new",
    "format": "mcq",
    "difficulty": 1,
-   "q": "In Python 3.15, what encoding does open(path) use when you pass no encoding argument?",
+   "q": "In Python 3.15, what encoding does `open(path)` use when you pass no encoding argument?",
    "o": [
     "UTF-8 (PEP 686)",
     "The system locale, as before",
@@ -100,10 +100,10 @@
    "difficulty": 2,
    "q": "Python 3.15 allows unpacking in comprehensions (PEP 798). What does [*xs for xs in [[1, 2], [3]]] produce?",
    "o": [
-    "[1, 2, 3]",
-    "[[1, 2], [3]]",
-    "SyntaxError",
-    "[(1, 2), (3,)]"
+    "`[1, 2, 3]`",
+    "`[[1, 2], [3]]`",
+    "`SyntaxError`",
+    "`[(1, 2), (3,)]`"
    ],
    "x": "It flattens one level, like [x for xs in lists for x in xs] but shorter. ** works the same way in dict comprehensions.",
    "source_url": "https://docs.python.org/3.15/whatsnew/3.15.html",

@@ -44,7 +44,7 @@
    "unit": "stream",
    "format": "mcq",
    "difficulty": 2,
-   "q": "What does withWatermark(\"event_ts\", \"10 minutes\") do in a windowed aggregation?",
+   "q": "What does `withWatermark(\"event_ts\", \"10 minutes\")` do in a windowed aggregation?",
    "o": [
     "Lets Spark drop state and finalize windows once events are more than 10 minutes behind the latest event time seen",
     "Delays every micro-batch by 10 minutes",
@@ -64,10 +64,10 @@
    "difficulty": 2,
    "q": "Which trigger processes everything available now in several micro-batches and then stops?",
    "o": [
-    "trigger(availableNow=True)",
-    "trigger(processingTime=\"0 seconds\")",
-    "trigger(continuous=\"1 second\")",
-    "trigger(once=False)"
+    "`trigger(availableNow=True)`",
+    "`trigger(processingTime=\"0 seconds\")`",
+    "`trigger(continuous=\"1 second\")`",
+    "`trigger(once=False)`"
    ],
    "x": "Available-now processes all the data available at start, in possibly several micro-batches sized by source options such as maxFilesPerTrigger, and then stops on its own. It replaced Trigger.Once, which runs everything in one micro-batch and is deprecated.",
    "source_url": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html#triggers",
@@ -138,11 +138,11 @@
    "q": "Which built-in pipeline feature handles CDC feeds into SCD type 1 or 2 tables, including out-of-order events?",
    "o": [
     "AUTO CDC (formerly APPLY CHANGES INTO)",
-    "MERGE INTO with WHEN NOT MATCHED BY SOURCE",
+    "`MERGE INTO` with WHEN NOT MATCHED BY SOURCE",
     "COPY INTO",
     "Delta Sharing"
    ],
-   "x": "You give keys and a sequence column; the pipeline orders changes by that column (not arrival order), applies them and, for SCD type 2, maintains __START_AT and __END_AT (a null __END_AT marks the current version). AUTO CDC replaces the APPLY CHANGES APIs with the same syntax and runs on Lakeflow pipelines; the docs state it is not supported by open-source Apache Spark Declarative Pipelines.",
+   "x": "You give keys and a sequence column; the pipeline orders changes by that column (not arrival order), applies them and, for SCD type 2, maintains `__START_AT` and `__END_AT` (a null `__END_AT` marks the current version). AUTO CDC replaces the APPLY CHANGES APIs with the same syntax and runs on Lakeflow pipelines; the docs state it is not supported by open-source Apache Spark Declarative Pipelines.",
    "source_url": "https://docs.databricks.com/aws/en/ldp/cdc",
    "source_title": "Databricks docs: The AUTO CDC APIs",
    "changed_recently": true,
@@ -158,10 +158,10 @@
    "o": [
     "The stream stops with an error, updates the schema, and picks up the new column after a restart",
     "The column is silently dropped",
-    "The column goes into _rescued_data forever",
+    "The column goes into `_rescued_data` forever",
     "The whole file is rejected"
    ],
-   "x": "With no schema provided, the default mode is addNewColumns: the stream stops with an UnknownFieldException after adding the new column to the schema, and restarting resumes with the updated schema. Databricks recommends running the stream in a Lakeflow job that restarts automatically. _rescued_data collects values that do not fit the schema, such as type mismatches or missing columns.",
+   "x": "With no schema provided, the default mode is addNewColumns: the stream stops with an UnknownFieldException after adding the new column to the schema, and restarting resumes with the updated schema. Databricks recommends running the stream in a Lakeflow job that restarts automatically. `_rescued_data` collects values that do not fit the schema, such as type mismatches or missing columns.",
    "source_url": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema",
    "source_title": "Databricks docs: Configure schema inference and evolution in Auto Loader",
    "verified_at": "2026-12-02"
