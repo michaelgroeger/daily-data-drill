@@ -13,6 +13,8 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-03
+
 ### Changed
 - Time series deck: 25 of 26 questions checked against primary sources and no longer `draft`. Corrections: the sensor-layout answer now matches the documented "long/medium" layout, the event-time question is now about event versus processing time, and two unsupported version claims were removed. `ts26` (seasonal baselines for alerting) stays `draft`.
 - Data management (DAMA) deck: 29 of 30 questions checked against DAMA-DMBOK2 (2017) chapters and public sources and no longer `draft`. Corrections: the data lifecycle order (disposal branches from store and maintain; "enhance" was missing), the master data hub approaches (registry, transaction hub, consolidated), the data quality activity order, and the stewardship roles, document types and glossary/dictionary/lineage matchings now follow the book's terms. `dm15` stays `draft`.
