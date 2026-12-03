@@ -13,6 +13,8 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
 ### Added
 - Session feel: a pulse on correct answers and a small shake on misses, a combo meter that turns into a flame, optional vibration (not on iPhone) and sound (off by default).
 - The daily drill ends with a "boss" question of difficulty 3 (when one is due or new) with bonus XP.
