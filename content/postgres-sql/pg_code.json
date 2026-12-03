@@ -266,6 +266,87 @@
    "source_url": "https://www.postgresql.org/docs/current/sql-insert.html",
    "source_title": "PostgreSQL docs: INSERT (ON CONFLICT)",
    "verified_at": "2026-12-03"
+  },
+  {
+   "id": "sqo1",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "out",
+   "difficulty": 1,
+   "q": "t holds v = 10, NULL, 20. Type the value this returns.",
+   "code": "SELECT COUNT(v) FROM t;",
+   "a": [
+    "2"
+   ],
+   "x": "COUNT(column) counts only rows where the column is not NULL; COUNT(*) would return 3.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-aggregate.html",
+   "source_title": "PostgreSQL docs: Aggregate functions",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "sqo2",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "out",
+   "difficulty": 2,
+   "q": "t holds v = 10, NULL, 20. Type the average this returns.",
+   "code": "SELECT AVG(v) FROM t;",
+   "a": [
+    "15",
+    "15.0"
+   ],
+   "x": "AVG ignores NULL inputs, so it divides 30 by 2, not by 3. Use AVG(COALESCE(v, 0)) if a missing value should count as zero.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-aggregate.html",
+   "source_title": "PostgreSQL docs: Aggregate functions",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "sqo3",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "out",
+   "difficulty": 2,
+   "q": "t holds v = 10, NULL, 20. Type the count this returns.",
+   "code": "SELECT COUNT(*) FROM t\nWHERE v <> 10;",
+   "a": [
+    "1"
+   ],
+   "x": "NULL <> 10 is unknown, not true, so the NULL row is filtered out along with the 10. Use IS DISTINCT FROM to treat NULL as a value.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-comparison.html",
+   "source_title": "PostgreSQL docs: Comparison operators",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "sqo4",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "out",
+   "difficulty": 3,
+   "q": "s holds (d, v): (1, 5), (1, 5), (2, 1). Type the value of running for the first row in d order.",
+   "code": "SELECT SUM(v) OVER (ORDER BY d) AS running\nFROM s ORDER BY d;",
+   "a": [
+    "10"
+   ],
+   "x": "The default frame with ORDER BY is RANGE up to the current row, which includes all peers with the same d, so both rows of day 1 already show 10.",
+   "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html",
+   "source_title": "PostgreSQL docs: Window function calls",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "sqo5",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "out",
+   "difficulty": 1,
+   "q": "t holds v = 10, NULL, 20. Type the value this returns.",
+   "code": "SELECT COALESCE(SUM(v), 0)\nFROM t WHERE v > 100;",
+   "a": [
+    "0"
+   ],
+   "x": "SUM over no rows returns NULL, not 0, which is why reports wrap it in COALESCE.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-aggregate.html",
+   "source_title": "PostgreSQL docs: Aggregate functions",
+   "verified_at": "2026-12-03"
   }
  ]
 }

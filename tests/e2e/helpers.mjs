@@ -11,6 +11,8 @@ export const Q = {
   m1: { ...base_q, id: 'm1', format: 'mcq', q: 'Which option is right?', o: ['Right answer', 'Wrong one', 'Wrong two', 'Wrong three'], x: 'Explanation of why the right answer is right and the others are not.' },
   o1: { ...base_q, id: 'o1', format: 'ord', q: 'Put the steps in order.', it: ['First step', 'Second step', 'Third step'], x: 'Explanation of the order of the three steps given in this question.' },
   a1: { ...base_q, id: 'a1', format: 'mat', q: 'Match each term.', p: [['Alpha', 'first letter'], ['Beta', 'second letter'], ['Gamma', 'third letter']], x: 'Explanation of which term belongs to which description in this question.' },
+  t1: { ...base_q, id: 't1', format: 'out', q: 'What does this print?', code: 'print([1, 2], "a b")', a: ['[1, 2] a b'], x: 'Explanation of what the snippet prints and why the spacing looks like this.' },
+  r1: { ...base_q, id: 'r1', format: 'recall', q: 'Explain why a transaction log gives atomic commits.', answer: 'A commit is a single new log file, so readers see either all of it or none of it.', x: 'Explanation that supports the model answer given for this recall question.' },
   n1: { ...base_q, id: 'n1', format: 'mcq', q: 'A question added in a later content version?', o: ['Added answer', 'Other a', 'Other b', 'Other c'], x: 'Explanation for the question that arrives with a content update later.' },
 };
 const units = { domains: { databricks: { title: 'Databricks & lakehouse', units: { delta: { title: 'Delta Lake', card: '' } } } } };
@@ -60,6 +62,12 @@ const cur = async page => {
 /** Answer the question on screen correctly or wrongly, press Check. Returns the question. */
 export async function answer(page, right) {
   const q = await cur(page);
+  if (q.format === 'out') await page.locator('#ans').fill(right ? q.a[0] : 'something else');
+  if (q.format === 'recall') { // self-graded: reveal, then rate Good or Again
+    await page.locator('button[data-act=reveal]').click();
+    await page.locator(`button[data-act=rate][data-r="${right ? 3 : 1}"]`).click();
+    return q;
+  }
   if (q.format === 'mcq') await page.locator('button[data-act=sel]', { hasText: right ? q.o[0] : q.o[1] }).first().click();
   if (q.format === 'ord') {
     const order = right ? q.it : [...q.it].reverse();

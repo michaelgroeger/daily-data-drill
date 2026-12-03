@@ -49,6 +49,11 @@ for (const f of contentFiles()) {
       const right = q.p.map(p => p[1].trim().toLowerCase());
       if (new Set(right).size !== right.length) err(w, 'matching: right-hand sides must be unique');
     }
+    if (q.format === 'out') {
+      if (!q.code) err(w, 'out: needs a code snippet');
+      if (new Set(q.a.map(s => s.trim())).size !== q.a.length) err(w, 'out: duplicate accepted answers');
+      if (q.a[0].split('\n').length > 6) err(w, 'out: keep the expected output to 6 lines or fewer so it can be typed on a phone');
+    }
     if (q.verified_at && q.verified_at > today) err(w, `verified_at ${q.verified_at} is in the future`);
     if (q.verified_at && Number.isNaN(Date.parse(q.verified_at))) err(w, 'verified_at is not a real date');
   }

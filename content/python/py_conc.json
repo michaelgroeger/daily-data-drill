@@ -153,6 +153,19 @@
    "source_url": "https://docs.python.org/3/library/concurrent.futures.html",
    "source_title": "Python docs: concurrent.futures",
    "verified_at": "2026-12-03"
+  },
+  {
+   "id": "rec11",
+   "domain": "python",
+   "unit": "py_conc",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "Explain when Python threads help and when they do not on the default (GIL) build.",
+   "answer": "They help I/O-bound work because the GIL is released while waiting for I/O. They do not speed up CPU-bound pure Python code, since only one thread runs bytecode at a time; use processes, native code that releases the GIL, or the free-threaded build.",
+   "x": "The distinction between waiting and computing is the point; mentioning alternatives completes the answer.",
+   "source_url": "https://docs.python.org/3/glossary.html#term-global-interpreter-lock",
+   "source_title": "Python glossary: global interpreter lock",
+   "verified_at": "2026-12-03"
   }
  ]
 }

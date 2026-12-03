@@ -21,8 +21,8 @@ Other options: Netlify Drop (drag the folder onto app.netlify.com/drop) or Cloud
 - **Spaced repetition:** a correct answer moves a card up a box (review after 1, 2, 4, 8, 16, 32 days); a miss sends it back to box 0 and it is due again today. "Mastered" = box 3 or higher.
 - **XP & levels:** 5 + 5 × difficulty per correct answer, plus up to +10 combo bonus. Levels go Landing zone → Bronze → Silver → Gold → Serving layer → Platform engineer → Lakehouse architect → Principal.
 - **Streak:** goes up on any day you answer at least one question.
-- **Formats:** multiple choice, put-in-order, and matching.
-- **Keyboard:** 1–4 to pick, Enter to check/next, Esc to go home.
+- **Formats:** multiple choice, put-in-order, matching, typed output (type what code prints or returns) and recall (answer freely, reveal, rate yourself Again / Hard / Good / Easy: Again resets the card, Hard keeps its box, Good moves up one, Easy two).
+- **Keyboard:** 1–4 to pick (or to rate a recall card), Enter to check/next, Esc to go home.
 - **Progress** is stored on the device in IndexedDB (with a localStorage mirror), plus an append-only review log and a snapshot of each day's starting state (last 7 kept). The app asks the browser for persistent storage; "Backup & storage" shows the result, space used, last backup and lets you restore a snapshot. After 14 days without a backup the home screen shows a one-line reminder. Use "Copy progress" or "Download file" to back up or move progress to another device; restoring validates the backup first and keeps the previous progress as a safety snapshot.
 
 ## Adding your own questions
@@ -36,7 +36,7 @@ Questions live in `content/<domain>/<unit>.json` (schema: `content/schema.json`,
  "source_url":"https://docs.databricks.com/...","source_title":"Docs: topic","verified_at":"2026-12-02"}
 ```
 
-- `format`: `mcq` (`o`, first option is correct, shuffled on screen), `ord` (`it`, items in correct order) or `mat` (`p`, `[left, right]` pairs). Optional `code` shows a code block.
+- `format`: `mcq` (`o`, first option is correct, shuffled on screen), `ord` (`it`, items in correct order) `mat` (`p`, `[left, right]` pairs), `out` (`code` plus `a`, the accepted typed answers, first one shown on a miss; produce it by running the code) or `recall` (`answer`, the model answer). Optional `code` shows a code block.
 - A question needs `source_url`, `source_title` and `verified_at`, or `"draft": true` (counts as unfinished).
 - Ids are stable forever: never reuse or change one, progress is keyed on it. Set `"retired": true` instead of deleting.
 

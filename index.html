@@ -100,6 +100,10 @@ pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-r
 .seq:empty::before{content:"Tap items below in the right order";color:var(--mut);font-size:14px;align-self:center;text-align:center}
 .seq .opt{counter-increment:s}
 .seq .opt .k::before{content:counter(s)}
+.ans{width:100%;min-height:52px;font:15px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 12px;color:inherit}
+textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:96px}
+.model{margin-top:12px;border:2px solid var(--line);border-radius:14px;padding:10px 14px}.model p{margin:6px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.how{margin:0 0 8px;font-size:14px;color:var(--mut);text-align:center}.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rate .btn{padding-left:4px;padding-right:4px}
 .mrow{display:grid;gap:6px;padding:12px;border:2px solid var(--line);border-radius:14px}
 .mrow b{font-size:16px}
 .mrow select{width:100%;min-height:48px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px}
@@ -127,7 +131,7 @@ pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-r
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.4.2',build:'e7ad86e6'};//@stamp
+const APP={version:'0.4.2',build:'dc6043a9'};//@stamp
 const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -180,7 +184,7 @@ ensureSnapshot();
    Runtime copy: IndexedDB 'content'/'set' (always a complete, verified set). First run (or no IndexedDB): the bundled
    files served by the site. When online, syncContent() compares the remote manifest version, downloads only the files
    whose sha256 changed, verifies them and commits the whole new set in ONE IndexedDB write; any failure keeps the old set. */
-const CONTENT_SCHEMA=2;
+const CONTENT_SCHEMA=3,FORMATS=['mcq','ord','mat','out','recall'];
 let CUR=null,pending=null,lastSync=0;
 const raw=async(p,fresh)=>{const r=await fetch('content/'+p,fresh?{cache:'no-store'}:undefined);if(!r.ok)throw new Error(p+' '+r.status);return r.arrayBuffer()};
 const parseBuf=b=>JSON.parse(new TextDecoder().decode(b));
@@ -190,7 +194,7 @@ function applyContent(set){
  const T={},D=[],U={};
  for(const[dk,d]of Object.entries(set.units.domains)){D.push([dk,d.title]);for(const[uk,u]of Object.entries(d.units)){T[uk]=u.title;U[uk]=dk}}
  // Internal short names: t=format, tp=unit, lv=difficulty, s=source_url, st=source_title
- const q=Object.values(set.files).flatMap(f=>f.data.questions).filter(x=>!x.retired).map(x=>({...x,t:x.format,tp:x.unit,lv:x.difficulty,s:x.source_url,st:x.source_title}));
+ const q=Object.values(set.files).flatMap(f=>f.data.questions).filter(x=>!x.retired&&FORMATS.includes(x.format)).map(x=>({...x,t:x.format,tp:x.unit,lv:x.difficulty,s:x.source_url,st:x.source_title}));
  Q=q;TOP=T;DOM=D;UNIT_DOM=U;BY=Object.fromEntries(q.map(x=>[x.id,x]));MAN=set.manifest;CUR=set}
 async function loadBundled(){
  const manifest=parseBuf(await raw('manifest.json')),units=parseBuf(await raw('units.json')),files={};
@@ -234,7 +238,9 @@ function dailyId(){const t=today();if(S.daily&&S.daily.d===t&&BY[S.daily.id])ret
 function level(xp){let i=0;while(i<LV.length-1&&xp>=LV[i+1][0])i++;return{name:LV[i][1],lo:LV[i][0],hi:LV[i+1]?LV[i+1][0]:null,next:LV[i+1]?LV[i+1][1]:null}}
 function curStreak(){const t=today(),y=fromDn(dn(t)-1);return S.last===t||S.last===y?S.streak:0}
 function bump(){const t=today();if(S.last===t)return;S.streak=S.last===fromDn(dn(t)-1)?S.streak+1:1;S.best=Math.max(S.best,S.streak);S.last=t}
-function grade(id,ok,ms){ensureSnapshot();DB.add('log',{id,ts:Date.now(),ok:ok?1:0,ms:ms||0});const c=S.cards[id]||{b:0,n:0,ok:0};c.b=ok?Math.min(c.b+1,INT.length-1):0;c.due=dn(today())+INT[c.b];c.n++;if(ok)c.ok++;c.l=today();S.cards[id]=c;
+function grade(id,ok,ms,r){ensureSnapshot();DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{}));const c=S.cards[id]||{b:0,n:0,ok:0};
+ // Leitner box: a miss resets; Hard keeps the box (at least 1), Good moves up one, Easy two
+ c.b=!ok?0:r===2?Math.max(c.b,1):Math.min(c.b+(r===4?2:1),INT.length-1);c.due=dn(today())+INT[c.b];c.n++;if(ok)c.ok++;c.l=today();S.cards[id]=c;
  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;bump();if(S.daily&&S.daily.id===id&&S.daily.d===today())S.daily.done=true;save()}
 const mastered=id=>(card(id)?.b||0)>=3;
 const lvDots=n=>'●'.repeat(n)+'○'.repeat(3-n);
@@ -332,8 +338,11 @@ function start(kind,arg){let ids=[];
 function prep(){const q=BY[ses.ids[ses.i]];cur={q,checked:false,ok:false,isNew:!card(q.id),t0:performance.now()};
  if(q.t==='mcq'){cur.perm=shuffle(q.o.map((_,i)=>i));cur.sel=null}
  if(q.t==='ord'){cur.pool=shuffle(q.it.map((_,i)=>i));cur.seq=[]}
- if(q.t==='mat'){cur.rights=shuffle(q.p.map((_,i)=>i));cur.pick=q.p.map(()=>'')}}
-function ready(){const c=cur,q=c.q;return q.t==='mcq'?c.sel!==null:q.t==='ord'?c.seq.length===q.it.length:c.pick.every(v=>v!=='')}
+ if(q.t==='mat'){cur.rights=shuffle(q.p.map((_,i)=>i));cur.pick=q.p.map(()=>'')}
+ if(q.t==='out'||q.t==='recall'){cur.text='';cur.revealed=false}}
+// Typed answers: ignore indentation, repeated spaces, spaces around punctuation and phone "smart quotes"; case matters.
+const norm=v=>String(v).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').split('\n').map(l=>l.trim().replace(/\s+/g,' ').replace(/ ?([,:;()\[\]{}=]) ?/g,'$1')).filter(Boolean).join('\n');
+function ready(){const c=cur,q=c.q;if(q.t==='out')return norm(c.text)!=='';if(q.t==='recall')return true;return q.t==='mcq'?c.sel!==null:q.t==='ord'?c.seq.length===q.it.length:c.pick.every(v=>v!=='')}
 function quiz(){const c=cur,q=c.q,n=ses.ids.length;
  let body='';
  if(q.t==='mcq')body=`<div class="opts">${c.perm.map((oi,i)=>{let cls=c.sel===i?' sel':'';if(c.checked){if(oi===0)cls=' right';else if(c.sel===i)cls=' wrong'}
@@ -343,10 +352,14 @@ function quiz(){const c=cur,q=c.q,n=ses.ids.length;
   body=`<div class="seq">${seq}</div><div class="opts">${pool}</div>`}
  if(q.t==='mat')body=`<div class="opts">${q.p.map((p,i)=>{const v=c.pick[i];let cls='',fix='';if(c.checked){const r=+v===i;cls=r?' right':' wrong';if(!r)fix=`<span class="fix">Correct: ${esc(p[1])}</span>`}
   return`<div class="mrow${cls}"><b>${esc(p[0])}</b><select data-act="mat" data-i="${i}" aria-label="Match for ${esc(p[0])}" ${c.checked?'disabled':''}><option value="">Choose…</option>${c.rights.map(ri=>`<option value="${ri}"${String(ri)===v?' selected':''}>${esc(q.p[ri][1])}</option>`).join('')}</select>${fix}</div>`}).join('')}</div>`;
+ if(q.t==='out'){const multi=q.a[0].includes('\n'),attrs=`id="ans" class="ans" data-act="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${c.checked?'disabled':''}`;
+  body=multi?`<textarea ${attrs} rows="${q.a[0].split('\n').length}" placeholder="Type the output, one line per line">${esc(c.text)}</textarea>`:`<input type="text" ${attrs} value="${esc(c.text)}" placeholder="Type the output or result">`}
+ if(q.t==='recall')body=`<textarea id="ans" class="ans prose" data-act="text" aria-label="Your answer" ${c.revealed?'disabled':''} placeholder="Answer in your own words, then reveal">${esc(c.text)}</textarea>${c.revealed?`<div class="model"><b>Model answer</b><p>${esc(q.answer)}</p></div>`:''}`;
  let act;
- if(!c.checked)act=`<button class="btn" data-act="check" ${ready()?'':'disabled'}>Check</button>`;
- else{const extra=q.t==='ord'&&!c.ok?`<ol>${q.it.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'';
-  act=`<div class="fb ${c.ok?'ok':'bad'} pop"><strong>${c.ok?'Correct':'Not quite'}</strong> <span class="dots">+${c.gain} XP</span>${extra}<p>${esc(q.x)}</p><a href="${esc(deeper(q))}" target="_blank" rel="noopener">${q.st?esc(q.st):'Go deeper'} ↗</a></div>
+ if(!c.checked&&q.t==='recall')act=c.revealed?`<p class="how">How well did you know it?</p><div class="rate">${[['Again',1],['Hard',2],['Good',3],['Easy',4]].map(([t,r])=>`<button class="btn alt" data-act="rate" data-r="${r}">${t}</button>`).join('')}</div>`:`<button class="btn" data-act="reveal">Show answer</button>`;
+ else if(!c.checked)act=`<button class="btn" data-act="check" ${ready()?'':'disabled'}>Check</button>`;
+ else{const extra=q.t==='ord'&&!c.ok?`<ol>${q.it.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:q.t==='out'&&!c.ok?`<p>Expected:</p><pre><code>${esc(q.a[0])}</code></pre>`:'';
+  act=`<div class="fb ${c.ok?'ok':'bad'} pop"><strong>${q.t==='recall'?(c.ok?'Noted':'It comes back'):c.ok?'Correct':'Not quite'}</strong> <span class="dots">+${c.gain} XP</span>${extra}<p>${esc(q.x)}</p><a href="${esc(deeper(q))}" target="_blank" rel="noopener">${q.st?esc(q.st):'Go deeper'} ↗</a></div>
   <button class="btn" data-act="next">${ses.i+1<n?'Next':'Finish'}</button>`}
  app.innerHTML=`<div class="wrap">
   <div class="qtop"><button class="x" data-act="quit" aria-label="Back to home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -355,13 +368,15 @@ function quiz(){const c=cur,q=c.q,n=ses.ids.length;
    <h3>${esc(q.q)}</h3>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${body}</article>
   <div class="act${c.checked?' fbk':''}">${act}</div></div>`;
 }
-function check(){const c=cur,q=c.q;if(c.checked||!ready())return;
+function check(r){const c=cur,q=c.q;if(c.checked||!ready()||(q.t==='recall'&&!(c.revealed&&r)))return;
  if(q.t==='mcq')c.ok=c.perm[c.sel]===0;
  if(q.t==='ord')c.ok=c.seq.every((oi,j)=>oi===j);
  if(q.t==='mat')c.ok=c.pick.every((v,i)=>+v===i);
+ if(q.t==='out')c.ok=q.a.some(a=>norm(a)===norm(c.text));
+ if(q.t==='recall')c.ok=r>1;
  c.checked=true;
- if(c.ok){ses.ok++;ses.combo++;ses.max=Math.max(ses.max,ses.combo);c.gain=5+5*(q.lv||1)+Math.min(ses.combo-1,5)*2}else{ses.combo=0;ses.wrong.push(q.id);c.gain=2}
- ses.xp+=c.gain;S.xp+=c.gain;grade(q.id,c.ok,Math.round(performance.now()-c.t0));quiz();
+ if(c.ok){ses.ok++;ses.combo++;ses.max=Math.max(ses.max,ses.combo);c.gain=5+5*(q.lv||1)+(r===2?0:Math.min(ses.combo-1,5)*2)}else{ses.combo=0;ses.wrong.push(q.id);c.gain=2}
+ ses.xp+=c.gain;S.xp+=c.gain;grade(q.id,c.ok,Math.round(performance.now()-c.t0),r);quiz();
  const a=app.querySelector('.act');a&&a.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function next(){ses.i++;if(ses.i<ses.ids.length){prep();quiz();scrollTo(0,0)}else done()}
 function done(){const n=ses.ids.length,L=level(S.xp);
@@ -376,7 +391,7 @@ function done(){const n=ses.ids.length,L=level(S.xp);
 /* ---------- events ---------- */
 const msg=t=>{const m=document.getElementById('msg');if(m)m.textContent=t};
 let resetArm=false;
-app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const a=b.dataset.act;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.dataset.act==='text')return;const a=b.dataset.act;
  if(a==='daily')start('daily');else if(a==='review')start('review');else if(a==='mix')start('mix');else if(a==='topic')start('topic',b.dataset.k);else if(a==='dom')start('dom',b.dataset.k);
  else if(a==='quit'||a==='home')home();
  else if(a==='retry')start('list',ses.wrong);
@@ -384,6 +399,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='pick'){cur.seq.push(+b.dataset.i);quiz()}
  else if(a==='unpick'){cur.seq.splice(+b.dataset.j,1);quiz()}
  else if(a==='check')check();else if(a==='next')next();
+ else if(a==='reveal'){cur.revealed=true;quiz()}
+ else if(a==='rate')check(+b.dataset.r);
  else if(a==='upd'){if(!navigator.serviceWorker){msg('Updates are not supported in this browser.');return}msg('Checking…');syncContent(true).then(r=>{if(r==='updated')msg('Questions updated.');else if(r==='needs-app-update')msg('New questions need a newer app version; reload to update the app.')});navigator.serviceWorker.getRegistration().then(r=>r?r.update().then(()=>setTimeout(()=>{if(!document.getElementById('upd'))msg('You are on the latest version: '+verLine())},2500)):msg('Not installed as an app yet; reload the page.')).catch(()=>msg('Could not check right now. Are you online?'))}
  else if(a==='copy'){makeBackup().then(t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{markBackup();msg('Copied. Paste it somewhere safe.');fillStorage()},()=>{const ta=document.getElementById('imp');ta.value=t;ta.select();msg('Copy blocked here; the backup is selected in the box above.')})})}
  else if(a==='dl'){makeBackup().then(t=>{try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='lakehouse-daily-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);markBackup();msg('Download started.');fillStorage()}catch(err){msg('Download not available here; use Copy.')}})}
@@ -392,9 +409,13 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='snap'){const k=document.getElementById('snaps').value;if(!k)return;DB.get('snap',k).then(r=>{const x=r&&upgrade(r.state);if(!x){msg('That snapshot could not be read.');return}applyState(x,null,'before snapshot restore').then(()=>{home();msg('Restored the snapshot from '+k+'.')})})}
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to reset';setTimeout(()=>{resetArm=false;if(b.isConnected)b.textContent='Reset all'},4000)}else{resetArm=false;applyState(fresh(),[],'before reset').then(home)}}
 });
+app.addEventListener('input',e=>{if(e.target.id!=='ans'||!cur)return;cur.text=e.target.value;const btn=app.querySelector('[data-act=check]');if(btn)btn.disabled=!ready()});
 app.addEventListener('change',e=>{const s=e.target.closest('select[data-act=mat]');if(!s||!cur)return;cur.pick[+s.dataset.i]=s.value;const btn=app.querySelector('[data-act=check]');if(btn)btn.disabled=!ready()});
-document.addEventListener('keydown',e=>{if(!cur||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA')return;
- if(e.key==='Enter'){e.preventDefault();cur.checked?next():check()}
+document.addEventListener('keydown',e=>{if(!cur||e.target.tagName==='SELECT')return;
+ if(e.target.id==='ans'){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();check()}return}
+ if(e.target.tagName==='TEXTAREA')return;
+ if(cur.q.t==='recall'&&cur.revealed&&!cur.checked){if(/^[1-4]$/.test(e.key))check(+e.key);else if(e.key==='Escape')home();return} // Enter/Space activate the focused rating button
+ if(e.key==='Enter'){e.preventDefault();cur.checked?next():cur.q.t==='recall'?(cur.revealed||(cur.revealed=true,quiz())):check()}
  else if(cur.q.t==='mcq'&&!cur.checked&&/^[1-4]$/.test(e.key)&&+e.key<=cur.q.o.length){cur.sel=+e.key-1;quiz()}
  else if(e.key==='Escape')home()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncContent();if(!ses)home()}});

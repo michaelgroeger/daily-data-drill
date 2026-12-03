@@ -154,6 +154,19 @@
    "source_url": "https://docs.databricks.com/aws/en/delta/merge",
    "source_title": "Databricks docs: Upsert and deduplicate with MERGE",
    "verified_at": "2026-12-03"
+  },
+  {
+   "id": "rec10",
+   "domain": "time-series",
+   "unit": "ts_proc",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "Explain how you would make a daily event-time aggregation robust against late data.",
+   "answer": "Make the job idempotent and rebuild a lookback window of recent days, overwriting those partitions or using MERGE, instead of only appending the newest day.",
+   "x": "Late events are expected in event-time processing. State how long the lookback is and what happens to events that arrive even later.",
+   "source_url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+   "source_title": "Apache Flink docs: Lateness",
+   "verified_at": "2026-12-03"
   }
  ]
 }

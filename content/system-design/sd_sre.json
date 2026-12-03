@@ -99,6 +99,19 @@
    "source_url": "https://sre.google/sre-book/availability-table/",
    "source_title": "Google SRE book: Availability table",
    "verified_at": "2026-12-03"
+  },
+  {
+   "id": "rec5",
+   "domain": "system-design",
+   "unit": "sd_sre",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "Explain what an error budget is and how a team uses it.",
+   "answer": "It is the amount of unreliability the SLO allows in a period. While budget remains, the team keeps releasing; when it is used up, releases are halted or slowed and effort moves to reliability.",
+   "x": "It turns the tension between speed and reliability into a shared number, which is useful in planning conversations between product and operations.",
+   "source_url": "https://sre.google/sre-book/embracing-risk/",
+   "source_title": "Google SRE book: Embracing Risk (error budgets)",
+   "verified_at": "2026-12-03"
   }
  ]
 }

@@ -170,6 +170,19 @@
    ],
    "x": "A fixed threshold is either too low during the daily peak (false alarms) or too high at night (missed incidents). Compare each value with a seasonal baseline, such as the same hour over previous weeks, or with a rolling median and a band around it, and alert on the deviation.",
    "draft": true
+  },
+  {
+   "id": "rec9",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "Explain why you cannot average per-minute p99 latencies into an hourly p99, and what to store instead.",
+   "answer": "Quantiles cannot be aggregated: the average of percentiles is not the percentile of all requests, and quiet minutes get the same weight as busy ones. Store histograms or mergeable sketches and compute the quantile after merging.",
+   "x": "This is a common dashboard mistake; the fix has to happen when data is recorded, not at query time.",
+   "source_url": "https://prometheus.io/docs/practices/histograms/",
+   "source_title": "Prometheus docs: Histograms and summaries",
+   "verified_at": "2026-12-03"
   }
  ]
 }

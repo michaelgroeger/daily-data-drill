@@ -91,6 +91,32 @@
    "source_url": "https://microservices.io/patterns/data/transactional-outbox.html",
    "source_title": "microservices.io: Pattern: Transactional outbox",
    "verified_at": "2026-12-03"
+  },
+  {
+   "id": "rec4",
+   "domain": "system-design",
+   "unit": "sd_msg",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "Describe the problem the transactional outbox pattern solves and how.",
+   "answer": "Writing to the database and publishing to a broker cannot be atomic, so a crash between them leaves them inconsistent. The service writes the message to an outbox table in the same local transaction, and a relay publishes it afterwards.",
+   "x": "Mention both the dual-write problem and the relay (log tailing or polling). Consumers should still be idempotent, because the relay can deliver a message more than once.",
+   "source_url": "https://microservices.io/patterns/data/transactional-outbox.html",
+   "source_title": "microservices.io: Pattern: Transactional outbox",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "rec12",
+   "domain": "system-design",
+   "unit": "sd_msg",
+   "format": "recall",
+   "difficulty": 3,
+   "q": "Explain how Kafka's idempotent producer prevents duplicates when it retries.",
+   "answer": "The broker gives each producer an ID, and every message carries a sequence number. The broker uses these to drop a resent message that it has already written.",
+   "x": "It removes duplicates from producer retries into the log; consumers that write to external systems still need their own idempotence.",
+   "source_url": "https://kafka.apache.org/41/design/design/",
+   "source_title": "Apache Kafka docs: Message delivery semantics (idempotent producer)",
+   "verified_at": "2026-12-03"
   }
  ]
 }

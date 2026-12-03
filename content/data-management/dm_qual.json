@@ -138,6 +138,19 @@
    ],
    "x": "Rules on the rows that exist cannot see rows that are missing. A freshness check (compare the newest load or event time with the expected schedule) and a volume check (row count against the usual range) cover timeliness and completeness at dataset level.",
    "draft": true
+  },
+  {
+   "id": "rec7",
+   "domain": "data-management",
+   "unit": "dm_qual",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "A report is cleansed every night but the same errors return. Explain what you would do instead.",
+   "answer": "Find the root cause where the data is created and fix it there, for example with validation in the source application or reference data. Keep the downstream check as a monitor.",
+   "x": "Root cause remediation is a guiding principle of data quality management: correcting errors alone treats the symptom.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (2017), ch. 13 Data Quality, guiding principles",
+   "verified_at": "2026-12-03"
   }
  ]
 }

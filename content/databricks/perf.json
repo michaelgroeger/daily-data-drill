@@ -194,6 +194,19 @@
    "source_url": "https://docs.databricks.com/aws/en/tables/tune-file-size",
    "source_title": "Databricks docs: Configure Delta Lake to control data file size",
    "verified_at": "2026-12-02"
+  },
+  {
+   "id": "rec8",
+   "domain": "databricks",
+   "unit": "perf",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "Explain when you would use liquid clustering instead of partitioning a Delta table.",
+   "answer": "Liquid clustering replaces partitioning and ZORDER, handles high-cardinality keys, and lets you change keys without rewriting existing data. Partitioning only suits very large tables with low-cardinality partition columns.",
+   "x": "Naming the change-keys-without-rewrite property and the high-cardinality case shows the practical difference.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/clustering",
+   "source_title": "Databricks docs: Use liquid clustering",
+   "verified_at": "2026-12-02"
   }
  ]
 }
