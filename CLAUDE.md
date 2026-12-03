@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude working in this repository. **This repository is public:** no personal data, no secrets, no copyrighted material.
+Guidance for Claude working in this repository.
 
 ## What this is
 
