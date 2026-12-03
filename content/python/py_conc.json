@@ -26,7 +26,7 @@
    "unit": "py_conc",
    "format": "mcq",
    "difficulty": 1,
-   "q": "You must parse 10,000 files with a CPU-heavy pure-Python function on an 8-core machine (default build). Best tool?",
+   "q": "On an 8-core machine with the standard (GIL) Python build, you must run a CPU-heavy function written in pure Python over 10,000 files. Which tool uses the cores?",
    "o": [
     "concurrent.futures.ProcessPoolExecutor",
     "ThreadPoolExecutor with 8 threads",
@@ -98,7 +98,7 @@
    "unit": "py_conc",
    "format": "mcq",
    "difficulty": 3,
-   "q": "With asyncio.gather(a(), b(), c()) and the default return_exceptions=False, a() raises. What happens to b() and c()?",
+   "q": "a(), b() and c() are coroutines you run together with asyncio.gather(a(), b(), c()), keeping the default return_exceptions=False. a() raises an exception while b() and c() are still running. What happens to b() and c()?",
    "o": [
     "The exception propagates to the awaiter, but b() and c() are not cancelled and keep running",
     "b() and c() are cancelled",

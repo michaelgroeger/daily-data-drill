@@ -81,7 +81,7 @@
    "unit": "pg_part",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Fastest way to remove one month of old data from a monthly partitioned table?",
+   "q": "A table is partitioned by month and you must remove all data of the oldest month while the application keeps running. Which approach is fastest and leaves no cleanup work behind?",
    "o": [
     "DETACH (CONCURRENTLY) and DROP that partition",
     "DELETE … WHERE created_at < …",

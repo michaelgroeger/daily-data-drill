@@ -106,7 +106,7 @@
    "unit": "pg_ops",
    "format": "mcq",
    "difficulty": 2,
-   "q": "PostgreSQL 18 deprecated md5 password authentication. What should you use?",
+   "q": "You are setting up password authentication on a PostgreSQL 18 server, which has deprecated md5. Which method should you use?",
    "o": [
     "SCRAM (scram-sha-256)",
     "trust",

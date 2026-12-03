@@ -27,7 +27,7 @@
    "unit": "arch",
    "format": "mcq",
    "difficulty": 1,
-   "q": "What best describes a lakehouse?",
+   "q": "A colleague asks what makes something a \"lakehouse\" rather than just a data lake or a data warehouse. Which description fits?",
    "o": [
     "Open file formats on low-cost object storage, plus transactions, governance and warehouse-grade SQL performance",
     "A data warehouse that also stores files",
@@ -45,7 +45,7 @@
    "unit": "arch",
    "format": "mcq",
    "difficulty": 1,
-   "q": "In which layer should deduplication, type casting and joining to reference data usually happen?",
+   "q": "Your raw ingestion tables contain duplicate records, text-typed numbers and codes that need joining to reference data. In which medallion layer should that cleaning normally happen?",
    "o": [
     "Silver",
     "Bronze",
@@ -133,7 +133,7 @@
    "unit": "arch",
    "format": "mcq",
    "difficulty": 1,
-   "q": "Which compute fits a nightly production job best on cost?",
+   "q": "A production pipeline runs once every night for about an hour and nobody uses it interactively. You want to keep cost low. Which compute should run it?",
    "o": [
     "Job compute (or serverless jobs) that starts for the run and terminates afterwards",
     "A shared all-purpose cluster that stays on",
@@ -151,7 +151,7 @@
    "unit": "arch",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A daily job inserts into a silver table and sometimes gets re-run after failures, creating duplicates. Best fix?",
+   "q": "A daily job appends new rows into a silver table with INSERT. After a failure it is sometimes re-run for the same day, and the table then holds duplicates. Which change fixes this properly?",
    "o": [
     "Make it idempotent: MERGE on a business key (or replace a well-defined partition/range) instead of plain INSERT",
     "Add a CHECK constraint for uniqueness",

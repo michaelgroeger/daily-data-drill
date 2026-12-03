@@ -29,7 +29,7 @@
    "unit": "pg_sem",
    "format": "mcq",
    "difficulty": 2,
-   "q": "b.a_id contains one NULL. What does this query return?",
+   "q": "Table a has a column id. Table b has a column a_id that refers to a.id, and one row of b has a_id = NULL. What does this query return?",
    "code": "SELECT * FROM a\nWHERE a.id NOT IN (SELECT a_id FROM b);",
    "o": [
     "No rows at all",

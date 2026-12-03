@@ -85,27 +85,43 @@ test('keyboard: Enter on the level card dismisses it', async ({ page }) => {
   await expect(page.locator('.done .big')).toHaveText('5/5');
 });
 
-test('vibration and sound follow the settings', async ({ page }) => {
+test('vibration and sound are off until chosen in Settings', async ({ page }) => {
   await page.addInitScript(() => {
     window.buzzed = []; window.tones = 0;
     navigator.vibrate = p => { window.buzzed.push(p); return true; };
     const Real = window.AudioContext;
     window.AudioContext = class extends Real { createOscillator() { window.tones++; return super.createOscillator(); } };
   });
+  await seed(page, { prefs: { haptics: true } }); // the old default-on value no longer counts
   await open(page, ['m1', 'o1', 'a1']);
   await page.locator('[data-act=daily]').first().click();
   await answer(page, true);
-  expect(await page.evaluate(() => [window.buzzed, window.tones])).toEqual([[10], 0]); // vibrate on by default, sound off
+  expect(await page.evaluate(() => [window.buzzed, window.tones])).toEqual([[], 0]);
   await page.locator('[data-act=quit]').click();
   await page.locator('[data-act=settings]').click();
-  await page.locator('#pHaptics').uncheck();
+  await page.locator('#pHaptics').check();
   await page.locator('#pSound').check();
   await page.keyboard.press('Escape');
-  const before = await page.evaluate(() => window.buzzed.length);
   await page.locator('[data-act=quick]').click();
-  await answer(page, true);
-  expect(await page.evaluate(() => window.buzzed.length)).toBe(before);
-  expect(await page.evaluate(() => window.tones)).toBeGreaterThan(1);
+  const before = await page.evaluate(() => window.buzzed.length);
+  await answer(page, false);
+  expect(await page.evaluate(() => window.buzzed.slice(-1))).toEqual([25]);
+  expect(await page.evaluate(() => window.buzzed.length)).toBe(before + 1);
+});
+
+test('the card does not move: no shake on a miss, no replayed slide-in on taps', async ({ page }) => {
+  await open(page, ['m1', 'o1', 'a1']);
+  await page.locator('[data-act=daily]').first().click();
+  const card = page.locator('.qc');
+  const anim = () => card.evaluate(e => getComputedStyle(e).animationName);
+  expect(await anim()).toBe('enter'); // a new question slides in once
+  const tap = page.locator('button[data-act=sel], button[data-act=pick]').first();
+  if (await tap.count()) { await tap.click(); expect(await anim()).toBe('none'); }
+  else { await page.locator('select[data-act=mat]').first().selectOption({ index: 1 }); }
+  await page.locator('[data-act=quit]').click();
+  await page.locator('[data-act=daily]').first().click();
+  await answer(page, false);
+  expect(await anim()).toBe('none');
 });
 
 test('reduced motion: no confetti and no animations', async ({ page }) => {

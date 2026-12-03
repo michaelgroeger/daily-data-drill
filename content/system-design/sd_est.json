@@ -8,7 +8,7 @@
    "id": "sd31",
    "format": "mcq",
    "difficulty": 1,
-   "q": "In the common latency table, about how many times slower is an HDD seek (10 ms) than a main memory reference (100 ns)?",
+   "q": "In the well-known table of latency numbers, a main memory reference takes about 100 ns and a seek on a spinning disk (HDD) about 10 ms. About how many times slower is the disk seek?",
    "o": [
     "About 100,000 times",
     "About 100 times",

@@ -37,6 +37,8 @@ for (const f of contentFiles()) {
     if (q.domain !== domain || q.unit !== unit) err(w, `domain/unit (${q.domain}/${q.unit}) differ from the file (${domain}/${unit})`);
     if (q.x.length < 60) err(w, `explanation x is ${q.x.length} chars, needs at least 60`);
     if (!/[?:.]$/.test(q.q.trim())) err(w, 'question q must end with ?, : or .');
+    // A question states the situation and asks a full question; no trailing fragments such as "Best fix?" or "Use:".
+    if (/(^|[.?!]\s+)(Best|Fix|Use|Where|Fastest|Most|This is an?|It is)\b[^.?!]{0,30}[?:]$/.test(q.q.trim())) err(w, 'question ends in a fragment (e.g. "Best fix?"): describe the situation and ask a full question');
     if (q.format === 'mcq') {
       const norm = q.o.map(s => s.trim().toLowerCase());
       if (new Set(norm).size !== norm.length) err(w, 'duplicate mcq options');

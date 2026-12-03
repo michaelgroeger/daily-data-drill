@@ -88,7 +88,7 @@
    "id": "sd5",
    "format": "mcq",
    "difficulty": 3,
-   "q": "How does AWS describe choosing a timeout for a call to another service?",
+   "q": "Your service calls another service and you must choose the timeout for that call. Which method does the AWS Builders' Library describe?",
    "o": [
     "Pick an acceptable false-timeout rate (such as 0.1 %) and use the matching latency percentile of the downstream service (p99.9)",
     "Use the median latency so slow requests are cut off quickly",

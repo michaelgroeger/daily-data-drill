@@ -13,6 +13,13 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Changed
+- 64 questions reworded so they describe a situation and ask a full question, and define the symbols, tables and columns they use (for example the `T` in the generic-function question, and R, W and N in the quorum questions). Ids and correct answers are unchanged, so progress carries over.
+- Vibration is now off unless you switch it on, and is a single short pulse. The content check rejects questions that end in fragments such as "Best fix?".
+
+### Fixed
+- The question card no longer shakes after a wrong answer, and no longer replays its slide-in on every tap.
+
 ## [0.7.0] - 2026-12-03
 
 ### Added

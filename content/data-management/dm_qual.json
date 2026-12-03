@@ -92,7 +92,7 @@
    "unit": "dm_qual",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A nightly job cleans wrong country codes in the warehouse. The same errors come back every day. What does good practice say?",
+   "q": "A nightly job corrects wrong country codes in the warehouse, and the same errors come back every day from the source application. What should the team do?",
    "o": [
     "Fix the root cause where the data is created, and keep the downstream check as a monitor",
     "Run the cleansing job more often",

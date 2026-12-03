@@ -62,7 +62,7 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 2,
-   "q": "An account balance fact can be summed across accounts but not across days. It is:",
+   "q": "A fact table stores each account's balance at the end of every day. Adding balances across accounts on one day makes sense, but adding one account's balances across days does not. What kind of fact is the balance?",
    "o": [
     "Semi-additive",
     "Fully additive",
@@ -164,13 +164,13 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Which SQL gives a running total of amount per customer?",
+   "q": "For a table of orders with customer_id, order_ts and amount, what does this window expression compute for each row?",
    "code": "SUM(amount) OVER (\n  PARTITION BY customer_id\n  ORDER BY order_ts\n  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
    "o": [
-    "The window shown above",
-    "SUM(amount) GROUP BY customer_id, order_ts",
-    "SUM(amount) OVER (ORDER BY customer_id)",
-    "CUMSUM(amount) PARTITION BY customer_id"
+    "The running total of that customer's amounts, from their first order up to this one",
+    "The total of all that customer's orders, the same on every one of their rows",
+    "A running total across all customers together, ordered by time",
+    "The sum of this order and the one immediately before it"
    ],
    "x": "PARTITION BY restarts the window per customer, ORDER BY sets the sequence, and the frame from UNBOUNDED PRECEDING to CURRENT ROW makes the sum cumulative. ROWS counts physical rows, so rows with equal order values are not added together before the running total moves on.",
    "source_url": "https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-window-functions",
@@ -183,7 +183,7 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 2,
-   "q": "You need distinct users per day over billions of events, and about 2 % error is fine. Use:",
+   "q": "A dashboard needs the number of distinct users per day over billions of events. Exact counting is too slow, and an error of about 2 % is acceptable. What should you use?",
    "o": [
     "approx_count_distinct (HyperLogLog++) with relativeSD set to about 0.02",
     "COUNT(DISTINCT user_id) with more shuffle partitions",
@@ -225,7 +225,7 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A table records which students attended which classes, with no numeric measures. It is a:",
+   "q": "A fact table records which student attended which class on which date. It has keys only and no numeric measures. What is this kind of table called?",
    "o": [
     "Factless fact table",
     "Junk dimension",
@@ -261,7 +261,7 @@
    "unit": "olap",
    "format": "mcq",
    "difficulty": 1,
-   "q": "An orders fact has order_date, ship_date and delivery_date, all joined to one date dimension. This is a:",
+   "q": "An orders fact table has three date columns, order_date, ship_date and delivery_date, and all three join to the same date dimension. What is that dimension called in this use?",
    "o": [
     "Role-playing dimension",
     "Junk dimension",

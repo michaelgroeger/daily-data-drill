@@ -62,7 +62,7 @@
    "unit": "ts_store",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Sensors report different sets of metrics, and new metrics appear over time. Which table layout copes best?",
+   "q": "You collect readings from many kinds of sensors. Each kind reports different metrics, and new metrics keep appearing. Which table layout copes with this without schema changes?",
    "o": [
     "Long: one row per timestamp, series and metric name with the value, so a new metric is just new rows",
     "Wide: one column per metric",
@@ -80,7 +80,7 @@
    "unit": "ts_store",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Raw one-second readings are only needed for recent troubleshooting, but trends are analysed over years. What is the usual storage design?",
+   "q": "Sensors send a reading every second. Engineers need the raw values only for troubleshooting recent days, but managers analyse trends over several years. How would you design storage?",
    "o": [
     "Keep raw data for a short retention period and maintain downsampled rollups for long-term history",
     "Keep all raw data forever and sample it at query time",

@@ -8,7 +8,7 @@
    "unit": "py_new",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Why does pl.scan_parquet(...).filter(...).select(...).collect() in Polars often beat the eager equivalent?",
+   "q": "You filter a large Parquet file and keep a few columns with Polars (imported as pl). Why does the lazy version, pl.scan_parquet(...).filter(...).select(...).collect(), often beat reading the whole file first?",
    "o": [
     "The lazy query is optimized as a whole: filters and column selection are pushed down into the Parquet scan",
     "Lazy mode uses more threads",

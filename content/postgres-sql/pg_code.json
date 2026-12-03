@@ -8,7 +8,7 @@
    "unit": "pg_code",
    "format": "mcq",
    "difficulty": 1,
-   "q": "orders holds (customer, amount): (a, 10), (a, 20), (b, 5). What does this query return?",
+   "q": "Table orders has columns customer and amount with rows (a, 10), (a, 20) and (b, 5). What does this query return?",
    "code": "SELECT customer, SUM(amount)\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) > 10;",
    "o": [
     "One row: a, 30",
@@ -27,7 +27,7 @@
    "unit": "pg_code",
    "format": "mcq",
    "difficulty": 2,
-   "q": "events holds (id, user_id, ts): (1, u1, 10), (2, u1, 20), (3, u2, 5). Which ids does this return?",
+   "q": "Table events has columns id, user_id and ts with rows (1, u1, 10), (2, u1, 20) and (3, u2, 5). Which ids does this query return?",
    "code": "WITH r AS (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY user_id ORDER BY ts DESC) AS rn\n  FROM events)\nSELECT id FROM r WHERE rn = 1;",
    "o": [
     "2 and 3",
@@ -46,7 +46,7 @@
    "unit": "pg_code",
    "format": "mcq",
    "difficulty": 2,
-   "q": "t holds (d, v): (1, 100), (2, 130), (3, 120). What does the second column return, in order of d?",
+   "q": "Table t has columns d (day) and v (value) with rows (1, 100), (2, 130) and (3, 120). In order of d, what values does the column delta have?",
    "code": "SELECT d, v - LAG(v) OVER (ORDER BY d) AS delta\nFROM t;",
    "o": [
     "NULL, 30, -10",
@@ -65,7 +65,7 @@
    "unit": "pg_code",
    "format": "mcq",
    "difficulty": 2,
-   "q": "customers: a and b. orders: two orders, both for a. What does this return?",
+   "q": "Table customers has two customers named a and b. Table orders has two orders, both belonging to customer a. What does this query return?",
    "code": "SELECT c.name, COUNT(o.id)\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.name;",
    "o": [
     "a 2, b 0",
@@ -103,7 +103,7 @@
    "unit": "pg_code",
    "format": "mcq",
    "difficulty": 3,
-   "q": "hits holds ts = 0, 10, 20, 100, 110, 200 (seconds). A new session starts after a gap of more than 30. Which session_id does the row with ts = 110 get?",
+   "q": "Table hits has a column ts, a time in seconds, with the values 0, 10, 20, 100, 110 and 200. A new session starts when the gap to the previous hit is more than 30 seconds. Which session_id does the query give the row with ts = 110?",
    "code": "WITH x AS (\n  SELECT ts, CASE WHEN ts - LAG(ts) OVER (ORDER BY ts) > 30\n                  THEN 1 ELSE 0 END AS is_new\n  FROM hits)\nSELECT ts, SUM(is_new) OVER (ORDER BY ts) AS session_id\nFROM x;",
    "o": [
     "1",
@@ -159,7 +159,7 @@
    "unit": "pg_code",
    "format": "mcq",
    "difficulty": 2,
-   "q": "scores: group A has 90, 90, 80, 70; group B has 70. How many rows does a \"top 2 per group\" filter keep with DENSE_RANK() <= 2?",
+   "q": "Table scores has columns grp and score. Group A has the scores 90, 90, 80 and 70; group B has the single score 70. How many rows does this query count when it keeps the top 2 ranks per group?",
    "code": "SELECT COUNT(*) FROM (\n  SELECT DENSE_RANK() OVER (\n    PARTITION BY grp ORDER BY score DESC) AS r\n  FROM scores) s\nWHERE r <= 2;",
    "o": [
     "4",
@@ -273,7 +273,7 @@
    "unit": "pg_code",
    "format": "out",
    "difficulty": 1,
-   "q": "t holds v = 10, NULL, 20. Type the value this returns.",
+   "q": "Table t has one column v with three rows: 10, NULL and 20. Type the number this query returns.",
    "code": "SELECT COUNT(v) FROM t;",
    "a": [
     "2"
@@ -289,7 +289,7 @@
    "unit": "pg_code",
    "format": "out",
    "difficulty": 2,
-   "q": "t holds v = 10, NULL, 20. Type the average this returns.",
+   "q": "Table t has one column v with three rows: 10, NULL and 20. Type the average this query returns.",
    "code": "SELECT AVG(v) FROM t;",
    "a": [
     "15",
@@ -306,7 +306,7 @@
    "unit": "pg_code",
    "format": "out",
    "difficulty": 2,
-   "q": "t holds v = 10, NULL, 20. Type the count this returns.",
+   "q": "Table t has one column v with three rows: 10, NULL and 20. Type the count this query returns.",
    "code": "SELECT COUNT(*) FROM t\nWHERE v <> 10;",
    "a": [
     "1"
@@ -322,7 +322,7 @@
    "unit": "pg_code",
    "format": "out",
    "difficulty": 3,
-   "q": "s holds (d, v): (1, 5), (1, 5), (2, 1). Type the value of running for the first row in d order.",
+   "q": "Table s has columns d (day) and v (value) with rows (1, 5), (1, 5) and (2, 1). Type the value the column running has in the first result row.",
    "code": "SELECT SUM(v) OVER (ORDER BY d) AS running\nFROM s ORDER BY d;",
    "a": [
     "10"
@@ -338,7 +338,7 @@
    "unit": "pg_code",
    "format": "out",
    "difficulty": 1,
-   "q": "t holds v = 10, NULL, 20. Type the value this returns.",
+   "q": "Table t has one column v with three rows: 10, NULL and 20. Type the value this query returns.",
    "code": "SELECT COALESCE(SUM(v), 0)\nFROM t WHERE v > 100;",
    "a": [
     "0"
