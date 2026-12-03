@@ -1,0 +1,165 @@
+{
+ "domain": "time-series",
+ "unit": "ts_ana",
+ "questions": [
+  {
+   "id": "ts18",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which window frame gives a moving average over the current row and the 6 rows before it?",
+   "code": "AVG(value) OVER (ORDER BY day ____)",
+   "o": [
+    "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW",
+    "ROWS BETWEEN CURRENT ROW AND 6 FOLLOWING",
+    "RANGE UNBOUNDED PRECEDING",
+    "PARTITION BY 7"
+   ],
+   "x": "ROWS counts physical rows, so this is a 7-row average. It equals a 7-day average only if there is exactly one row per day; with missing days it silently reaches further back in time.",
+   "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html",
+   "source_title": "PostgreSQL docs: Window function calls (frame clause)",
+   "draft": true
+  },
+  {
+   "id": "ts19",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Daily data has missing days. Which frame gives a true 7-day moving average in PostgreSQL?",
+   "o": [
+    "RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW",
+    "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW",
+    "ROWS BETWEEN 7 PRECEDING AND CURRENT ROW",
+    "GROUPS BETWEEN 6 PRECEDING AND CURRENT ROW"
+   ],
+   "x": "RANGE with an offset (PostgreSQL 11 and later) defines the frame by the value of the ORDER BY column, so it covers the last 7 calendar days however many rows exist. ROWS would count 7 rows and reach back further when days are missing.",
+   "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html",
+   "source_title": "PostgreSQL docs: Window function calls (RANGE with offset)",
+   "draft": true
+  },
+  {
+   "id": "ts20",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match each component of a time series decomposition to its meaning.",
+   "p": [
+    [
+     "Trend",
+     "The long-term direction of the series"
+    ],
+    [
+     "Seasonality",
+     "A pattern that repeats with a fixed period, such as daily or weekly"
+    ],
+    [
+     "Residual",
+     "What remains after removing trend and seasonality"
+    ]
+   ],
+   "x": "Separating the components is the first step of most analyses: compare like with like (the same weekday or month), detect anomalies in the residual rather than the raw values, and forecast trend and seasonality separately.",
+   "draft": true
+  },
+  {
+   "id": "ts21",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How should you split a time series into training and test data for a forecasting model?",
+   "o": [
+    "Chronologically: train on the past, test on the following period, ideally with rolling-origin backtesting",
+    "Randomly shuffle the rows and take 20 % as test data",
+    "Use every second row for testing",
+    "Test on the oldest data, train on the newest"
+   ],
+   "x": "A random split lets the model train on points that lie after the ones it is tested on (look-ahead leakage), so the score is too optimistic. Split by time, and for a robust estimate repeat it with a rolling origin: train up to t, test on the next period, move t forward.",
+   "draft": true
+  },
+  {
+   "id": "ts22",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "You stored the p99 latency per minute. Can you get the hourly p99 by averaging the 60 values?",
+   "o": [
+    "No: percentiles cannot be averaged; store histograms or mergeable sketches and compute the percentile after merging",
+    "Yes, the average of percentiles is exact",
+    "Yes, if you use the median of the 60 values instead",
+    "No, but taking the maximum of the 60 values is exact"
+   ],
+   "x": "Percentiles are not additive: the average of percentiles is not the percentile of the combined data, and minutes with little traffic get the same weight as busy ones. Store mergeable summaries instead, such as histograms with fixed buckets or sketches (t-digest, DDSketch), and compute the percentile after merging.",
+   "draft": true
+  },
+  {
+   "id": "ts23",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A request counter only ever increases, but restarts reset it to 0. How do you compute requests per second?",
+   "o": [
+    "Difference consecutive samples, treat a decrease as a reset, and divide by the elapsed time",
+    "Divide the current counter value by the uptime of the monitoring system",
+    "Average the counter values",
+    "Take the maximum value per hour"
+   ],
+   "x": "A counter's absolute value means little; its increase does. Take the difference between consecutive samples, treat a drop as a reset (the new value is the increase since the restart), and divide by the elapsed time. That is what Prometheus's rate() does. Gauges, by contrast, are read as they are.",
+   "source_url": "https://prometheus.io/docs/concepts/metric_types/",
+   "source_title": "Prometheus docs: Metric types",
+   "draft": true
+  },
+  {
+   "id": "ts24",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A sensor value is missing for some timestamps. When is carrying the last value forward (LOCF) the right fill?",
+   "o": [
+    "For state-like signals that hold until changed, such as a setpoint or a status",
+    "For event counts per interval",
+    "Always; it is the only correct method",
+    "For any signal, as long as the gap is under a day"
+   ],
+   "x": "The fill must match what the signal means. States and setpoints hold until they change, so the last value is the truth. Smooth physical measurements are better interpolated. Events and counts must not be filled at all: a missing bucket means zero or unknown, and inventing values corrupts sums.",
+   "draft": true
+  },
+  {
+   "id": "ts25",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "A sensor reports only on change: 20 °C at 10:00 and 30 °C at 10:50. What is the correct average temperature for 10:00 to 11:00?",
+   "o": [
+    "About 21.7 °C (time-weighted)",
+    "25 °C (mean of the two samples)",
+    "20 °C (the first value)",
+    "30 °C (the last value)"
+   ],
+   "x": "With irregular samples, a plain average of the points (25 °C) weights each report equally, although 20 °C held for 50 minutes and 30 °C for only 10. The time-weighted average is (20 x 50 + 30 x 10) / 60, about 21.7 °C. Compute the duration of each value with LEAD and weight by it.",
+   "draft": true
+  },
+  {
+   "id": "ts26",
+   "domain": "time-series",
+   "unit": "ts_ana",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A CPU metric has a strong daily pattern. Why does a fixed alert threshold work poorly, and what is better?",
+   "o": [
+    "It ignores the expected pattern; compare with a seasonal baseline or rolling statistics instead",
+    "Thresholds cannot be evaluated on time series",
+    "CPU metrics are always noisy, so alerting is impossible",
+    "A higher fixed threshold always fixes it"
+   ],
+   "x": "A fixed threshold is either too low during the daily peak (false alarms) or too high at night (missed incidents). Compare each value with a seasonal baseline, such as the same hour over previous weeks, or with a rolling median and a band around it, and alert on the deviation.",
+   "draft": true
+  }
+ ]
+}

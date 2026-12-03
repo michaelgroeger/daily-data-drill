@@ -1,0 +1,175 @@
+{
+ "domain": "data-management",
+ "unit": "dm_gov",
+ "questions": [
+  {
+   "id": "dm1",
+   "domain": "data-management",
+   "unit": "dm_gov",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "In the DAMA Wheel, which knowledge area sits in the centre?",
+   "o": [
+    "Data Governance",
+    "Data Quality",
+    "Metadata",
+    "Data Architecture"
+   ],
+   "x": "Data governance is drawn in the centre of the wheel because it provides direction and oversight for the ten other knowledge areas. It is not a peer discipline that can be staffed and then left alone.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm2",
+   "domain": "data-management",
+   "unit": "dm_gov",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "How many knowledge areas does the DAMA-DMBOK2 framework define?",
+   "o": [
+    "11",
+    "7",
+    "9",
+    "14"
+   ],
+   "x": "The eleven are: Data Governance, Data Architecture, Data Modeling & Design, Data Storage & Operations, Data Security, Data Integration & Interoperability, Document & Content Management, Reference & Master Data, Data Warehousing & Business Intelligence, Metadata, and Data Quality.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm3",
+   "domain": "data-management",
+   "unit": "dm_gov",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which of these is NOT one of the DMBOK2 knowledge areas on the DAMA Wheel?",
+   "o": [
+    "Data Science",
+    "Document & Content Management",
+    "Reference & Master Data",
+    "Data Integration & Interoperability"
+   ],
+   "x": "Big data and data science has its own chapter in DMBOK2, but it is not one of the eleven knowledge areas on the wheel. The other three are, and they are the ones people most often forget.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm4",
+   "domain": "data-management",
+   "unit": "dm_gov",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How does DMBOK distinguish data governance from data management?",
+   "o": [
+    "Governance sets direction, decision rights and oversight; management executes the work under that oversight",
+    "Governance is the tooling (catalog, lineage); management is the people",
+    "Governance covers only security and privacy; management covers everything else",
+    "They are two names for the same thing"
+   ],
+   "x": "Governance is the exercise of authority and control (planning, monitoring, enforcement) over the management of data assets: it decides who may decide and checks that it happens. Data management is the execution: building, operating and maintaining data and the systems around it. Governance is therefore not an IT project or a tool.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm5",
+   "domain": "data-management",
+   "unit": "dm_gov",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match each data governance role to its responsibility.",
+   "p": [
+    [
+     "Data owner",
+     "Accountable for a data domain: approves definitions, access and quality targets"
+    ],
+    [
+     "Data steward",
+     "Day-to-day care for definitions, quality rules and issue resolution"
+    ],
+    [
+     "Data custodian",
+     "Technical role that operates the systems and implements the controls"
+    ],
+    [
+     "Data governance council",
+     "Cross-functional body that sets policy and resolves escalations"
+    ]
+   ],
+   "x": "Accountability stays with the business: owners decide, stewards do the day-to-day work on definitions and quality, custodians run the technology. A common failure is to make IT the owner of data it only hosts.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm6",
+   "domain": "data-management",
+   "unit": "dm_gov",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Order the levels of a CMM-style data management maturity model from lowest to highest.",
+   "it": [
+    "Initial (ad hoc)",
+    "Repeatable",
+    "Defined",
+    "Managed (measured)",
+    "Optimized"
+   ],
+   "x": "DMBOK's maturity assessment follows the Capability Maturity Model: from ad hoc heroics, through repeatable and then organisation-wide defined processes, to measured (managed) and continuously improving (optimized) ones. Use it to set a target per knowledge area; not every area needs level 5.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm7",
+   "domain": "data-management",
+   "unit": "dm_gov",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Each team has documented its own pipeline standards and follows them reliably, but the standards differ between teams. Which maturity level is the organisation still missing?",
+   "o": [
+    "Level 3, Defined: common processes and standards across the organisation",
+    "Level 1, Initial: nothing is repeatable yet",
+    "Level 5, Optimized: continuous improvement is the only thing left",
+    "Level 2, Repeatable: teams still depend on individual heroics"
+   ],
+   "x": "Team-level discipline is level 2 (repeatable). Level 3 (defined) means the processes are standardised and owned across the organisation. Jumping to metrics and optimisation (levels 4 and 5) before that gives numbers that cannot be compared between teams.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm8",
+   "domain": "data-management",
+   "unit": "dm_gov",
+   "format": "mat",
+   "difficulty": 1,
+   "q": "Match each governance document type to what it contains.",
+   "p": [
+    [
+     "Policy",
+     "A short statement of intent and rules: what must be achieved and why"
+    ],
+    [
+     "Standard",
+     "A specific, mandatory and checkable requirement, such as a naming or encryption rule"
+    ],
+    [
+     "Procedure",
+     "The step-by-step way to carry out a task"
+    ],
+    [
+     "Guideline",
+     "A recommended practice that is not mandatory"
+    ]
+   ],
+   "x": "Policies say what must be true and why, standards make that testable, procedures say how to do it, and guidelines are optional advice. If a rule cannot be checked, it is probably a policy still waiting for its standard.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  }
+ ]
+}

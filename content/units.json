@@ -71,6 +71,10 @@
     "pg_ops": {
      "title": "WAL, replication & ops",
      "card": ""
+    },
+    "pg_code": {
+     "title": "SQL coding tasks",
+     "card": ""
     }
    }
   },
@@ -108,6 +112,10 @@
     "py_new": {
      "title": "Data stack & new releases",
      "card": ""
+    },
+    "py_code": {
+     "title": "Python coding tasks",
+     "card": ""
     }
    }
   },
@@ -144,6 +152,44 @@
     },
     "sd_plat": {
      "title": "Data-platform design",
+     "card": ""
+    }
+   }
+  },
+  "data-management": {
+   "title": "Data management (DAMA)",
+   "units": {
+    "dm_gov": {
+     "title": "Governance & the DMBOK framework",
+     "card": ""
+    },
+    "dm_qual": {
+     "title": "Data quality",
+     "card": ""
+    },
+    "dm_meta": {
+     "title": "Metadata, architecture & modeling",
+     "card": ""
+    },
+    "dm_ops": {
+     "title": "Master data, security & lifecycle",
+     "card": ""
+    }
+   }
+  },
+  "time-series": {
+   "title": "Time series engineering",
+   "units": {
+    "ts_store": {
+     "title": "Storing time series",
+     "card": ""
+    },
+    "ts_proc": {
+     "title": "Processing & pipelines",
+     "card": ""
+    },
+    "ts_ana": {
+     "title": "Analysing time series",
      "card": ""
     }
    }

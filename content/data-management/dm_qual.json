@@ -1,0 +1,143 @@
+{
+ "domain": "data-management",
+ "unit": "dm_qual",
+ "questions": [
+  {
+   "id": "dm9",
+   "domain": "data-management",
+   "unit": "dm_qual",
+   "format": "mat",
+   "difficulty": 1,
+   "q": "Match each data quality dimension to its meaning.",
+   "p": [
+    [
+     "Completeness",
+     "Required values and records are present"
+    ],
+    [
+     "Uniqueness",
+     "No real-world entity is recorded more than once"
+    ],
+    [
+     "Timeliness",
+     "Data is available and current when it is needed"
+    ],
+    [
+     "Validity",
+     "Values conform to the defined format, type, range or domain"
+    ]
+   ],
+   "x": "Dimensions make quality measurable: you write rules per dimension and track the pass rate. Accuracy (does it match the real world?) and consistency (does it agree across datasets?) are two more that are commonly used.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm10",
+   "domain": "data-management",
+   "unit": "dm_qual",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A customer's postcode has the right format and exists, but the customer does not live there. Which quality dimension is violated?",
+   "o": [
+    "Accuracy",
+    "Validity",
+    "Completeness",
+    "Uniqueness"
+   ],
+   "x": "Validity only says a value follows the rules; accuracy says it describes reality. Validity is cheap to test automatically, accuracy usually needs a trusted reference source or a check with the real world, which is why it is measured far less often.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm11",
+   "domain": "data-management",
+   "unit": "dm_qual",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is data profiling?",
+   "o": [
+    "Analysing data to discover its actual structure, content and quality, such as null rates, value distributions and patterns",
+    "Assigning an owner to each dataset",
+    "Encrypting sensitive columns",
+    "Tuning queries with EXPLAIN"
+   ],
+   "x": "Profiling is the first assessment step: null rates, distinct counts, min/max, patterns, and key and relationship candidates. It tells you what the data really looks like before you agree rules and thresholds with the business.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm12",
+   "domain": "data-management",
+   "unit": "dm_qual",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which improvement cycle does DMBOK use for data quality management?",
+   "o": [
+    "Plan, Do, Check, Act",
+    "Extract, Transform, Load",
+    "Define, Build, Run",
+    "Bronze, Silver, Gold"
+   ],
+   "x": "The Shewhart/Deming cycle: plan (assess and prioritise issues), do (fix root causes), check (measure against the requirements), act (standardise or start again). The point is that quality is a continuous process, not a one-off cleansing project.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm13",
+   "domain": "data-management",
+   "unit": "dm_qual",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A nightly job cleans wrong country codes in the warehouse. The same errors come back every day. What does good practice say?",
+   "o": [
+    "Fix the root cause where the data is created, and keep the downstream check as a monitor",
+    "Run the cleansing job more often",
+    "Hide the affected rows from reports",
+    "Add more cleansing rules in the BI tool"
+   ],
+   "x": "Cleansing downstream treats the symptom and has to be repeated forever. Root-cause remediation at the point of entry (validation in the source application, a reference data list, training) prevents the error, and is cheaper the earlier it happens. Keep the downstream check as a monitor.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm14",
+   "domain": "data-management",
+   "unit": "dm_qual",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Put these data quality programme activities in the order DMBOK describes them.",
+   "it": [
+    "Identify critical data and the business rules it must meet",
+    "Perform an initial data quality assessment (profiling)",
+    "Identify and prioritise the improvements",
+    "Remediate root causes",
+    "Run ongoing monitoring and data quality operations"
+   ],
+   "x": "You cannot prioritise without knowing what matters (critical data and rules) and how bad it is (assessment). Operations and monitoring come last so that the fixes stay fixed.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm15",
+   "domain": "data-management",
+   "unit": "dm_qual",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Null-rate and uniqueness checks pass on a table, yet the dashboard is wrong because yesterday's load never arrived. Which check was missing?",
+   "o": [
+    "A freshness (timeliness) check on the newest load or event time, ideally with a row-count check",
+    "A stricter NOT NULL constraint",
+    "A primary key on the table",
+    "A column-level encryption check"
+   ],
+   "x": "Rules on the rows that exist cannot see rows that are missing. A freshness check (compare the newest load or event time with the expected schedule) and a volume check (row count against the usual range) cover timeliness and completeness at dataset level.",
+   "draft": true
+  }
+ ]
+}

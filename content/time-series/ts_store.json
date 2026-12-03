@@ -1,0 +1,170 @@
+{
+ "domain": "time-series",
+ "unit": "ts_store",
+ "questions": [
+  {
+   "id": "ts1",
+   "domain": "time-series",
+   "unit": "ts_store",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Why are large time series tables in PostgreSQL usually range-partitioned by time?",
+   "o": [
+    "Time-range queries skip whole partitions, and retention becomes a cheap DROP of old partitions",
+    "Partitioning removes the need for indexes",
+    "Partitioning compresses the data",
+    "Only partitioned tables can store timestamps"
+   ],
+   "x": "Queries that filter on time only touch the matching partitions (partition pruning), and old data is removed by dropping a partition instead of a huge DELETE that leaves dead rows for vacuum. Choose a partition size that keeps the number of partitions moderate.",
+   "source_url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
+   "source_title": "PostgreSQL docs: Table partitioning",
+   "draft": true
+  },
+  {
+   "id": "ts2",
+   "domain": "time-series",
+   "unit": "ts_store",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Why does a BRIN index suit an append-only table ordered by timestamp?",
+   "o": [
+    "It keeps only a min/max summary per block range, which is tiny and effective when values follow the physical order",
+    "It stores every timestamp in a sorted tree",
+    "It enforces uniqueness of timestamps",
+    "It keeps the newest rows in memory"
+   ],
+   "x": "BRIN stores only a summary (such as min and max) per range of table blocks, so it is tiny compared with a B-tree. It works when the column's values correlate with the physical row order, as with data appended in time order; after heavy updates or out-of-order backfills it loses its value.",
+   "source_url": "https://www.postgresql.org/docs/current/brin.html",
+   "source_title": "PostgreSQL docs: BRIN indexes",
+   "draft": true
+  },
+  {
+   "id": "ts3",
+   "domain": "time-series",
+   "unit": "ts_store",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does PostgreSQL's timestamptz (timestamp with time zone) actually store?",
+   "o": [
+    "A UTC instant; the original time zone is not stored and output is converted to the session time zone",
+    "The local time plus the zone name",
+    "The local time plus the UTC offset",
+    "Text exactly as it was entered"
+   ],
+   "x": "The value is converted to UTC on input and converted to the session's TimeZone setting on output; the original zone is not kept. Store instants as timestamptz, and store the zone name in a separate column if you need to know the local time where the event happened.",
+   "source_url": "https://www.postgresql.org/docs/current/datatype-datetime.html",
+   "source_title": "PostgreSQL docs: Date/time types",
+   "draft": true
+  },
+  {
+   "id": "ts4",
+   "domain": "time-series",
+   "unit": "ts_store",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Sensors report different sets of metrics, and new metrics appear over time. Which table layout copes best?",
+   "o": [
+    "Narrow (long): one row per timestamp, series and metric",
+    "Wide: one column per metric",
+    "One table per sensor",
+    "One JSON document per day"
+   ],
+   "x": "A narrow layout (timestamp, series id, metric name, value) accepts new metrics without schema changes and stores nothing for metrics a sensor does not send. A wide layout with one column per metric is more compact and faster when the set of metrics is fixed and they are read together.",
+   "draft": true
+  },
+  {
+   "id": "ts5",
+   "domain": "time-series",
+   "unit": "ts_store",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Raw one-second readings are only needed for recent troubleshooting, but trends are analysed over years. What is the usual storage design?",
+   "o": [
+    "Keep raw data for a short retention period and maintain downsampled rollups for long-term history",
+    "Keep all raw data forever and sample it at query time",
+    "Keep only daily averages from the start",
+    "Delete data older than one week without rollups"
+   ],
+   "x": "Downsampling keeps storage and query cost bounded: recent data at full resolution, older data only as rollups (for example per minute and per hour, with count, sum, min and max so that averages can be recomputed). The rollups should be built incrementally and idempotently.",
+   "draft": true
+  },
+  {
+   "id": "ts6",
+   "domain": "time-series",
+   "unit": "ts_store",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match each time attribute of an event to its meaning.",
+   "p": [
+    [
+     "Event time",
+     "When it happened at the source"
+    ],
+    [
+     "Ingestion time",
+     "When it arrived in the platform"
+    ],
+    [
+     "Processing time",
+     "When a pipeline step handled it"
+    ]
+   ],
+   "x": "Analytics should bucket by event time, but ingestion and processing time are what you need for debugging, late-data handling and incremental loads (\"give me everything that arrived since the last run\"). Store event time and ingestion time on every row.",
+   "draft": true
+  },
+  {
+   "id": "ts7",
+   "domain": "time-series",
+   "unit": "ts_store",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "On Databricks, a 5 TB telemetry table is queried by device_id and by time range. Which layout fits?",
+   "o": [
+    "Liquid clustering on device_id and the event timestamp",
+    "Partition by device_id",
+    "Partition by event timestamp to the second",
+    "No layout; rely on caching"
+   ],
+   "x": "Liquid clustering handles high-cardinality keys such as device_id and can be changed later without rewriting the table. Partitioning by device would create millions of small files, and partitioning by a fine-grained timestamp does the same.",
+   "source_url": "https://docs.databricks.com/aws/en/tables/clustering",
+   "source_title": "Databricks docs: Use liquid clustering",
+   "draft": true
+  },
+  {
+   "id": "ts8",
+   "domain": "time-series",
+   "unit": "ts_store",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Which compression scheme did Facebook's Gorilla paper introduce for time series, now used by many time series databases?",
+   "o": [
+    "Delta-of-delta encoding for timestamps and XOR encoding for floating-point values",
+    "Run-length encoding of the metric names only",
+    "Storing every point as JSON with gzip",
+    "Huffman coding of each timestamp string"
+   ],
+   "x": "Consecutive timestamps usually differ by a constant interval, so the difference of differences is mostly zero and takes one bit. Neighbouring float values share most bits, so XOR-ing them leaves few significant bits to store. Both rely on points of one series being stored together in time order.",
+   "source_url": "https://www.vldb.org/pvldb/vol8/p1816-teller.pdf",
+   "source_title": "Pelkonen et al.: Gorilla: A Fast, Scalable, In-Memory Time Series Database (VLDB 2015)",
+   "draft": true
+  },
+  {
+   "id": "ts9",
+   "domain": "time-series",
+   "unit": "ts_store",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "In label-based time series databases such as Prometheus, why is a label like user_id dangerous?",
+   "o": [
+    "Each distinct label value creates a new series, so an unbounded label explodes memory and index size",
+    "Labels may only contain numbers",
+    "Labels are stored unencrypted",
+    "Queries cannot filter on labels"
+   ],
+   "x": "Every unique combination of label values is its own series with its own index entries and memory. A label with unbounded values multiplies the number of series (high cardinality) and can exhaust memory. Keep labels to bounded dimensions and put identifiers in logs or traces.",
+   "source_url": "https://prometheus.io/docs/practices/naming/",
+   "source_title": "Prometheus docs: Metric and label naming",
+   "draft": true
+  }
+ ]
+}

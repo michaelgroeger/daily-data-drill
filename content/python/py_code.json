@@ -1,0 +1,320 @@
+{
+ "domain": "python",
+ "unit": "py_code",
+ "questions": [
+  {
+   "id": "pyc1",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does this print?",
+   "code": "from collections import Counter\nprint(Counter(\"mississippi\").most_common(2))",
+   "o": [
+    "[('i', 4), ('s', 4)]",
+    "[('s', 4), ('i', 4)]",
+    "{'i': 4, 's': 4}",
+    "[('m', 1), ('i', 4)]"
+   ],
+   "x": "Counter counts hashable items; most_common(n) returns (item, count) pairs, highest first. Items with equal counts keep the order in which they were first seen, so i comes before s.",
+   "source_url": "https://docs.python.org/3/library/collections.html",
+   "source_title": "Python docs: collections.Counter",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc2",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does this print?",
+   "code": "xs = [0, 1, 2, 3, 4, 5]\nprint(xs[1:5:2], xs[::-1][:2])",
+   "o": [
+    "[1, 3] [5, 4]",
+    "[1, 3, 5] [5, 4]",
+    "[1, 2, 3, 4] [0, 1]",
+    "[2, 4] [4, 5]"
+   ],
+   "x": "A slice is start:stop:step with stop excluded, so 1:5:2 picks indexes 1 and 3. A step of -1 reverses the list; the first two items of the reversed list are 5 and 4.",
+   "source_url": "https://docs.python.org/3/tutorial/introduction.html",
+   "source_title": "Python tutorial: Lists and slicing",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc3",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "fs = [lambda: i for i in range(3)]\nprint([f() for f in fs])",
+   "o": [
+    "[2, 2, 2]",
+    "[0, 1, 2]",
+    "[0, 0, 0]",
+    "[3, 3, 3]"
+   ],
+   "x": "Closures look up variables when they are called, not when they are defined. All three lambdas share the same i, which is 2 after the loop. Bind the value at definition time with a default argument: lambda i=i: i.",
+   "source_url": "https://docs.python.org/3/faq/programming.html",
+   "source_title": "Python docs: Programming FAQ",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc4",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "from itertools import groupby\ndata = [\"a\", \"b\", \"a\"]\nprint([(k, len(list(g))) for k, g in groupby(data)])",
+   "o": [
+    "[('a', 1), ('b', 1), ('a', 1)]",
+    "[('a', 2), ('b', 1)]",
+    "[('a', 1), ('b', 1)]",
+    "[('b', 1), ('a', 2)]"
+   ],
+   "x": "itertools.groupby only groups consecutive equal keys, like uniq in a shell. Sort by the key first if you want one group per key, or use a dict or Counter.",
+   "source_url": "https://docs.python.org/3/library/itertools.html",
+   "source_title": "Python docs: itertools.groupby",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc5",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "from collections import defaultdict\nd = defaultdict(list)\nfor w in [\"apple\", \"banana\", \"avocado\"]:\n    d[w[0]].append(w)\nprint(dict(d))",
+   "o": [
+    "{'a': ['apple', 'avocado'], 'b': ['banana']}",
+    "{'a': ['avocado'], 'b': ['banana']}",
+    "KeyError: 'a'",
+    "{'apple': 'a', 'banana': 'b', 'avocado': 'a'}"
+   ],
+   "x": "defaultdict(list) creates an empty list the first time a key is used, so grouping needs no existence check. A plain dict would raise KeyError on the first append.",
+   "source_url": "https://docs.python.org/3/library/collections.html",
+   "source_title": "Python docs: collections.defaultdict",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc6",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "rows = [(\"b\", 2), (\"a\", 2), (\"c\", 1)]\nprint(sorted(rows, key=lambda r: r[1]))",
+   "o": [
+    "[('c', 1), ('b', 2), ('a', 2)]",
+    "[('c', 1), ('a', 2), ('b', 2)]",
+    "[('a', 2), ('b', 2), ('c', 1)]",
+    "[('b', 2), ('a', 2), ('c', 1)]"
+   ],
+   "x": "Python's sort is stable: items with equal keys keep their original order, so b stays before a. To sort by several keys, pass a tuple key or sort in several passes, the last key first.",
+   "source_url": "https://docs.python.org/3/howto/sorting.html",
+   "source_title": "Python docs: Sorting techniques",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc7",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "from itertools import batched\nprint(list(batched(range(7), 3)))",
+   "o": [
+    "[(0, 1, 2), (3, 4, 5), (6,)]",
+    "[(0, 1, 2), (3, 4, 5)]",
+    "[[0, 1, 2], [3, 4, 5], [6]]",
+    "[(0, 1, 2), (3, 4, 5), (6, None, None)]"
+   ],
+   "x": "itertools.batched (Python 3.12 and later) yields tuples of up to n items lazily; the last batch may be shorter. It is the standard way to send rows to an API or database in chunks.",
+   "source_url": "https://docs.python.org/3/library/itertools.html",
+   "source_title": "Python docs: itertools.batched",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc8",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does this print?",
+   "code": "print(dict(zip(\"abc\", range(2))))",
+   "o": [
+    "{'a': 0, 'b': 1}",
+    "{'a': 0, 'b': 1, 'c': None}",
+    "ValueError",
+    "{'a': 0, 'b': 1, 'c': 2}"
+   ],
+   "x": "zip stops at the shortest input and silently drops the rest. Pass strict=True to get a ValueError when the lengths differ, which is what you want when pairing column names with values.",
+   "source_url": "https://docs.python.org/3/builtins/functions.html",
+   "source_title": "Python docs: Built-in functions (zip)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc9",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "What does this print?",
+   "code": "from datetime import datetime, timedelta, timezone\nfrom zoneinfo import ZoneInfo\nt = datetime(2026, 3, 28, 12, tzinfo=ZoneInfo(\"Europe/Berlin\"))\nu = t + timedelta(days=1)\nwall = (u - t).total_seconds() / 3600\nreal = (u.astimezone(timezone.utc) - t.astimezone(timezone.utc)).total_seconds() / 3600\nprint(wall, real)",
+   "o": [
+    "24.0 23.0",
+    "24.0 24.0",
+    "23.0 23.0",
+    "23.0 24.0"
+   ],
+   "x": "Clocks in Berlin go forward on 29 March 2026. Adding a timedelta to an aware datetime is wall-clock arithmetic: the result is 12:00 the next day. Subtracting two datetimes that share the same tzinfo also ignores the zone and gives 24 hours, although only 23 hours passed. Convert to UTC before measuring elapsed time.",
+   "source_url": "https://docs.python.org/3/library/datetime.html",
+   "source_title": "Python docs: datetime (aware arithmetic)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc10",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "from collections import deque\nw, out = deque(maxlen=3), []\nfor x in [1, 2, 3, 4, 5]:\n    w.append(x)\n    out.append(sum(w) / len(w))\nprint(out)",
+   "o": [
+    "[1.0, 1.5, 2.0, 3.0, 4.0]",
+    "[2.0, 3.0, 4.0]",
+    "[1.0, 2.0, 3.0, 4.0, 5.0]",
+    "[1.0, 1.5, 2.0, 2.5, 3.0]"
+   ],
+   "x": "deque(maxlen=3) drops the oldest item automatically when a fourth is appended, which makes it a sliding window. The first two averages cover fewer than three values, exactly like a SQL frame at the start of a partition.",
+   "source_url": "https://docs.python.org/3/library/collections.html",
+   "source_title": "Python docs: collections.deque",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc11",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "g = [[0] * 2] * 2\ng[0][0] = 1\nprint(g)",
+   "o": [
+    "[[1, 0], [1, 0]]",
+    "[[1, 0], [0, 0]]",
+    "[[1, 1], [1, 1]]",
+    "[[1, 0]]"
+   ],
+   "x": "Multiplying a list copies references, not objects: both rows are the same inner list. Build a grid with a comprehension instead: [[0] * 2 for _ in range(2)].",
+   "source_url": "https://docs.python.org/3/faq/programming.html",
+   "source_title": "Python docs: Programming FAQ",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc12",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "def f():\n    try:\n        return 1\n    finally:\n        print(\"cleanup\", end=\" \")\n\nprint(f())",
+   "o": [
+    "cleanup 1",
+    "1 cleanup",
+    "1",
+    "cleanup None"
+   ],
+   "x": "finally always runs, even when the try block returns: the return value is computed, the finally block runs, then the function returns. That is why cleanup belongs in finally or in a with block.",
+   "source_url": "https://docs.python.org/3/reference/compound_stmts.html",
+   "source_title": "Python reference: The try statement",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc13",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "import heapq\nprint(list(heapq.merge([1, 4, 7], [2, 5], [3])))",
+   "o": [
+    "[1, 2, 3, 4, 5, 7]",
+    "[1, 4, 7, 2, 5, 3]",
+    "[1, 2, 3]",
+    "[7, 5, 4, 3, 2, 1]"
+   ],
+   "x": "heapq.merge lazily merges inputs that are already sorted, holding only one item per input in memory. It is the tool for combining sorted files or time-ordered streams that do not fit in memory.",
+   "source_url": "https://docs.python.org/3/library/heapq.html",
+   "source_title": "Python docs: heapq.merge",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc14",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What does this print?",
+   "code": "from datetime import datetime\nts = datetime(2026, 1, 1, 10, 37, 42)\nprint(ts.replace(minute=ts.minute - ts.minute % 15, second=0))",
+   "o": [
+    "2026-01-01 10:30:00",
+    "2026-01-01 10:45:00",
+    "2026-01-01 10:37:00",
+    "2026-01-01 10:00:00"
+   ],
+   "x": "Subtracting the remainder of the minute divided by 15 floors the timestamp to its 15-minute bucket, the same as date_bin in SQL. replace returns a new object because datetimes are immutable.",
+   "source_url": "https://docs.python.org/3/library/datetime.html",
+   "source_title": "Python docs: datetime.replace",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc15",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Write a function that sums the amount column of a large CSV file without loading it into memory: put the lines in order (csv is already imported).",
+   "it": [
+    "def total(path):",
+    "    with open(path, newline=\"\") as f:",
+    "        rows = csv.DictReader(f)",
+    "        return sum(float(r[\"amount\"]) for r in rows)"
+   ],
+   "x": "The file object and DictReader are both lazy, and the generator expression feeds sum one row at a time, so memory stays flat however large the file is. The with block closes the file even if a row fails to parse.",
+   "source_url": "https://docs.python.org/3/library/csv.html",
+   "source_title": "Python docs: csv.DictReader",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyc16",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match each task to the standard-library tool built for it.",
+   "p": [
+    [
+     "Count how often each item occurs",
+     "collections.Counter"
+    ],
+    [
+     "Keep the last n items of a stream",
+     "collections.deque(maxlen=n)"
+    ],
+    [
+     "Merge several sorted iterables lazily",
+     "heapq.merge"
+    ],
+    [
+     "Find the insert position in a sorted list",
+     "bisect.bisect_left"
+    ]
+   ],
+   "x": "Knowing these four saves most hand-written loops in data code: counting, sliding windows, merging sorted streams and searching sorted data. bisect only works on sorted input.",
+   "source_url": "https://docs.python.org/3/library/collections.html",
+   "source_title": "Python docs: collections",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}

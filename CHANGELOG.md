@@ -13,6 +13,14 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- Data management (DAMA) deck: 30 questions on the DMBOK framework and governance roles, data quality, metadata, architecture and modeling, and master data, security and lifecycle. Written for an engineering-manager view; marked `draft` until checked against DMBOK2.
+- Time series engineering deck: 26 questions on storing (partitioning, BRIN, layouts, retention, compression), processing (windows, late data, gap filling, as-of joins, time zones, idempotent ingestion) and analysing (moving averages, percentiles, counters, time-weighted averages, backtesting). Marked `draft` until each source is checked.
+- SQL coding tasks (14) and Python coding tasks (16): read-the-query and what-does-this-print questions plus put-the-lines-in-order tasks. Every result was produced by running the code (Python 3.14; SQLite for standard SQL).
+
+### Changed
+- Reviewed all existing questions and answers for correctness. One explanation was outdated and is fixed: `py42` now reflects that Spark 4.2 moves plain Python UDF data in Arrow batches by default.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
