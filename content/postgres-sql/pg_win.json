@@ -8,7 +8,7 @@
    "unit": "pg_win",
    "format": "mcq",
    "difficulty": 3,
-   "q": "Rows: (2026-01-01, 10), (2026-01-01, 5), (2026-01-02, 1). What does this return per row?",
+   "q": "Table t has columns d (date) and x with rows (2026-01-01, 10), (2026-01-01, 5) and (2026-01-02, 1). What values does the column running have for the three rows?",
    "code": "SELECT d, x,\n  SUM(x) OVER (ORDER BY d) AS running\nFROM t;",
    "o": [
     "15, 15, 16",
@@ -64,7 +64,7 @@
    "unit": "pg_win",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Which PostgreSQL query returns the latest order per customer most concisely?",
+   "q": "In PostgreSQL you need the most recent order of every customer from a table orders(customer_id, created_at, ...). Which query does that most concisely?",
    "o": [
     "SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC",
     "SELECT DISTINCT customer_id, MAX(*) FROM orders",

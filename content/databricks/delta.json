@@ -98,7 +98,7 @@
    "unit": "delta",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A MERGE fails with \"multiple source rows matched and attempted to modify the same target row\". Best fix?",
+   "q": "A nightly MERGE into a customer table fails because several rows in the incoming batch match the same target row (the batch holds several updates for one customer). What should you do?",
    "o": [
     "Deduplicate the source on the merge key (for example keep the latest row per key) before MERGE",
     "Add WHEN NOT MATCHED BY SOURCE",
@@ -171,7 +171,7 @@
    "unit": "delta",
    "format": "mcq",
    "difficulty": 1,
-   "q": "A bad job overwrote a table an hour ago. Fastest way to roll the table back?",
+   "q": "An hour ago a faulty job overwrote a Delta table with wrong data. The previous version is still available. What is the quickest way to bring the table back?",
    "o": [
     "RESTORE TABLE t TO VERSION AS OF <previous version>",
     "VACUUM t RETAIN 1 HOURS",

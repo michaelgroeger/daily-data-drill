@@ -152,7 +152,7 @@
    "unit": "fmt",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Apache Hudi was originally built mainly for:",
+   "q": "Apache Hudi is one of several table formats for data lakes. Which problem was it originally built mainly to solve?",
    "o": [
     "Fast upserts and incremental pulls on data lakes (at Uber)",
     "Machine learning model serving",

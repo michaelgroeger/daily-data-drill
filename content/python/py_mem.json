@@ -62,7 +62,7 @@
    "unit": "py_mem",
    "format": "mcq",
    "difficulty": 1,
-   "q": "Most efficient way to build one string from 1 million pieces?",
+   "q": "You have 1 million small strings that must become one long string. Which way is efficient?",
    "o": [
     "\"\".join(pieces)",
     "s += piece in a loop",

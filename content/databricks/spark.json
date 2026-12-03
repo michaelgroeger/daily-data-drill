@@ -80,7 +80,7 @@
    "unit": "spark",
    "format": "mcq",
    "difficulty": 2,
-   "q": "One task in a join stage runs 40 minutes while the other 199 finish in 30 seconds. Most likely cause?",
+   "q": "In a join, 199 tasks of a stage finish in about 30 seconds each, but one task runs for 40 minutes. What is the most likely cause?",
    "o": [
     "Data skew: one join key holds a huge share of the rows",
     "Too many executors",
@@ -153,7 +153,7 @@
    "unit": "spark",
    "format": "mcq",
    "difficulty": 1,
-   "q": "df.collect() on a 300 GB DataFrame crashes. Where?",
+   "q": "A notebook calls df.collect() on a 300 GB DataFrame and crashes with an out-of-memory error. Which part of the cluster ran out of memory?",
    "o": [
     "On the driver, which runs out of memory",
     "On the executors, which run out of disk",
@@ -171,7 +171,7 @@
    "unit": "spark",
    "format": "mcq",
    "difficulty": 1,
-   "q": "You need to cut 2,000 partitions down to 50 before writing, with as little data movement as possible. Use:",
+   "q": "After heavy filtering a DataFrame has 2,000 mostly empty partitions. Before writing it you want about 50 partitions while moving as little data as possible. Which call do you use?",
    "o": [
     "coalesce(50)",
     "repartition(50)",

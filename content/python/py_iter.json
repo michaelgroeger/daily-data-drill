@@ -63,7 +63,7 @@
    "unit": "py_iter",
    "format": "mcq",
    "difficulty": 2,
-   "q": "What does yield from sub() do inside a generator?",
+   "q": "Inside a generator you write yield from sub(), where sub() is another generator. What does that line do?",
    "o": [
     "Delegates to sub: yields each of its values (and passes send/throw through) until it is exhausted",
     "Yields the generator object sub once",
@@ -81,7 +81,7 @@
    "unit": "py_iter",
    "format": "mcq",
    "difficulty": 1,
-   "q": "How do you take the first 10 items of an infinite generator lazily?",
+   "q": "gen is a generator that never stops producing values. You want only its first 10 items, without trying to consume the rest. How do you do it?",
    "o": [
     "itertools.islice(gen, 10)",
     "gen[:10]",

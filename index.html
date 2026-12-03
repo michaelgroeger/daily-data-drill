@@ -138,10 +138,9 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 .pop{animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(.96);opacity:.4}100%{transform:none;opacity:1}}
 @keyframes enter{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
-@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @keyframes glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 @keyframes rise{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
-.qc.enter{animation:enter .2s ease}.qc.miss{animation:shake .25s ease}
+.qc.enter{animation:enter .2s ease}
 .qc.good .opt.right,.qc.good .ans,.qc.good .mrow.right{animation:glow .5s ease}
 .fb .xp{display:inline-block;animation:rise .4s ease}
 .qc.boss{border:2px solid var(--gold);border-radius:16px;padding:10px 12px}.chip.bosschip{color:var(--ink);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 25%,var(--bg))}
@@ -171,7 +170,7 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.7.0',build:'d82d49b8'};//@stamp
+const APP={version:'0.7.0',build:'fb1b0d76'};//@stamp
 const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -188,7 +187,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
    Mirror: localStorage[KEY], written synchronously on every save. On load the copy with the higher `rev` wins,
    so a failure of either store cannot lose progress. Schema 1 = old localStorage-only shape (migrated on first load). */
 const SCHEMA=2,SNAPS=7,BACKUP_DAYS=14;
-const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null,goal:5,freeze:{have:0,used:[]},prefs:{hideStreak:false,badge:false,haptics:true,sound:false,conf:true},bests:{combo:0,typedMs:0},next:null,cal:[],ach:{},wager:null,stat:{typedRun:0,comebacks:0,boss:0,cleared:[],dom:{}},added:null});
+const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null,goal:5,freeze:{have:0,used:[]},prefs:{hideStreak:false,badge:false,vibrate:false,sound:false,conf:true},bests:{combo:0,typedMs:0},next:null,cal:[],ach:{},wager:null,stat:{typedRun:0,comebacks:0,boss:0,cleared:[],dom:{}},added:null});
 function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);o.freeze=Object.assign(fresh().freeze,x.freeze);o.prefs=Object.assign(fresh().prefs,x.prefs);o.bests=Object.assign(fresh().bests,x.bests);o.stat=Object.assign(fresh().stat,x.stat);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
 const DB={db:null,ok:false,
  open(){return new Promise(res=>{try{const r=indexedDB.open('lakedrill',2);
@@ -405,7 +404,7 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
   <label class="sw"><input type="checkbox" id="pConf" ${S.prefs.conf?'checked':''}> <span>Ask how sure I am</span></label>
   <label class="sw"><input type="checkbox" id="pHide" ${S.prefs.hideStreak?'checked':''}> <span>Hide the streak</span></label>
   <label class="sw"><input type="checkbox" id="pBadge" ${S.prefs.badge?'checked':''} ${'setAppBadge' in navigator?'':'disabled'}> <span>Show due cards on the app icon${'setAppBadge' in navigator?'':' (not supported here)'}</span></label>
-  <label class="sw"><input type="checkbox" id="pHaptics" ${S.prefs.haptics?'checked':''}> <span>Vibrate on answers (not available on iPhone)</span></label>
+  <label class="sw"><input type="checkbox" id="pHaptics" ${S.prefs.vibrate?'checked':''}> <span>Vibrate on answers (not available on iPhone)</span></label>
   <label class="sw"><input type="checkbox" id="pSound" ${S.prefs.sound?'checked':''}> <span>Sounds</span></label>
   <p>The icon number updates while the app is open or when you return to it. iPhone also needs notification permission; no notifications are sent.</p>
   <h3 class="sub2">Achievements · ${ACH.filter(a=>S.ach[a[0]]).length} of ${ACH.length}</h3>
@@ -469,7 +468,7 @@ function markBackup(){S.lastBackup=today();save();checkAch()}
 
 /* ---------- feel ---------- */
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const buzz=p=>{if(S.prefs.haptics&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const buzz=p=>{if(S.prefs.vibrate&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 let audio=null;
 function chime(notes){if(!S.prefs.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume();
  notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.08;o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.13)})}catch(e){}}
@@ -529,10 +528,11 @@ function quiz(){const c=cur,q=c.q,n=ses.ids.length;
  app.innerHTML=`<div class="wrap">
   <div class="qtop"><button class="x" data-act="quit" aria-label="Back to home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
    <div class="bar" aria-label="Progress ${ses.i+1} of ${n}"><i style="width:${(ses.i+(c.checked?1:0))/n*100}%"></i></div><span class="combo${ses.combo>=8?' f3':ses.combo>=5?' f2':ses.combo>=3?' f1':''}">${ses.combo>1?(ses.combo>=3?'🔥':'')+'×'+ses.combo:''}</span></div>
-  <article class="qc${ses.boss===q.id?' boss':''}${c.checked?(c.ok?' good':' miss'):''}${c.checked?'':' enter'}">${ses.boss===q.id?'<span class="chip bosschip">Boss question · bonus XP</span> ':''}<span class="chip">${esc(TOP[q.tp])}</span> <span class="chip">${c.isNew?'New':'Review'}</span>${c.comeback?' <span class="chip back">Comeback · double XP</span>':''}<span class="dots">${lvDots(q.lv||1)} · ${ses.i+1}/${n}</span>
+  <article class="qc${ses.boss===q.id?' boss':''}${c.checked?(c.ok?' good':' miss'):''}${c.drawn?'':' enter'}">${ses.boss===q.id?'<span class="chip bosschip">Boss question · bonus XP</span> ':''}<span class="chip">${esc(TOP[q.tp])}</span> <span class="chip">${c.isNew?'New':'Review'}</span>${c.comeback?' <span class="chip back">Comeback · double XP</span>':''}<span class="dots">${lvDots(q.lv||1)} · ${ses.i+1}/${n}</span>
    ${c.note&&!c.checked?`<details class="mynote"><summary>You left a note on this one</summary><p>${esc(c.note)}</p></details>`:''}
    <h3>${esc(q.q)}</h3>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${body}</article>
   <div class="act${c.checked?' fbk':''}">${act}</div></div>`;
+ c.drawn=true;
 }
 function check(r,conf){const c=cur,q=c.q;if(c.checked||!ready()||(q.t==='recall'&&!(c.revealed&&r)))return;
  if(q.t==='mcq')c.ok=c.perm[c.sel]===0;
@@ -548,7 +548,8 @@ function check(r,conf){const c=cur,q=c.q;if(c.checked||!ready()||(q.t==='recall'
  const ms=Math.round(performance.now()-c.t0);
  if(c.ok&&q.t==='out'&&ms>0&&(!S.bests.typedMs||ms<S.bests.typedMs))S.bests={...S.bests,typedMs:ms};
  if(ses.max>S.bests.combo)S.bests={...S.bests,combo:ses.max};
- buzz(c.ok?10:[20,40,20]);if(c.ok)chime([880]);
+ buzz(c.ok?10:25); // one short pulse, never a pattern
+ if(c.ok)chime([880]);
  ses.xp+=c.gain;S.xp+=c.gain;stat({dom:{...S.stat.dom,[domOf(q.tp)]:today()}});
  if(q.t==='recall')stat({recall:true});
  if(q.t==='out')stat({typedRun:c.ok?S.stat.typedRun+1:0,typedOk:S.stat.typedOk||c.ok});
@@ -617,7 +618,7 @@ app.addEventListener('input',e=>{
  if(e.target.id==='note'&&cur){const c=card(cur.q.id);if(c){const v=e.target.value.slice(0,200);if(v.trim())c.note=v;else delete c.note;save()}return}
  if(e.target.id!=='ans'||!cur)return;cur.text=e.target.value;setChecks()});
 app.addEventListener('change',e=>{
-  if(e.target.id==='pHaptics'){S.prefs={...S.prefs,haptics:e.target.checked};save();buzz(10);return}
+  if(e.target.id==='pHaptics'){S.prefs={...S.prefs,vibrate:e.target.checked};save();buzz(10);return}
  if(e.target.id==='pSound'){S.prefs={...S.prefs,sound:e.target.checked};save();chime([880]);return}
  if(e.target.id==='pConf'){S.prefs={...S.prefs,conf:e.target.checked};save();return}
  if(e.target.id==='pHide'){S.prefs={...S.prefs,hideStreak:e.target.checked};save();home();return}

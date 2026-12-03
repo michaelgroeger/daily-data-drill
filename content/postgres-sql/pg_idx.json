@@ -38,7 +38,7 @@
    "unit": "pg_idx",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Queries filter WHERE customer_id = $1 AND created_at >= $2. Which index serves them best?",
+   "q": "A service often runs a query that filters WHERE customer_id = $1 AND created_at >= $2 ($1 and $2 are query parameters). Which single index serves this query best?",
    "o": [
     "(customer_id, created_at)",
     "(created_at, customer_id)",
@@ -92,7 +92,7 @@
    "unit": "pg_idx",
    "format": "mcq",
    "difficulty": 1,
-   "q": "Queries use WHERE lower(email) = lower($1). An index on email is not used. Fix?",
+   "q": "Users log in by e-mail, and the query uses WHERE lower(email) = lower($1) to ignore case. There is a normal index on email, but the query does not use it. What should you do?",
    "o": [
     "Create an expression index on (lower(email))",
     "Add a partial index WHERE email IS NOT NULL",
@@ -110,7 +110,7 @@
    "unit": "pg_idx",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A tickets table has 50 M rows, but queries only look at the 20 k rows with status = 'open'. Best index?",
+   "q": "A tickets table has 50 million rows, but the application only ever queries the roughly 20,000 rows with status = 'open', usually sorted by created_at. Which index fits this situation?",
    "o": [
     "A partial index: CREATE INDEX … ON tickets (created_at) WHERE status = 'open'",
     "A BRIN index on status",

@@ -26,14 +26,14 @@
    "unit": "py_type",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Which is the Python 3.12+ syntax for a generic function?",
+   "q": "You need a function that returns the first element of a list and keeps the element type: given a list of int it returns an int, given a list of str a str. T is a placeholder you choose for \"the element type\". Which definition declares it using the Python 3.12+ syntax?",
    "o": [
     "def first[T](xs: list[T]) -> T: …",
     "def first<T>(xs: list<T>) -> T: …",
-    "T = TypeVar(\"T\") is the only way",
-    "def first(xs: list[T]) -> T with T undefined"
+    "def first(xs: list[T]) -> T: …   (without declaring T anywhere)",
+    "def first(T, xs: list) -> T: …"
    ],
-   "x": "PEP 695 added type parameter lists for functions and classes and the type statement for aliases. TypeVar still works for older versions.",
+   "x": "PEP 695 lets you declare the type parameter in square brackets after the function name: [T] introduces T, which then appears in the parameter and return types. Without that declaration (or a TypeVar(\"T\") in older versions) the name T does not exist. Angle brackets are not Python syntax.",
    "source_url": "https://docs.python.org/3/reference/compound_stmts.html#type-params",
    "source_title": "Python reference: Type parameter lists",
    "verified_at": "2026-12-03"
@@ -98,7 +98,7 @@
    "unit": "py_type",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Best way to type JSON-like dicts with known keys, such as {\"id\": 1, \"name\": \"x\"}?",
+   "q": "Your code passes around JSON-like dictionaries with known keys, such as {\"id\": 1, \"name\": \"x\"}. You want the type checker to verify the keys and value types while the object stays a plain dict. What do you use?",
    "o": [
     "typing.TypedDict",
     "dict[str, Any]",

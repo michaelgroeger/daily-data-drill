@@ -8,7 +8,7 @@
    "unit": "py_deco",
    "format": "mcq",
    "difficulty": 1,
-   "q": "What is @timer above def load(): … equivalent to?",
+   "q": "What is the decorator syntax in this code equivalent to?",
    "o": [
     "load = timer(load)",
     "load = load(timer)",
@@ -18,7 +18,8 @@
    "x": "A decorator is just a callable applied at definition time. Whatever it returns replaces the function.",
    "source_url": "https://docs.python.org/3/glossary.html#term-decorator",
    "source_title": "Python glossary: decorator",
-   "verified_at": "2026-12-03"
+   "verified_at": "2026-12-03",
+   "code": "@timer\ndef load():\n    ..."
   },
   {
    "id": "py14",
@@ -44,7 +45,7 @@
    "unit": "py_deco",
    "format": "mcq",
    "difficulty": 2,
-   "q": "You want @retry(times=3). How many levels of functions do you need?",
+   "q": "You want to write a decorator that takes an argument, used as @retry(times=3) above a function. How many nested levels of functions do you need to write?",
    "o": [
     "Three: retry(times) returns a decorator, which returns the wrapper",
     "Two: the decorator and the wrapper",
@@ -98,7 +99,7 @@
    "unit": "py_deco",
    "format": "mcq",
    "difficulty": 2,
-   "q": "@functools.cache on def f(items) fails when called with a list. Why?",
+   "q": "Calling this cached function with a list, f([1, 2]), raises a TypeError. Why?",
    "o": [
     "Arguments are used as dict keys, so they must be hashable; lists are not",
     "cache only works on methods",
@@ -108,7 +109,8 @@
    "x": "Pass a tuple instead. lru_cache(maxsize=…) also bounds memory, while cache is unbounded.",
    "source_url": "https://docs.python.org/3/library/functools.html#functools.lru_cache",
    "source_title": "Python docs: functools.lru_cache",
-   "verified_at": "2026-12-03"
+   "verified_at": "2026-12-03",
+   "code": "@functools.cache\ndef f(items):\n    return sum(items)"
   },
   {
    "id": "py50",
@@ -116,7 +118,7 @@
    "unit": "py_deco",
    "format": "ord",
    "difficulty": 2,
-   "q": "Put in order what happens when this statement runs: with open(path) as f: body.",
+   "q": "Put in order what Python does when it runs this statement.",
    "it": [
     "Evaluate open(path) to get the context manager",
     "Call its __enter__() and bind the result to f",
@@ -126,7 +128,8 @@
    "x": "__exit__ runs even when the body raises, which is what makes with blocks safe for files, locks and transactions.",
    "source_url": "https://docs.python.org/3/reference/compound_stmts.html#the-with-statement",
    "source_title": "Python reference: The with statement",
-   "verified_at": "2026-12-03"
+   "verified_at": "2026-12-03",
+   "code": "with open(path) as f:\n    body(f)"
   }
  ]
 }

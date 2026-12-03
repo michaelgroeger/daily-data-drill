@@ -52,7 +52,7 @@
    "unit": "ts_proc",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A chart needs one row per hour, including hours without any events. What is the standard SQL approach in PostgreSQL?",
+   "q": "A chart must show one row for every hour of the day, including hours in which no events happened. How do you get that in PostgreSQL?",
    "o": [
     "Generate the hours with generate_series and LEFT JOIN the aggregated events to them",
     "GROUP BY hour with HAVING COUNT(*) >= 0",
@@ -70,7 +70,7 @@
    "unit": "ts_proc",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Which PostgreSQL function assigns timestamps to 15-minute buckets?",
+   "q": "A table readings has a timestamp column ts and a column value. You want averages per 15-minute bucket in PostgreSQL. Which expression fills the blank?",
    "code": "SELECT ____ AS bucket, avg(value)\nFROM readings GROUP BY 1;",
    "o": [
     "date_bin('15 minutes', ts, TIMESTAMP '2001-01-01')",
@@ -89,7 +89,7 @@
    "unit": "ts_proc",
    "format": "mcq",
    "difficulty": 2,
-   "q": "Each trade must be joined to the latest quote at or before the trade time. Which pandas function does this?",
+   "q": "You have two pandas DataFrames, trades and quotes, both sorted by a time column and both with a symbol column. Each trade must get the latest quote of the same symbol at or before the trade time. Which call does this?",
    "o": [
     "pd.merge_asof(trades, quotes, on=\"time\", by=\"symbol\")",
     "pd.merge(trades, quotes, on=\"time\")",
@@ -107,7 +107,7 @@
    "unit": "ts_proc",
    "format": "mcq",
    "difficulty": 1,
-   "q": "A pandas DataFrame has one row per minute, indexed by time. What does df.resample(\"1h\").mean() do?",
+   "q": "df is a pandas DataFrame with one row per minute and a time index. What does df.resample(\"1h\").mean() do?",
    "o": [
     "Groups the rows into hourly buckets and averages each bucket",
     "Keeps every 60th row",

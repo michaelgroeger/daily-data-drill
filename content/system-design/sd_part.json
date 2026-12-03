@@ -26,7 +26,7 @@
    "id": "sd17",
    "format": "mcq",
    "difficulty": 1,
-   "q": "With replication factor 3, how many replicas must respond for QUORUM?",
+   "q": "A database keeps 3 copies of every row (replication factor 3). A request uses the consistency level QUORUM, meaning a majority of the copies. How many copies must respond?",
    "o": [
     "2",
     "1",
@@ -44,7 +44,7 @@
    "id": "sd18",
    "format": "mcq",
    "difficulty": 2,
-   "q": "In a Dynamo-style store with N replicas, which condition guarantees that a read sees the latest successful write?",
+   "q": "A key-value store keeps N copies of every item. A write succeeds once W copies confirm it, and a read asks R copies. Which setting of R, W and N guarantees that a read sees the latest successful write?",
    "o": [
     "R + W > N, so every read quorum overlaps every write quorum",
     "R + W = N",
@@ -92,7 +92,7 @@
    "id": "sd20",
    "format": "mcq",
    "difficulty": 3,
-   "q": "Replication factor 3. Writes use QUORUM and reads use ONE. Can a read return stale data?",
+   "q": "A table keeps 3 copies of every row (replication factor 3). Writes use consistency level QUORUM (2 of the 3 copies must confirm) and reads use ONE (a single copy answers). Can a read return stale data?",
    "o": [
     "Yes: R + W = 1 + 2 = 3, which is not greater than N, so the read may hit the one replica that missed the write",
     "No: a quorum write always updates every replica",

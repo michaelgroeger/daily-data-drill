@@ -190,7 +190,7 @@
    "unit": "stream",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A Kafka-to-Delta stream with a 1-second trigger creates thousands of tiny files per hour. Best fix?",
+   "q": "A stream copies Kafka into a Delta table with a 1-second trigger and produces thousands of tiny files every hour. Which change fixes this?",
    "o": [
     "Use a longer trigger interval and turn on optimized writes / auto compaction",
     "Switch to complete output mode",

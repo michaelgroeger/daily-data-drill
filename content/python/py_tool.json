@@ -62,7 +62,7 @@
    "unit": "py_tool",
    "format": "mcq",
    "difficulty": 1,
-   "q": "You want the same test to run for five input/expected pairs. Use:",
+   "q": "One pytest test should run once for each of five input and expected-output pairs, reporting each pair separately. How do you write it?",
    "o": [
     "@pytest.mark.parametrize(\"raw, expected\", [...])",
     "A for loop inside one test",

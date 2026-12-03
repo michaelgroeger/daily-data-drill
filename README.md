@@ -38,6 +38,7 @@ Questions live in `content/<domain>/<unit>.json` (schema: `content/schema.json`,
 ```
 
 - `format`: `mcq` (`o`, first option is correct, shuffled on screen), `ord` (`it`, items in correct order) `mat` (`p`, `[left, right]` pairs), `out` (`code` plus `a`, the accepted typed answers, first one shown on a miss; produce it by running the code) or `recall` (`answer`, the model answer). Optional `code` shows a code block.
+- **Wording:** describe the situation first (what you have, the constraint), then ask a full question: "Given …, which … would you use?", not "Best way to …?" or "Fix?". Define every symbol, table, column and abbreviation the question or an option uses (`T`, `N`, `R`, `$1`). A reader who knows the topic should understand the question without seeing the options.
 - A question needs `source_url`, `source_title` and `verified_at`, or `"draft": true` (counts as unfinished).
 - Ids are stable forever: never reuse or change one, progress is keyed on it. Set `"retired": true` instead of deleting.
 

@@ -26,7 +26,7 @@
    "unit": "perf",
    "format": "mcq",
    "difficulty": 2,
-   "q": "What does OPTIMIZE ... ZORDER BY (a, b) improve?",
+   "q": "A large Delta table is often filtered on two columns, here called a and b. What does running OPTIMIZE ... ZORDER BY (a, b) on it improve?",
    "o": [
     "Data skipping: rows with similar a and b values end up in the same files",
     "Write speed of streaming appends",
@@ -165,7 +165,7 @@
    "unit": "perf",
    "format": "mcq",
    "difficulty": 2,
-   "q": "The query profile shows a lot of spill to disk in an aggregation. A reasonable first fix?",
+   "q": "A large aggregation is slow, and the query profile shows that it spills a lot of data to disk. What is a reasonable first fix?",
    "o": [
     "Use larger or more memory-rich compute, or more shuffle partitions, so each task holds less data",
     "Turn on deletion vectors",
@@ -201,7 +201,7 @@
    "unit": "perf",
    "format": "recall",
    "difficulty": 2,
-   "q": "Explain when you would use liquid clustering instead of partitioning a Delta table.",
+   "q": "A team is designing a large new Delta table and asks whether to partition it or to use liquid clustering. Explain when you would choose liquid clustering.",
    "answer": "Liquid clustering replaces partitioning and ZORDER, handles high-cardinality keys, and lets you change keys without rewriting existing data. Partitioning only suits very large tables with low-cardinality partition columns.",
    "x": "Naming the change-keys-without-rewrite property and the high-cardinality case shows the practical difference.",
    "source_url": "https://docs.databricks.com/aws/en/tables/clustering",

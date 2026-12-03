@@ -26,7 +26,7 @@
    "id": "sd12",
    "format": "mcq",
    "difficulty": 1,
-   "q": "What should drive the choice of a cache entry's TTL?",
+   "q": "You add a cache in front of a database and must choose how long each entry stays (its TTL, time to live). What should decide that value?",
    "o": [
     "How tolerant clients are of stale data and how static the data is",
     "The size of the cache in gigabytes",

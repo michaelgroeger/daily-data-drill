@@ -8,7 +8,7 @@
    "unit": "ts_ana",
    "format": "mcq",
    "difficulty": 1,
-   "q": "Which window frame gives a moving average over the current row and the 6 rows before it?",
+   "q": "A table has one row per day with columns day and value. You want each row's average over itself and the 6 rows before it. Which window frame fills the blank?",
    "code": "AVG(value) OVER (ORDER BY day ____)",
    "o": [
     "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW",
