@@ -108,7 +108,7 @@
    "x": "Pseudonymisation replaces identifiers but the link to the person can be restored with additional information (a key or lookup table), so the data is still personal data and the GDPR applies. Truly anonymised data cannot be linked back to a person and falls outside the regulation. Hashing an email address is pseudonymisation, not anonymisation.",
    "source_url": "https://gdpr-info.eu/art-4-gdpr/",
    "source_title": "GDPR Article 4: Definitions",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm28",
@@ -144,7 +144,9 @@
     "24 hours of data lost and 3 hours of downtime"
    ],
    "x": "The recovery point objective (RPO) is the maximum acceptable data loss, measured as time; the recovery time objective (RTO) is the maximum acceptable time to restore service. Here the actual values are 16 hours and 3 hours. A lower RPO needs more frequent backups or continuous log shipping, not a faster restore.",
-   "draft": true
+   "source_url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html",
+   "source_title": "AWS Well-Architected: Disaster recovery objectives (RPO and RTO)",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm30",
@@ -162,7 +164,7 @@
    "x": "Data kept longer than its purpose requires costs storage, widens the impact of a breach and can breach the GDPR's storage limitation principle. Disposal needs a documented schedule, and legal holds must be able to suspend it.",
    "source_url": "https://gdpr-info.eu/art-5-gdpr/",
    "source_title": "GDPR Article 5: Principles (storage limitation)",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

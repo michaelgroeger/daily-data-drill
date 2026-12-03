@@ -28,9 +28,9 @@
     ]
    ],
    "x": "Dimensions make quality measurable: you write rules per dimension and track the pass rate. Accuracy (does it match the real world?) and consistency (does it agree across datasets?) are two more that are commonly used.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework",
+   "source_title": "UK Government Data Quality Framework",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm10",
@@ -46,9 +46,9 @@
     "Uniqueness"
    ],
    "x": "Validity only says a value follows the rules; accuracy says it describes reality. Validity is cheap to test automatically, accuracy usually needs a trusted reference source or a check with the real world, which is why it is measured far less often.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework",
+   "source_title": "UK Government Data Quality Framework",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm11",

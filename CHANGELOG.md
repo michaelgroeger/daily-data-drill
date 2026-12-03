@@ -13,6 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Changed
+- Data management (DAMA) deck: 10 of 30 questions checked against public sources (DAMA International, GDPR, UK Government Data Quality Framework, AWS Well-Architected, Microsoft Learn) and no longer `draft`. The other 20 need the DMBOK2 book or another source and stay `draft`.
+
 ### Added
 - Data management (DAMA) deck: 30 questions on the DMBOK framework and governance roles, data quality, metadata, architecture and modeling, and master data, security and lifecycle. Written for an engineering-manager view; marked `draft` until checked against DMBOK2.
 - Time series engineering deck: 26 questions on storing (partitioning, BRIN, layouts, retention, compression), processing (windows, late data, gap filling, as-of joins, time zones, idempotent ingestion) and analysing (moving averages, percentiles, counters, time-weighted averages, backtesting). Marked `draft` until each source is checked.

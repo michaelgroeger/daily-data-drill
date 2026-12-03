@@ -16,9 +16,9 @@
     "Data Architecture"
    ],
    "x": "Data governance is drawn in the centre of the wheel because it provides direction and oversight for the ten other knowledge areas. It is not a peer discipline that can be staffed and then left alone.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://dama.org/2026/04/14/what-is-dama-international-a-guide-for-data-professionals/",
+   "source_title": "DAMA International: What is DAMA International?",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm2",
@@ -34,9 +34,9 @@
     "14"
    ],
    "x": "The eleven are: Data Governance, Data Architecture, Data Modeling & Design, Data Storage & Operations, Data Security, Data Integration & Interoperability, Document & Content Management, Reference & Master Data, Data Warehousing & Business Intelligence, Metadata, and Data Quality.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://dama.org/dmbok2r-infographics/",
+   "source_title": "DAMA-DMBOK context diagrams (list of knowledge areas)",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm3",
@@ -52,9 +52,9 @@
     "Data Integration & Interoperability"
    ],
    "x": "Big data and data science has its own chapter in DMBOK2, but it is not one of the eleven knowledge areas on the wheel. The other three are, and they are the ones people most often forget.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://dama.org/dmbok2r-infographics/",
+   "source_title": "DAMA-DMBOK context diagrams (list of knowledge areas)",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm4",
@@ -70,9 +70,9 @@
     "They are two names for the same thing"
    ],
    "x": "Governance is the exercise of authority and control (planning, monitoring, enforcement) over the management of data assets: it decides who may decide and checks that it happens. Data management is the execution: building, operating and maintaining data and the systems around it. Governance is therefore not an IT project or a tool.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://dama.org/about-dama/what-is-data-management/",
+   "source_title": "DAMA International: What is data management?",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm5",

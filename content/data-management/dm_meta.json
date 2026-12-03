@@ -121,9 +121,9 @@
     "None; it is fully normalised"
    ],
    "x": "customer_city depends on customer_id, not on the key order_id: a transitive dependency. Third normal form requires every non-key attribute to depend on the key, the whole key and nothing but the key. The cost is update anomalies; analytics models denormalise on purpose and accept them.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+   "source_title": "Microsoft Learn: Database normalization basics",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm22",
