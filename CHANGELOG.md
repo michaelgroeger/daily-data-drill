@@ -13,6 +13,8 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-03
+
 ### Added
 - 19 achievements for learning behaviour (recall, typed answers, comebacks, mastery, calibration, habits, backups), listed with their dates in Settings.
 - 7-day wager: commit from the home screen; after seven further goal days it pays 100 XP. If the streak breaks it just ends; nothing is taken away.
