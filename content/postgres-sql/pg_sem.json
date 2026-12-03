@@ -21,7 +21,7 @@
    "x": "This logical order explains a lot: WHERE runs before SELECT (so it cannot see column aliases), HAVING filters groups after aggregation, and ORDER BY can use aliases because it runs after SELECT. The planner may physically execute things differently, but the results must match this order.",
    "source_url": "https://www.postgresql.org/docs/current/sql-select.html",
    "source_title": "PostgreSQL docs: SELECT",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg2",
@@ -40,7 +40,7 @@
    "x": "x NOT IN (…, NULL) is never true: it is either false or NULL (unknown), and WHERE only keeps true rows. Use NOT EXISTS (SELECT 1 FROM b WHERE b.a_id = a.id), which is NULL-safe and usually plans as an anti-join.",
    "source_url": "https://www.postgresql.org/docs/current/functions-subquery.html",
    "source_title": "PostgreSQL docs: Subquery expressions",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg3",
@@ -59,7 +59,7 @@
    "x": "Repeat the expression in WHERE, or compute it in a subquery or CTE. ORDER BY can use the alias because it runs after SELECT.",
    "source_url": "https://www.postgresql.org/docs/current/sql-select.html",
    "source_title": "PostgreSQL docs: SELECT",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg4",
@@ -77,7 +77,7 @@
    "x": "Ordinary comparisons with NULL yield NULL. Use IS NULL, or IS NOT DISTINCT FROM to compare two values where NULL should equal NULL.",
    "source_url": "https://www.postgresql.org/docs/current/functions-comparison.html",
    "source_title": "PostgreSQL docs: Comparison functions and operators",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg5",
@@ -95,7 +95,7 @@
    "x": "COUNT(*) counts rows; COUNT(expr) counts rows where expr is not NULL. Most aggregates ignore NULL inputs.",
    "source_url": "https://www.postgresql.org/docs/current/functions-aggregate.html",
    "source_title": "PostgreSQL docs: Aggregate functions",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg6",
@@ -113,7 +113,7 @@
    "x": "The FILTER clause works with any aggregate and is clearer than SUM(CASE WHEN … THEN 1 ELSE 0 END). COUNT(boolean) counts every non-NULL value, true and false alike.",
    "source_url": "https://modern-sql.com/feature/filter",
    "source_title": "Modern SQL: FILTER clause",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg7",
@@ -131,7 +131,7 @@
    "x": "Conditions on the right-hand table belong in the ON clause if you want to keep unmatched left rows. In WHERE, NULL = 'paid' is not true, so those rows are dropped.",
    "source_url": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
    "source_title": "PostgreSQL docs: Table expressions (joins)",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

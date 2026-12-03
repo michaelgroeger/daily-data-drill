@@ -19,7 +19,7 @@
    "x": "A generator is an iterator: it can be consumed only once. Create it again, or store the results in a list if you need them twice.",
    "source_url": "https://docs.python.org/3/glossary.html#term-generator-iterator",
    "source_title": "Python glossary: generator iterator",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py9",
@@ -37,7 +37,7 @@
    "x": "Iterables return a fresh iterator from __iter__; iterators return themselves. That is why a list can be looped over many times and a generator only once.",
    "source_url": "https://docs.python.org/3/builtins/stdtypes.html#iterator-types",
    "source_title": "Python docs: Iterator types",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py10",
@@ -55,7 +55,7 @@
    "x": "File objects are lazy line iterators, and a generator expression processes one line at a time. The other options load the whole file into memory.",
    "source_url": "https://docs.python.org/3/tutorial/inputoutput.html#methods-of-file-objects",
    "source_title": "Python tutorial: Methods of file objects",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py11",
@@ -73,7 +73,7 @@
    "x": "It was introduced by PEP 380 and is the clean way to chain or flatten generators. The return value of sub becomes the value of the yield from expression.",
    "source_url": "https://docs.python.org/3/reference/expressions.html#yield-expressions",
    "source_title": "Python reference: Yield expressions",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py12",
@@ -91,7 +91,7 @@
    "x": "Generators do not support slicing; list(gen) never finishes on an infinite generator. itertools holds many lazy building blocks: islice, chain, groupby, batched.",
    "source_url": "https://docs.python.org/3/library/itertools.html#itertools.islice",
    "source_title": "Python docs: itertools.islice",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

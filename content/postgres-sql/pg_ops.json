@@ -18,7 +18,7 @@
    "x": "The WAL also powers point-in-time recovery and both physical (streaming) and logical replication.",
    "source_url": "https://www.postgresql.org/docs/current/wal-intro.html",
    "source_title": "PostgreSQL docs: Write-ahead logging",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg46",
@@ -36,7 +36,7 @@
    "x": "Logical replication only sends row changes. Apply schema changes to the subscriber first (adding columns) to avoid replication errors.",
    "source_url": "https://www.postgresql.org/docs/current/logical-replication-restrictions.html",
    "source_title": "PostgreSQL docs: Logical replication restrictions",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg47",
@@ -98,7 +98,7 @@
    "x": "Transaction mode gives the biggest connection savings and is the usual choice. Avoid session-level state, or use SET LOCAL inside transactions.",
    "source_url": "https://www.pgbouncer.org/features.html",
    "source_title": "PgBouncer: Feature map for pooling modes",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg50",

@@ -19,7 +19,7 @@
    "x": "Default values are evaluated once, when the function is defined, so every call shares the same list. Use acc=None and create the list inside the function.",
    "source_url": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values",
    "source_title": "Python tutorial: Default argument values",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py2",
@@ -38,7 +38,7 @@
    "x": "== compares values; is compares identity (the same object). Use is only for singletons like None. Small-int and string caching are CPython implementation details, so never rely on is for them.",
    "source_url": "https://docs.python.org/3/reference/expressions.html#is-not",
    "source_title": "Python reference: Identity comparisons",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py3",
@@ -56,7 +56,7 @@
    "x": "Assignment inside a function makes a name local unless it is declared global or nonlocal.",
    "source_url": "https://docs.python.org/3/reference/executionmodel.html#resolution-of-names",
    "source_title": "Python reference: Resolution of names",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py4",
@@ -75,7 +75,7 @@
    "x": "Because count is assigned in f, the compiler treats it as local everywhere in f. Declare global count (or better, pass and return the value).",
    "source_url": "https://docs.python.org/3/faq/programming.html#why-am-i-getting-an-unboundlocalerror-when-the-variable-has-a-value",
    "source_title": "Python FAQ: UnboundLocalError",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py5",
@@ -93,7 +93,7 @@
    "x": "OrderedDict is still useful for its extra methods (move_to_end, order-sensitive equality), but not needed just to keep order.",
    "source_url": "https://docs.python.org/3/builtins/stdtypes.html#typesmapping",
    "source_title": "Python docs: dict",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py6",
@@ -111,7 +111,7 @@
    "x": "Objects that compare equal must hash equal, so Python removes the inherited identity hash. Define __hash__ from the same fields as __eq__, or use @dataclass(frozen=True).",
    "source_url": "https://docs.python.org/3/reference/datamodel.html#object.__hash__",
    "source_title": "Python reference: object.__hash__",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py7",
@@ -130,7 +130,7 @@
    "x": "A shallow copy creates a new outer list but shares the inner objects. copy.deepcopy copies them recursively.",
    "source_url": "https://docs.python.org/3/library/copy.html",
    "source_title": "Python docs: copy",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py49",
@@ -160,7 +160,7 @@
    "x": "Implementing these lets your own classes behave like built-in containers and functions. Without __contains__, the in operator falls back to iterating.",
    "source_url": "https://docs.python.org/3/reference/datamodel.html#special-method-names",
    "source_title": "Python reference: Special method names",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

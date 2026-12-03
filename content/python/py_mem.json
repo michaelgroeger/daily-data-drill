@@ -18,7 +18,7 @@
    "x": "Objects in reference cycles (a → b → a) never reach a zero refcount, so the gc module finds and collects them.",
    "source_url": "https://docs.python.org/3/library/gc.html",
    "source_title": "Python docs: gc",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py33",
@@ -34,9 +34,9 @@
     "Thread safety"
    ],
    "x": "__slots__ fixes the attribute set; the trade-off is that you cannot add new attributes dynamically. frozen=True is a separate option for immutability.",
-   "source_url": "https://docs.python.org/3/library/dataclasses.html",
-   "source_title": "Python docs: dataclasses",
-   "draft": true
+   "source_url": "https://docs.python.org/3/reference/datamodel.html#slots",
+   "source_title": "Python reference: __slots__",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py34",
@@ -54,7 +54,7 @@
    "x": "Frozen dataclasses (with the default eq=True) are also hashable. Use dataclasses.replace() to create a modified copy.",
    "source_url": "https://docs.python.org/3/library/dataclasses.html#frozen-instances",
    "source_title": "Python docs: Frozen instances",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py35",
@@ -72,7 +72,7 @@
    "x": "Strings are immutable, so repeated concatenation can copy over and over (quadratic in the worst case). join computes the size once.",
    "source_url": "https://docs.python.org/3/faq/programming.html#what-is-the-most-efficient-way-to-concatenate-many-strings-together",
    "source_title": "Python FAQ: Concatenating many strings",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py36",
@@ -88,9 +88,9 @@
     "str"
    ],
    "x": "Hash-based containers make membership checks constant time on average. That turns about 10^11 comparisons into about 10^6 hash lookups.",
-   "source_url": "https://wiki.python.org/moin/TimeComplexity",
-   "source_title": "Python wiki: Time complexity",
-   "draft": true
+   "source_url": "https://docs.python.org/3/builtins/time-complexity.html",
+   "source_title": "Python docs: Time complexity of built-in types",
+   "verified_at": "2026-12-03"
   }
  ]
 }

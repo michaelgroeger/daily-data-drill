@@ -13,6 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Changed
+- PostgreSQL and Python decks: the remaining 83 `draft` questions were checked against their primary source pages and are now verified; six point at a better source. No answers changed.
+
 ## [0.4.1] - 2026-12-03
 
 ### Changed

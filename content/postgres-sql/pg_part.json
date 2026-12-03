@@ -18,7 +18,7 @@
    "x": "json stores the input text and re-parses it on every access. jsonb costs a little more to write but is much faster to process. Use json only if you must keep the exact text.",
    "source_url": "https://www.postgresql.org/docs/current/datatype-json.html",
    "source_title": "PostgreSQL docs: JSON types",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg40",
@@ -37,7 +37,7 @@
    "x": "@> tests whether the left value contains the right one. ->> extracts a field as text; to index that, you need an expression index on the extracted field.",
    "source_url": "https://www.postgresql.org/docs/current/datatype-json.html#JSON-CONTAINMENT",
    "source_title": "PostgreSQL docs: jsonb containment",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg41",
@@ -55,7 +55,7 @@
    "x": "RANGE suits time series, LIST suits categories such as country, and HASH spreads rows evenly by key.",
    "source_url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
    "source_title": "PostgreSQL docs: Table partitioning",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg42",
@@ -73,7 +73,7 @@
    "x": "Partitioning helps queries that filter on the partition key, and it makes bulk deletes cheap. It is not a general speed-up; for other filters you still need indexes on each partition.",
    "source_url": "https://www.postgresql.org/docs/current/ddl-partitioning.html#DDL-PARTITION-PRUNING",
    "source_title": "PostgreSQL docs: Partition pruning",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg43",
@@ -91,7 +91,7 @@
    "x": "Dropping a partition removes its files directly, without dead tuples or vacuum work. A large DELETE writes WAL for every row and leaves bloat.",
    "source_url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
    "source_title": "PostgreSQL docs: Partition maintenance",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg44",
@@ -139,7 +139,7 @@
    "x": "Compare as text with ->> (for example ->> 'status' = 'paid'). For indexed lookups prefer @> or ? with a GIN index, or an expression index on the extracted field.",
    "source_url": "https://www.postgresql.org/docs/current/functions-json.html",
    "source_title": "PostgreSQL docs: JSON functions and operators",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

@@ -18,7 +18,7 @@
    "x": "ANALYZE executes the statement to measure actual times and row counts. Plain EXPLAIN only plans it.",
    "source_url": "https://www.postgresql.org/docs/current/using-explain.html",
    "source_title": "PostgreSQL docs: Using EXPLAIN",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg16",
@@ -44,7 +44,7 @@
    "x": "Only nested loop supports arbitrary join conditions; hash and merge joins need equality conditions (merge join needs mergeable operators).",
    "source_url": "https://www.postgresql.org/docs/current/planner-optimizer.html",
    "source_title": "PostgreSQL docs: Planner/optimizer",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg17",
@@ -62,7 +62,7 @@
    "x": "Bad row estimates cause bad join choices. Extended statistics (CREATE STATISTICS) help when conditions on several columns are correlated, which the planner otherwise assumes are independent.",
    "source_url": "https://www.postgresql.org/docs/current/planner-stats.html",
    "source_title": "PostgreSQL docs: Statistics used by the planner",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg18",
@@ -78,9 +78,9 @@
     "No, but only because the index is a hash index"
    ],
    "x": "Index scans pay off for selective queries. The cost model weighs random vs sequential page reads (random_page_cost, seq_page_cost).",
-   "source_url": "https://www.postgresql.org/docs/current/indexes-examine.html",
-   "source_title": "PostgreSQL docs: Examining index usage",
-   "draft": true
+   "source_url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "source_title": "PostgreSQL docs: Using EXPLAIN",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg19",

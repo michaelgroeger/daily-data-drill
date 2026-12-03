@@ -18,7 +18,7 @@
    "x": "Protocols (PEP 544) match any class that has the right methods, which is how \"duck typing\" is checked statically.",
    "source_url": "https://docs.python.org/3/library/typing.html#typing.Protocol",
    "source_title": "Python docs: typing.Protocol",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py27",
@@ -36,7 +36,7 @@
    "x": "PEP 695 added type parameter lists for functions and classes and the type statement for aliases. TypeVar still works for older versions.",
    "source_url": "https://docs.python.org/3/reference/compound_stmts.html#type-params",
    "source_title": "Python reference: Type parameter lists",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py28",
@@ -54,7 +54,7 @@
    "x": "The runtime does not enforce annotations. Libraries such as pydantic can validate at runtime if you need it.",
    "source_url": "https://docs.python.org/3/library/typing.html",
    "source_title": "Python docs: typing",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py29",
@@ -108,7 +108,7 @@
    "x": "TypedDict keeps the runtime object a plain dict, but lets type checkers verify keys and value types. Required and NotRequired mark optional keys.",
    "source_url": "https://docs.python.org/3/library/typing.html#typing.TypedDict",
    "source_title": "Python docs: typing.TypedDict",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

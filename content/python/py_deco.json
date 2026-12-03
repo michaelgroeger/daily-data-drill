@@ -18,7 +18,7 @@
    "x": "A decorator is just a callable applied at definition time. Whatever it returns replaces the function.",
    "source_url": "https://docs.python.org/3/glossary.html#term-decorator",
    "source_title": "Python glossary: decorator",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py14",
@@ -36,7 +36,7 @@
    "x": "Without it, every decorated function looks like \"wrapper\". It also sets __wrapped__, so tools can reach the original function.",
    "source_url": "https://docs.python.org/3/library/functools.html#functools.wraps",
    "source_title": "Python docs: functools.wraps",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py15",
@@ -54,7 +54,7 @@
    "x": "@retry(times=3) first calls retry(times=3); the result is then applied as the decorator. That is why decorators with arguments have an extra outer layer.",
    "source_url": "https://docs.python.org/3/reference/compound_stmts.html#function-definitions",
    "source_title": "Python reference: Function definitions (decorators)",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py16",
@@ -72,7 +72,7 @@
    "x": "Returning a true value tells Python the exception was handled. Return None/False to let it propagate; suppressing by accident hides bugs.",
    "source_url": "https://docs.python.org/3/reference/datamodel.html#context-managers",
    "source_title": "Python reference: With statement context managers",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py17",
@@ -90,7 +90,7 @@
    "x": "An exception in the with block is re-raised at the yield. Without try/finally, the code after yield is skipped.",
    "source_url": "https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager",
    "source_title": "Python docs: contextlib.contextmanager",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py18",
@@ -108,7 +108,7 @@
    "x": "Pass a tuple instead. lru_cache(maxsize=…) also bounds memory, while cache is unbounded.",
    "source_url": "https://docs.python.org/3/library/functools.html#functools.lru_cache",
    "source_title": "Python docs: functools.lru_cache",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py50",
@@ -126,7 +126,7 @@
    "x": "__exit__ runs even when the body raises, which is what makes with blocks safe for files, locks and transactions.",
    "source_url": "https://docs.python.org/3/reference/compound_stmts.html#the-with-statement",
    "source_title": "Python reference: The with statement",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }
