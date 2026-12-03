@@ -1,0 +1,87 @@
+// Shared helpers: a tiny fixture content set (served via page.route, so tests are deterministic),
+// answer helpers per question format, and a console-error guard.
+import crypto from 'node:crypto';
+import { test as base, expect } from '@playwright/test';
+
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const src = { source_url: 'https://example.org/doc', source_title: 'Example docs', verified_at: '2026-12-01' };
+const base_q = { domain: 'databricks', unit: 'delta', difficulty: 1, ...src };
+
+export const Q = {
+  m1: { ...base_q, id: 'm1', format: 'mcq', q: 'Which option is right?', o: ['Right answer', 'Wrong one', 'Wrong two', 'Wrong three'], x: 'Explanation of why the right answer is right and the others are not.' },
+  o1: { ...base_q, id: 'o1', format: 'ord', q: 'Put the steps in order.', it: ['First step', 'Second step', 'Third step'], x: 'Explanation of the order of the three steps given in this question.' },
+  a1: { ...base_q, id: 'a1', format: 'mat', q: 'Match each term.', p: [['Alpha', 'first letter'], ['Beta', 'second letter'], ['Gamma', 'third letter']], x: 'Explanation of which term belongs to which description in this question.' },
+  n1: { ...base_q, id: 'n1', format: 'mcq', q: 'A question added in a later content version?', o: ['Added answer', 'Other a', 'Other b', 'Other c'], x: 'Explanation for the question that arrives with a content update later.' },
+};
+const units = { domains: { databricks: { title: 'Databricks & lakehouse', units: { delta: { title: 'Delta Lake', card: '' } } } } };
+
+/** A mutable fake content server: set `server.questions` and call page.reload()/syncing. */
+export function contentServer(ids = ['m1', 'o1', 'a1']) {
+  const server = { ids, schema: 2, retired: new Set() };
+  server.files = () => {
+    const questions = server.ids.map(id => ({ ...Q[id], ...(server.retired.has(id) ? { retired: true } : {}) }));
+    const text = JSON.stringify({ domain: 'databricks', unit: 'delta', questions });
+    return { 'databricks/delta.json': { text, count: questions.length, sha256: sha(text) } };
+  };
+  server.manifest = () => {
+    const f = server.files();
+    const files = Object.entries(f).map(([p, v]) => ({ path: p, count: v.count, sha256: v.sha256 }));
+    const unitsText = JSON.stringify(units);
+    return JSON.stringify({ schema: server.schema, version: sha(files.map(x => x.sha256).join('') + unitsText).slice(0, 12), units: 'units.json', files });
+  };
+  server.install = async page => {
+    await page.route('**/content/**', route => {
+      const p = new URL(route.request().url()).pathname.replace(/^.*\/content\//, '');
+      const body = p === 'manifest.json' ? server.manifest() : p === 'units.json' ? JSON.stringify(units) : server.files()[p]?.text;
+      return body ? route.fulfill({ contentType: 'application/json', body }) : route.fulfill({ status: 404, body: 'nope' });
+    });
+  };
+  return server;
+}
+
+/** Test with a console-error guard and no service worker (so page.route sees every request). */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    await use(page);
+    expect(errors, 'console errors').toEqual([]);
+  },
+});
+export { expect };
+
+const cur = async page => {
+  const text = (await page.locator('.qc h3').innerText()).trim();
+  const q = Object.values(Q).find(x => x.q === text);
+  if (!q) throw new Error('unknown question on screen: ' + text);
+  return q;
+};
+/** Answer the question on screen correctly or wrongly, press Check. Returns the question. */
+export async function answer(page, right) {
+  const q = await cur(page);
+  if (q.format === 'mcq') await page.locator('button[data-act=sel]', { hasText: right ? q.o[0] : q.o[1] }).first().click();
+  if (q.format === 'ord') {
+    const order = right ? q.it : [...q.it].reverse();
+    for (const item of order) await page.locator('button[data-act=pick]', { hasText: item }).click();
+  }
+  if (q.format === 'mat') {
+    const rights = q.p.map(p => p[1]);
+    for (let i = 0; i < q.p.length; i++) await page.locator('select[data-act=mat]').nth(i).selectOption({ label: right ? rights[i] : rights[(i + 1) % rights.length] });
+  }
+  await page.locator('button[data-act=check]').click();
+  return q;
+}
+/** Run a whole drill from the home screen. Returns the answered questions. */
+export async function drill(page, right = true, start = 'daily') {
+  await page.locator(`[data-act=${start}]`).first().click();
+  const seen = [];
+  for (;;) {
+    seen.push(await answer(page, right));
+    await page.locator('button[data-act=next]').click();
+    if (await page.locator('.done').count()) return seen;
+  }
+}
+export const home = page => page.locator('[data-act=home]').click();
+export const streak = async page => Number(await page.locator('.streak b').innerText());
+export const seenCount = async page => (await page.locator('.stat b').first().innerText()).trim();

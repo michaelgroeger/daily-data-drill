@@ -46,6 +46,10 @@ After editing, run `npm run build` (stamps the manifest, the version/build id an
 
 Merging a content PR deploys it with GitHub Pages (usually within a minute or two; the CDN can lag up to ~10 minutes). The app compares `content/manifest.json` on launch and when you return to it, fetches only changed files, checks their sha256 and swaps the whole set in one IndexedDB write, then shows a toast. If a download fails or a checksum does not match, the previous set stays in use and it tries again next time. App code changes (`index.html`) still arrive as a new app version with the reload banner.
 
+## Tests
+
+`npm run validate` checks the content, `npm run e2e` runs the end-to-end tests (Playwright; first time: `npx playwright install chromium`, or reuse your Chrome with `PW_CHANNEL=chrome npm run e2e`). The e2e tests use a small mocked content set, so they do not break when questions change; the offline test uses the real service worker and real content. CI runs both on every PR.
+
 ## Versions and releases
 
 - The app version (`v0.1.0`) lives in `package.json`; the home screen footer and *Backup & storage* show **version, build id and content id**, e.g. `v0.1.0 · build 7711cba2 · content 97b8820`. The build id changes with any change to the app or content, so it tells you exactly which state your phone runs. *Check for updates* in *Backup & storage* forces a check.

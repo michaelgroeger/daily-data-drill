@@ -1,0 +1,45 @@
+import fs from 'node:fs';
+import { test, expect, contentServer, drill, seenCount } from './helpers.mjs';
+
+test.use({ serviceWorkers: 'block', timezoneId: 'UTC' });
+
+const state = page => page.evaluate(() => { const s = JSON.parse(localStorage['lakedrill.v1']); return { cards: s.cards, xp: s.xp, streak: s.streak, best: s.best, last: s.last, days: s.days }; });
+
+test('export, reset, import restores identical progress', async ({ page }) => {
+  await contentServer().install(page);
+  await page.goto('/');
+  await drill(page, true);
+  await page.locator('[data-act=home]').click();
+  const before = await state(page);
+  expect(Object.keys(before.cards)).toHaveLength(3);
+
+  await page.locator('details.tools summary').click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-act=dl]').click()]);
+  const text = fs.readFileSync(await download.path(), 'utf8');
+  expect(JSON.parse(text)).toMatchObject({ schemaVersion: 2, app: 'lakehouse-daily' });
+
+  await page.locator('[data-act=reset]').click();
+  await page.locator('[data-act=reset]').click();
+  await expect(page.locator('.stat b').first()).toHaveText('0/3');
+  expect((await state(page)).cards).toEqual({});
+
+  await page.locator('details.tools summary').click();
+  await page.locator('#imp').fill(text);
+  await page.locator('[data-act=imp]').click();
+  await expect(page.locator('#msg')).toContainText('Restored 3 cards');
+  expect(await seenCount(page)).toBe('3/3');
+  expect(await state(page)).toEqual(before);
+});
+
+test('a broken backup is rejected and nothing changes', async ({ page }) => {
+  await contentServer().install(page);
+  await page.goto('/');
+  await drill(page, true);
+  await page.locator('[data-act=home]').click();
+  const before = await state(page);
+  await page.locator('details.tools summary').click();
+  await page.locator('#imp').fill(JSON.stringify({ schemaVersion: 2, state: { cards: { m1: { b: 99, n: 1, ok: 1, due: 1 } }, xp: 1, streak: 0, best: 0, days: {} } }));
+  await page.locator('[data-act=imp]').click();
+  await expect(page.locator('#msg')).toContainText('damaged');
+  expect(await state(page)).toEqual(before);
+});

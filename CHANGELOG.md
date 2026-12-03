@@ -14,6 +14,12 @@ The version and build id are shown at the bottom of the home screen.
 ## [Unreleased]
 
 ### Added
+- End-to-end tests (Playwright) on every PR: daily drill, all question formats, offline use, content updates, backup round trip, streak across midnight and skipped days, no horizontal scroll at 360 px, no console errors.
+
+### Fixed
+- The service worker was never registered on a fresh install: the app starts asynchronously (IndexedDB and content load first), so the `load` event had already fired before the registration code ran. Existing installs kept working, but a new install would not have worked offline. Found by the new end-to-end test.
+
+### Added
 - Content sync: on launch (and when returning to the app) the app checks `content/manifest.json` online, downloads only the files whose checksum changed, verifies their sha256 and stores the complete new set in IndexedDB in one write. A toast reports what arrived ("12 new questions in PostgreSQL & SQL"). Offline, or if anything fails, the last good set keeps working.
 - *Check for updates* now also checks for new questions.
 

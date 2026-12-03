@@ -9,9 +9,11 @@
     "validate": "node scripts/validate.mjs",
     "coverage": "node scripts/coverage.mjs",
     "links": "node scripts/check-links.mjs",
-    "release": "node scripts/release.mjs"
+    "release": "node scripts/release.mjs",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1"
   },
