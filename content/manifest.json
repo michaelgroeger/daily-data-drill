@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "version": "b5a61aa01838",
+ "version": "d8b4097f3159",
  "units": "units.json",
  "files": [
   {
@@ -124,6 +124,11 @@
    "sha256": "fa03681702bfcf3f3345bbba1b2f84245dafd00d44ceb4e249838296b8f40f4c"
   },
   {
+   "path": "system-design/sd_cache.json",
+   "count": 5,
+   "sha256": "3d2546986d066f8d6d4628af47f05489c22adaa07eeadbd185d446cac5190353"
+  },
+  {
    "path": "system-design/sd_cons.json",
    "count": 5,
    "sha256": "beadc77bad2fb5c55403a3f99eec4099684281c6448fa912382a26fad9919cef"
@@ -139,9 +144,24 @@
    "sha256": "bc91fa8c65feeb6f72b0495d792ed1d9dd3f7c2e18f6646a2c1f8969b37fc406"
   },
   {
+   "path": "system-design/sd_part.json",
+   "count": 5,
+   "sha256": "0f8fa52ba8c1cc7cefd120ec2fddc51a696170d6a1f6401512180c0a4d89ac15"
+  },
+  {
    "path": "system-design/sd_plat.json",
    "count": 5,
    "sha256": "cad5d2cf7098862d36811ff3cddbd6c860d9f8c49c5cd5dc07fb895d4a3a762d"
+  },
+  {
+   "path": "system-design/sd_rel.json",
+   "count": 5,
+   "sha256": "af0ef4b1d239c94990805456261d6ba0f60726d40bf57495c2304496a3f205a8"
+  },
+  {
+   "path": "system-design/sd_sre.json",
+   "count": 5,
+   "sha256": "494bc5e8df1787f583cb6d689a78feee9fb21a953a70c47a4c02f99802f6f52a"
   }
  ]
 }

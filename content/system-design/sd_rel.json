@@ -1,0 +1,104 @@
+{
+ "domain": "system-design",
+ "unit": "sd_rel",
+ "questions": [
+  {
+   "domain": "system-design",
+   "unit": "sd_rel",
+   "id": "sd1",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Why can retries at every layer of a deep call stack turn a small database problem into an outage?",
+   "o": [
+    "Retries multiply across layers: three retries at each of five layers can send the database 243 times the load",
+    "Each retry only adds a few milliseconds, so latency grows but load does not",
+    "Retries are only harmful at the topmost layer of the stack",
+    "Clients automatically stop retrying after the first error response"
+   ],
+   "x": "If each layer retries independently, the attempts multiply (three tries, then nine, and so on). With three retries at each of five layers the database sees 243 times the load, which makes recovery unlikely. AWS suggests retrying at one layer, usually the one closest to the failing call.",
+   "source_url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+   "source_title": "AWS Builders' Library: Timeouts, retries, and backoff with jitter",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_rel",
+   "id": "sd2",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "A client times out calling an API that creates an order. Why is a plain retry risky?",
+   "o": [
+    "The timeout does not prove the side effects did not happen, so a retry may create a second order",
+    "A timeout always means the server crashed and lost the request",
+    "Retries are never allowed for write requests",
+    "The server rejects any request it has already received"
+   ],
+   "x": "A timeout or failure does not mean the side effects have not happened. If doing them twice is undesirable, design the API to be idempotent so it can be retried safely, for example with a client request identifier.",
+   "source_url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+   "source_title": "AWS Builders' Library: Timeouts, retries, and backoff with jitter",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_rel",
+   "id": "sd3",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Put the steps of an idempotent create request, using a client request identifier, in order.",
+   "it": [
+    "The client generates a unique request identifier and sends it with the request",
+    "The server checks whether it has already seen that identifier from this caller",
+    "On first sight, the server creates the resource and records the result with the identifier",
+    "On a retry with the same identifier, the server returns an equivalent response instead of creating a second resource"
+   ],
+   "x": "Requests from the same caller with the same client request identifier are treated as duplicates. The server records the outcome so a retry gets a semantically equivalent response, even if the first response was lost to a timeout.",
+   "source_url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+   "source_title": "AWS Builders' Library: Making retries safe with idempotent APIs",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_rel",
+   "id": "sd4",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match each retry technique to what it does.",
+   "p": [
+    [
+     "Exponential backoff",
+     "Waits longer after each failed attempt"
+    ],
+    [
+     "Jitter",
+     "Adds randomness to the wait so clients do not all retry at the same moment"
+    ],
+    [
+     "Token bucket retry limit",
+     "Allows retries while tokens remain, then only at a fixed rate"
+    ]
+   ],
+   "x": "Backing off alone often does not help under overload because the callers are correlated: if all of them back off to the same time, they collide again. Jitter spreads them out. A local token bucket stops retries from amplifying an outage.",
+   "source_url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+   "source_title": "AWS Builders' Library: Timeouts, retries, and backoff with jitter",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_rel",
+   "id": "sd5",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "How does AWS describe choosing a timeout for a call to another service?",
+   "o": [
+    "Pick an acceptable false-timeout rate (such as 0.1 %) and use the matching latency percentile of the downstream service (p99.9)",
+    "Use the median latency so slow requests are cut off quickly",
+    "Use the longest latency ever observed, so nothing ever times out",
+    "Use a fixed 30 seconds everywhere for consistency"
+   ],
+   "x": "You choose the rate of false timeouts you can accept, then look at the corresponding percentile of the downstream latency. It needs padding for internet clients with high network latency and for services whose p99.9 is close to p50, otherwise small latency bumps cause many timeouts.",
+   "source_url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+   "source_title": "AWS Builders' Library: Timeouts, retries, and backoff with jitter",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}
