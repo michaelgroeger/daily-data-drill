@@ -19,8 +19,6 @@ The version and build id are shown at the bottom of the home screen.
 - 19 achievements for learning behaviour (recall, typed answers, comebacks, mastery, calibration, habits, backups), listed with their dates in Settings.
 - 7-day wager: commit from the home screen; after seven further goal days it pays 100 XP. If the streak breaks it just ends; nothing is taken away.
 - "Your habits" in Settings: active days, session length, answers per day, reviews on time and review accuracy, last four weeks against the four before (from this device only).
-
-### Added
 - "Not sure" / "Sure" check buttons (can be switched off): sure and correct earns 3 bonus XP, sure and wrong highlights the explanation, and the home screen shows how often "sure" was right.
 - Comeback round: cards missed on an earlier day come first in the daily drill, reviews and Quick 3, with double XP when answered correctly.
 - "Why was it tempting?" note after a miss, offered (collapsed) the next time the card appears.
