@@ -1,0 +1,104 @@
+{
+ "domain": "system-design",
+ "unit": "sd_sre",
+ "questions": [
+  {
+   "domain": "system-design",
+   "unit": "sd_sre",
+   "id": "sd6",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which four metrics are the \"four golden signals\" of monitoring?",
+   "o": [
+    "Latency, traffic, errors and saturation",
+    "CPU, memory, disk and network",
+    "Consistency, availability, partition tolerance and durability",
+    "Throughput, goodput, jitter and backoff"
+   ],
+   "x": "The SRE book says that if you can only measure four metrics of a user-facing system, focus on latency, traffic, errors and saturation. CPU or memory graphs can be part of saturation but are not the signals themselves.",
+   "source_url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "source_title": "Google SRE book: Monitoring Distributed Systems",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_sre",
+   "id": "sd7",
+   "format": "mat",
+   "difficulty": 1,
+   "q": "Match each service level term to its meaning.",
+   "p": [
+    [
+     "SLI",
+     "A carefully defined quantitative measure of some aspect of the service, such as request latency"
+    ],
+    [
+     "SLO",
+     "A target value or range of values for an SLI"
+    ],
+    [
+     "SLA",
+     "A contract with users that includes consequences of meeting or missing the SLOs"
+    ]
+   ],
+   "x": "SLI is the measurement, SLO the target and SLA the agreement with consequences, often financial. An easy way to tell an SLO from an SLA is to ask what happens if the objective is not met.",
+   "source_url": "https://sre.google/sre-book/service-level-objectives/",
+   "source_title": "Google SRE book: Service Level Objectives",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_sre",
+   "id": "sd8",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "A service has a 99.9 % quarterly SLO and has already used up its error budget in week 6. What does the SRE book describe as the usual consequence?",
+   "o": [
+    "Releases are temporarily halted while effort goes into making the system more reliable",
+    "The SLO is lowered to 99 % for the rest of the quarter",
+    "Nothing; the budget resets every week",
+    "The on-call engineer is paid a penalty"
+   ],
+   "x": "An error budget turns reliability into a shared, objective number: while budget remains, releases continue. If SLO violations use it up, releases are temporarily halted until reliability improves. The text also says subtler approaches, such as slowing releases, are available.",
+   "source_url": "https://sre.google/sre-book/embracing-risk/",
+   "source_title": "Google SRE book: Embracing Risk (error budgets)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_sre",
+   "id": "sd9",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "About how much downtime per year does a 99.9 % availability target allow?",
+   "o": [
+    "About 8.8 hours",
+    "About 52 minutes",
+    "About 3.7 days",
+    "About 5 minutes"
+   ],
+   "x": "Each extra nine cuts the allowed downtime by a factor of ten: 99 % is 3.65 days a year, 99.9 % is 8.76 hours, 99.99 % is 52.6 minutes and 99.999 % is 5.26 minutes. Confusing neighbouring rows of the table is the classic slip.",
+   "source_url": "https://sre.google/sre-book/availability-table/",
+   "source_title": "Google SRE book: Availability table",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_sre",
+   "id": "sd10",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Order these availability targets from the most allowed downtime per year to the least.",
+   "it": [
+    "99 % (about 3.65 days)",
+    "99.9 % (about 8.76 hours)",
+    "99.99 % (about 52.6 minutes)",
+    "99.999 % (about 5.26 minutes)"
+   ],
+   "x": "Every additional nine is an order of magnitude improvement toward 100 %. Users rarely notice the difference between high and extreme reliability, which is why the SRE book argues against aiming for 100 %.",
+   "source_url": "https://sre.google/sre-book/availability-table/",
+   "source_title": "Google SRE book: Availability table",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}
