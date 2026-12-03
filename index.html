@@ -18,7 +18,7 @@
    PICTURE: the question card itself; hero shows streak + level like a platform sign
    COLOUR/TYPE: deep green ground, lime-white signal, coral for misses; system sans, heavy titles
    LAYOUT: single column, max 640px, thumb-reach buttons at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130f);--card:light-dark(#f3f7f4,#10221c);--line:light-dark(#dce6e0,#1f3a31);--ink:light-dark(#0e1f1a,#e7f1ec);--mut:light-dark(#4f645c,#9bb3a9);--g:#00463c;--lime:#e6f5c8;--ok:light-dark(#0b7a55,#5fd3a3);--bad:light-dark(#d4452f,#ff8a76);--coral:#ff6f59}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130f);--card:light-dark(#f3f7f4,#10221c);--line:light-dark(#dce6e0,#1f3a31);--ink:light-dark(#0e1f1a,#e7f1ec);--mut:light-dark(#4f645c,#9bb3a9);--g:#00463c;--lime:#e6f5c8;--ok:light-dark(#0b7a55,#5fd3a3);--bad:light-dark(#d4452f,#ff8a76);--coral:#ff6f59;--bronze:#b0703a;--silver:#7f929c;--gold:#c9a227;--ice:light-dark(#4a90d9,#7bb8f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -30,12 +30,19 @@ button{cursor:pointer}
 .hero{background:var(--g);color:#fff;padding-top:calc(env(safe-area-inset-top) + 18px);padding-bottom:22px}
 .hero h1{font-size:30px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
 .hero .sub{color:var(--lime);opacity:.85;font-size:14px;margin-top:2px}
-.board{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:18px}
-.streak{background:var(--lime);color:var(--g);border-radius:16px;padding:10px 16px;text-align:center;min-width:96px}
-.streak b{display:block;font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-.streak span{font-size:13px;font-weight:600}
-.lvl b{font-size:20px;display:block;line-height:1.2}
-.lvl small{color:var(--lime);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.gear{width:48px;height:48px;flex:none;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;display:grid;place-items:center}
+.board{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center;margin-top:18px}.board.nostreak{grid-template-columns:auto minmax(0,1fr)}
+.streak{background:var(--lime);color:var(--g);border-radius:14px;padding:8px 10px;text-align:center;min-width:78px}
+.streak b{display:block;font-size:40px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.streak span{font-size:12px;font-weight:600;display:block;white-space:nowrap}.streak em{font-style:normal;font-size:12px;display:block;white-space:nowrap}
+.goal{text-align:center;color:var(--lime);font-size:12px}
+.tank{position:relative;width:56px;height:56px;border-radius:14px;border:2px solid var(--lime);overflow:hidden;display:grid;place-items:center;margin:0 auto 2px}
+.tank i{position:absolute;left:0;right:0;bottom:0;background:var(--lime);transition:height .25s}
+.tank b{position:relative;color:#fff;font-size:16px;font-variant-numeric:tabular-nums}.goal.half .tank b{color:var(--g)}
+.goal.met .tank b{color:var(--g);font-size:24px}
+.lvl b{font-size:18px;display:block;line-height:1.2}
+.lvl small{color:var(--lime);font-size:12px;display:block;line-height:1.35}
 .meter{height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0 4px}
 .meter i{display:block;height:100%;background:var(--lime);border-radius:6px}
 .today{margin-top:-1px;background:var(--g);padding-bottom:26px}
@@ -46,6 +53,8 @@ button{cursor:pointer}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;border:0;background:var(--g);color:#fff;font-weight:700;font-size:17px;padding:10px 16px}
 .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.45;cursor:default}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.row3 .btn{font-size:14px;padding:8px 4px}
+.btn.go{min-height:60px;font-size:18px;box-shadow:0 6px 16px rgba(0,70,60,.35)}.est{margin:6px 0 4px;text-align:center;font-size:13px;color:var(--mut)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
 h2.sec{font-size:20px;margin:28px 0 10px;line-height:1.2}
 .topics{display:grid;gap:8px}
@@ -54,16 +63,19 @@ h2.sec{font-size:20px;margin:28px 0 10px;line-height:1.2}
 .topic small{color:var(--mut);font-size:13px;white-space:nowrap}
 .topic .tm{grid-column:1/-1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
 .topic .tm i{display:block;height:100%;background:var(--ok)}
-.dom{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
-.dom summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;min-height:64px;padding:12px 0;cursor:pointer;list-style:none}
+.subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dom{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;align-self:start}
+.dom summary{display:grid;gap:4px;justify-items:center;text-align:center;padding:14px 0 12px;cursor:pointer;list-style:none;min-height:140px;align-content:start}
 .dom summary::-webkit-details-marker{display:none}
-.dom summary b{font-size:17px}.dom summary small{color:var(--mut);font-size:13px;white-space:nowrap}
-.dom summary .tm{grid-column:1/-1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.dom summary .tm i{display:block;height:100%;background:var(--ok)}
-.dom[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.dom summary b{font-size:15px;line-height:1.25}.dom summary small{color:var(--mut);font-size:12px}
+.dom[open]{grid-column:1/-1}.dom[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px;min-height:0}
 .dom .topics{padding-bottom:14px}.dom .topic{background:var(--bg)}
+.ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring i{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
 .heat{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:4px}
 .heat i{aspect-ratio:1;border-radius:3px;background:var(--line)}
 .heat i.h1{background:color-mix(in srgb,var(--ok) 40%,var(--line))}.heat i.h2{background:color-mix(in srgb,var(--ok) 70%,var(--line))}.heat i.h3{background:var(--ok)}
+.heat i.frz{background:var(--ice)}
 .heat i.tdy{outline:2px solid var(--coral);outline-offset:1px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
@@ -71,11 +83,15 @@ h2.sec{font-size:20px;margin:28px 0 10px;line-height:1.2}
 .note{font-size:14px;color:var(--mut);margin:16px 0 0}.note.bad{color:var(--bad);font-weight:600}
 .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:24px}
 h3.sub2{font-size:15px;margin:14px 0 2px}
-details.tools select{flex:1;min-height:48px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px;color:inherit}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:9;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;box-shadow:0 4px 20px rgba(0,0,0,.3)}.upd .lnk{color:inherit;font-weight:700}
-details.tools{margin:28px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
-details.tools summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
-details.tools p{font-size:14px;color:var(--mut);margin:6px 0}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:5}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:640px;margin:0 auto;max-height:86dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:20px 20px 0 0;padding:0 16px calc(env(safe-area-inset-bottom) + 20px);box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.sheet[hidden],.scrim[hidden]{display:none}body.locked{overflow:hidden}
+.sheethead{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 0 6px;z-index:1}.sheethead h2{font-size:20px;margin:0}
+.sheet p{font-size:14px;color:var(--mut);margin:6px 0}
+.sheet select{flex:1;min-height:48px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px;color:inherit}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.seg .btn.on{background:var(--g);color:#fff;border-color:var(--g)}
+.sw{display:flex;gap:10px;align-items:center;min-height:48px}.sw input{width:22px;height:22px;flex:none;accent-color:var(--g)}
 textarea{width:100%;min-height:90px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px}
 .foot{color:var(--mut);font-size:13px;padding:10px 0 calc(env(safe-area-inset-bottom) + 24px)}
 /* quiz */
@@ -131,7 +147,7 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.5.0',build:'50aebaa8'};//@stamp
+const APP={version:'0.5.0',build:'5c118de1'};//@stamp
 const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -148,8 +164,8 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
    Mirror: localStorage[KEY], written synchronously on every save. On load the copy with the higher `rev` wins,
    so a failure of either store cannot lose progress. Schema 1 = old localStorage-only shape (migrated on first load). */
 const SCHEMA=2,SNAPS=7,BACKUP_DAYS=14;
-const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null});
-function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
+const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null,goal:5,freeze:{have:0,used:[]},prefs:{hideStreak:false,badge:false}});
+function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);o.freeze=Object.assign(fresh().freeze,x.freeze);o.prefs=Object.assign(fresh().prefs,x.prefs);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
 const DB={db:null,ok:false,
  open(){return new Promise(res=>{try{const r=indexedDB.open('lakedrill',2);
   r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('state'))d.createObjectStore('state');if(!has('log'))d.createObjectStore('log',{autoIncrement:true});if(!has('snap'))d.createObjectStore('snap');if(!has('content'))d.createObjectStore('content')};
@@ -216,7 +232,7 @@ function toast(t){let e=document.getElementById('toast');if(!e){e=document.creat
 function adoptPending(render){if(!pending||ses)return false;const prev=CUR,next=pending;pending=null;applyContent(next);
  const c=newByDomain(prev,next),n=Object.values(c).reduce((a,b)=>a+b,0);
  toast(n?(n+' new question'+(n>1?'s':'')+' in '+Object.entries(c).map(([k,v])=>Object.keys(c).length>1?k+' ('+v+')':k).join(', ')):'Questions updated');
- if(render&&!document.querySelector('details[open]'))home();return true}
+ if(render&&!sheetOpen&&!document.querySelector('details[open]'))home();return true}
 async function syncContent(force){
  if(navigator.onLine===false||(!force&&Date.now()-lastSync<60000))return'offline';lastSync=Date.now();
  try{
@@ -237,8 +253,23 @@ const unseen=()=>Q.filter(q=>!card(q.id)).map(q=>q.id);
 function dailyId(){const t=today();if(S.daily&&S.daily.d===t&&BY[S.daily.id])return S.daily.id;const u=unseen(),pool=u.length?u:Q.map(q=>q.id);const id=pool[hash(t)%pool.length];S.daily={d:t,id,done:false};save();return id}
 function level(xp){let i=0;while(i<LV.length-1&&xp>=LV[i+1][0])i++;return{name:LV[i][1],lo:LV[i][0],hi:LV[i+1]?LV[i+1][0]:null,next:LV[i+1]?LV[i+1][1]:null}}
 function curStreak(){const t=today(),y=fromDn(dn(t)-1);return S.last===t||S.last===y?S.streak:0}
-function bump(){const t=today();if(S.last===t)return;S.streak=S.last===fromDn(dn(t)-1)?S.streak+1:1;S.best=Math.max(S.best,S.streak);S.last=t}
-function grade(id,ok,ms,r){ensureSnapshot();DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{}));const c=S.cards[id]||{b:0,n:0,ok:0};
+const FREEZE_MAX=2,FREEZE_EVERY=7,GOALS=[3,5,10,20];
+const goalN=()=>Math.max(1,Math.min(S.goal||5,Q.length||5));
+const doneToday=()=>S.days[today()]?.a||0;
+// Days missed since the last counted day are covered by freezes (applied automatically); otherwise the streak ends.
+function settle(){if(!S.last||!S.streak)return false;const t=dn(today()),missed=t-dn(S.last)-1;if(missed<=0)return false;
+ if(missed<=S.freeze.have){const used=S.freeze.used.slice();for(let i=1;i<=missed;i++)used.push(fromDn(dn(S.last)+i));S.freeze={have:S.freeze.have-missed,used:used.slice(-120)};S.last=fromDn(t-1)}
+ else S.streak=0;return true}
+// The streak grows on the day the daily goal is reached.
+function bump(){const t=today();if(S.last===t||doneToday()<goalN())return;settle();S.streak++;S.best=Math.max(S.best,S.streak);S.last=t;
+ if(S.streak%FREEZE_EVERY===0&&S.freeze.have<FREEZE_MAX)S.freeze={have:S.freeze.have+1,used:S.freeze.used}}
+// Time estimates use my own recent answer times.
+let recentMs=[];
+DB.all('log').then(l=>{recentMs=(l||[]).slice(-200).map(r=>r.ms).filter(m=>m>0&&m<300000).concat(recentMs)});
+function minutesFor(n){const a=recentMs.slice(-200).sort((x,y)=>x-y),med=a.length?a[a.length>>1]:20000;return Math.max(1,Math.round(n*med/6e4))}
+// Home-screen icon badge with the number of due cards (opt-in; iOS also needs notification permission).
+function updateBadge(){if(!('setAppBadge' in navigator))return;const n=S.prefs.badge?dueIds().length:0;try{(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
+function grade(id,ok,ms,r){ensureSnapshot();if(ms>0&&ms<300000)recentMs.push(ms);DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{}));const c=S.cards[id]||{b:0,n:0,ok:0};
  // Leitner box: a miss resets; Hard keeps the box (at least 1), Good moves up one, Easy two
  c.b=!ok?0:r===2?Math.max(c.b,1):Math.min(c.b+(r===4?2:1),INT.length-1);c.due=dn(today())+INT[c.b];c.n++;if(ok)c.ok++;c.l=today();S.cards[id]=c;
  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;bump();if(S.daily&&S.daily.id===id&&S.daily.d===today())S.daily.done=true;save()}
@@ -248,51 +279,75 @@ const deeper=q=>q.s||'https://www.google.com/search?q='+encodeURIComponent(q.q);
 const domOf=tp=>UNIT_DOM[tp];
 
 /* ---------- home ---------- */
-function home(){ses=null;cur=null;adoptPending(false);
+let sheetOpen=false;
+const tier=p=>p>=67?'var(--gold)':p>=34?'var(--silver)':'var(--bronze)';
+const ring=(p,label)=>`<span class="ring" style="--p:${Math.round(p)};--c:${tier(p)}" aria-hidden="true"><i>${label}</i></span>`;
+function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
  const d=BY[dailyId()],L=level(S.xp),due=dueIds().length,st=curStreak();
  const pct=L.hi?Math.round((S.xp-L.lo)/(L.hi-L.lo)*100):100;
- const t=dn(today()),cells=[];for(let i=90;i>=0;i--){const k=fromDn(t-i),a=S.days[k]?.a||0;cells.push(`<i class="${a>=10?'h3':a>=5?'h2':a?'h1':''}${i===0?' tdy':''}" title="${k}: ${a}"></i>`)}
+ const goal=goalN(),done=doneToday(),met=done>=goal,hide=S.prefs.hideStreak;
+ const frozen=new Set(S.freeze.used);
+ const t=dn(today()),cells=[];for(let i=90;i>=0;i--){const k=fromDn(t-i),a=S.days[k]?.a||0;cells.push(`<i class="${a>=10?'h3':a>=5?'h2':a?'h1':frozen.has(k)?'frz':''}${i===0?' tdy':''}" title="${k}: ${frozen.has(k)&&!a?'streak freeze used':a}"></i>`)}
  const seen=Object.keys(S.cards).filter(k=>BY[k]).length,mast=Q.filter(q=>mastered(q.id)).length;
- const tops=DOM.map(([dk,dname])=>{const dq=Q.filter(q=>domOf(q.tp)===dk);if(!dq.length)return'';const dm=dq.filter(q=>mastered(q.id)).length,ds=dq.filter(q=>card(q.id)).length;
-  return`<details class="dom"><summary><b>${esc(dname)}</b><small>${ds}/${dq.length} seen · ${dm} mastered</small><span class="tm"><i style="width:${dm/dq.length*100}%"></i></span></summary><div class="topics"><button class="btn alt" data-act="dom" data-k="${dk}">Practice ${esc(dname)} · 10</button>${Object.entries(TOP).filter(([k])=>domOf(k)===dk).map(([k,name])=>{const qs=Q.filter(q=>q.tp===k),m=qs.filter(q=>mastered(q.id)).length,s=qs.filter(q=>card(q.id)).length;
-  return`<button class="topic" data-act="topic" data-k="${esc(k)}"><b>${esc(name)}</b><small>${s}/${qs.length} seen · ${m} mastered</small><span class="tm"><i style="width:${qs.length?m/qs.length*100:0}%"></i></span></button>`}).join('')}</div></details>`}).join('');
+ const tops=DOM.map(([dk,dname])=>{const dq=Q.filter(q=>domOf(q.tp)===dk);if(!dq.length)return'';const dm=dq.filter(q=>mastered(q.id)).length,ds=dq.filter(q=>card(q.id)).length,dp=dm/dq.length*100;
+  return`<details class="dom"><summary>${ring(dp,Math.round(dp)+'%')}<b>${esc(dname)}</b><small>${ds}/${dq.length} seen · ${dm} mastered</small></summary><div class="topics"><button class="btn alt" data-act="dom" data-k="${dk}">Practice ${esc(dname)} · 10</button>${Object.entries(TOP).filter(([k])=>domOf(k)===dk).map(([k,name])=>{const qs=Q.filter(q=>q.tp===k),m=qs.filter(q=>mastered(q.id)).length,sn=qs.filter(q=>card(q.id)).length;
+  return`<button class="topic" data-act="topic" data-k="${esc(k)}"><b>${esc(name)}</b><small>${sn}/${qs.length} seen · ${m} mastered</small><span class="tm"><i style="width:${qs.length?m/qs.length*100:0}%"></i></span></button>`}).join('')}</div></details>`}).join('');
+ // The one big button: today's drill first, then due reviews, then extra practice.
+ const nDaily=Math.min(5,Q.length),nRev=Math.min(due,15);
+ const main=!S.daily.done?{act:'daily',label:`Start daily drill · ${nDaily} questions`,n:nDaily}:due?{act:'review',label:`Review ${nRev} due`,n:nRev}:{act:'mix',label:'Practice 10 mixed',n:Math.min(10,Q.length)};
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const sheetTop=app.querySelector('.sheet')?.scrollTop||0;
  app.innerHTML=`
  <header class="hero"><div class="wrap">
-  <h1>Lakehouse Daily</h1><div class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div>
-  <div class="board">
-   <div class="streak"><b>${st}</b><span>day streak</span></div>
+  <div class="top"><div><h1>Lakehouse Daily</h1><div class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div>
+   <button class="gear" data-act="settings" aria-label="Settings" aria-expanded="${sheetOpen}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
+  <div class="board${hide?' nostreak':''}">
+   ${hide?'':`<div class="streak"><b>${st}</b><span>day streak</span>${S.freeze.have?`<em>❄ ${S.freeze.have} freeze${S.freeze.have>1?'s':''}</em>`:''}</div>`}
+   <div class="goal${met?' met':done/goal>=.5?' half':''}" role="img" aria-label="Daily goal: ${Math.min(done,goal)} of ${goal} answered"><div class="tank"><i style="height:${Math.min(done/goal,1)*100}%"></i><b>${met?'✓':done+'/'+goal}</b></div><span>${met?'goal met':'today'}</span></div>
    <div class="lvl"><b>${esc(L.name)}</b><div class="meter"><i style="width:${pct}%"></i></div><small>${S.xp} XP${L.hi?` · ${L.hi-S.xp} to ${esc(L.next)}`:' · top level'}</small></div>
   </div></div></header>
  <section class="today"><div class="wrap"><div class="qprev pop">
   <span class="chip${S.daily.done?' ok':''}">${S.daily.done?'Done today ✓':"Today's question"}</span> <span class="chip">${esc(TOP[d.tp])}</span>
   <div class="q">${esc(d.q)}</div>
-  <button class="btn" data-act="daily">${S.daily.done?'Another daily drill':'Start daily drill · 5 questions'}</button>
-  <div class="row2"><button class="btn alt" data-act="review" ${due?'':'disabled'}>Review due · ${due}</button><button class="btn alt" data-act="mix">Mixed · 10</button></div>
+  <button class="btn go" data-act="${main.act}">${main.label}</button>
+  <p class="est">${due} card${due===1?'':'s'} due · about ${minutesFor(main.n)} min</p>
+  <div class="row3"><button class="btn alt" data-act="quick">Quick 3</button>${main.act==='daily'?`<button class="btn alt" data-act="review" ${due?'':'disabled'}>Review · ${due}</button>`:`<button class="btn alt" data-act="daily">Daily again</button>`}<button class="btn alt" data-act="mix">Mixed · 10</button></div>
  </div></div></section>
  <div class="wrap">
   <div class="stats"><div class="stat"><b>${seen}/${Q.length}</b><span>seen</span></div><div class="stat"><b>${mast}</b><span>mastered</span></div><div class="stat"><b>${S.best}</b><span>best streak</span></div></div>
+  <h2 class="sec">Practice by subject</h2><div class="subjects">${tops}</div>
   <h2 class="sec">Last 13 weeks</h2><div class="heat">${cells.join('')}</div>
-  <h2 class="sec">Practice by subject</h2><div class="topics">${tops}</div>
-  ${store.saveFail?'<p class="note bad" role="alert">Progress could not be saved on this device. Use Copy progress below now.</p>':backupDue()?`<p class="note">No backup for ${backupAge()} days. <button class="lnk" data-act="dl">Download one</button></p>`:''}
-  <details class="tools"><summary>Backup &amp; storage</summary>
-   <p>Progress lives only on this device. Copy it to move it to another device or keep a backup.</p>
-   <div class="row2"><button class="btn alt" data-act="copy">Copy progress</button><button class="btn alt" data-act="dl">Download file</button></div>
-   <p>Paste a backup to restore it (this replaces current progress; the current one is kept as a safety snapshot):</p>
-   <textarea id="imp" aria-label="Paste backup"></textarea>
-   <div class="row2"><button class="btn alt" data-act="imp">Restore</button><button class="btn alt" data-act="reset">Reset all</button></div>
-   <p id="msg" role="status"></p>
-   <h3 class="sub2">Version</h3>
-   <p>Lakehouse Daily <b>${verLine()}</b></p>
-   <div class="row2"><button class="btn alt" data-act="upd">Check for updates</button></div>
-   <h3 class="sub2">Storage</h3>
-   <p id="stor">Checking…</p>
-   <p>Automatic snapshots (last ${SNAPS} days, taken before the first answer of a day):</p>
-   <div class="row2"><select id="snaps" aria-label="Snapshots"></select><button class="btn alt" data-act="snap">Restore snapshot</button></div>
-  </details>
+  ${S.freeze.used.length?'<p class="note">Blue squares are days a streak freeze covered.</p>':''}
+  ${store.saveFail?'<p class="note bad" role="alert">Progress could not be saved on this device. Open Settings and use Copy progress now.</p>':backupDue()?`<p class="note">No backup for ${backupAge()} days. <button class="lnk" data-act="dl">Download one</button></p>`:''}
   <div class="foot"><b>${verLine()}</b><br>${Q.length} questions · ${Object.keys(TOP).length} topics · works offline${standalone?'':' · Install: Share → Add to Home Screen (iOS) or ⋮ → Install app (Android)'}</div>
- </div>`;
- fillStorage();
+ </div>
+ <div class="scrim" data-act="close" ${sheetOpen?'':'hidden'}></div>
+ <section class="sheet" role="dialog" aria-modal="true" aria-label="Settings" ${sheetOpen?'':'hidden'}>
+  <div class="sheethead"><h2>Settings</h2><button class="x" data-act="close" aria-label="Close settings"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <h3 class="sub2">Daily goal</h3>
+  <p>Answer this many questions to extend the streak. Every ${FREEZE_EVERY} streak days earns a freeze (up to ${FREEZE_MAX}) that covers a missed day.</p>
+  <div class="seg" role="group" aria-label="Daily goal">${GOALS.map(g=>`<button class="btn alt${S.goal===g?' on':''}" data-act="goal" data-n="${g}" aria-pressed="${S.goal===g}">${g}</button>`).join('')}</div>
+  <label class="sw"><input type="checkbox" id="pHide" ${S.prefs.hideStreak?'checked':''}> <span>Hide the streak</span></label>
+  <label class="sw"><input type="checkbox" id="pBadge" ${S.prefs.badge?'checked':''} ${'setAppBadge' in navigator?'':'disabled'}> <span>Show due cards on the app icon${'setAppBadge' in navigator?'':' (not supported here)'}</span></label>
+  <p>The number updates while the app is open or when you return to it. iPhone also needs notification permission; no notifications are sent.</p>
+  <h3 class="sub2">Backup</h3>
+  <p>Progress lives only on this device. Copy it to move it to another device or keep a backup.</p>
+  <div class="row2"><button class="btn alt" data-act="copy">Copy progress</button><button class="btn alt" data-act="dl">Download file</button></div>
+  <p>Paste a backup to restore it (this replaces current progress; the current one is kept as a safety snapshot):</p>
+  <textarea id="imp" aria-label="Paste backup"></textarea>
+  <div class="row2"><button class="btn alt" data-act="imp">Restore</button><button class="btn alt" data-act="reset">Reset all</button></div>
+  <p id="msg" role="status"></p>
+  <h3 class="sub2">Version</h3>
+  <p>Lakehouse Daily <b>${verLine()}</b></p>
+  <div class="row2"><button class="btn alt" data-act="upd">Check for updates</button></div>
+  <h3 class="sub2">Storage</h3>
+  <p id="stor">Checking…</p>
+  <p>Automatic snapshots (last ${SNAPS} days, taken before the first answer of a day):</p>
+  <div class="row2"><select id="snaps" aria-label="Snapshots"></select><button class="btn alt" data-act="snap">Restore snapshot</button></div>
+ </section>`;
+ document.body.classList.toggle('locked',sheetOpen);
+ if(sheetOpen)app.querySelector('.sheet').scrollTop=sheetTop;
+ fillStorage();updateBadge();
 }
 const verLine=()=>'v'+APP.version+' · build '+APP.build+' · content '+String(MAN.version||'?').slice(0,7);
 const backupAge=()=>dn(today())-dn(S.lastBackup||S.since||today());
@@ -314,6 +369,7 @@ function parseBackup(text){let j;try{j=JSON.parse(text)}catch(e){return{err:'Tha
  for(const [id,c] of Object.entries(x.cards))if(!c||typeof c!=='object'||!Number.isInteger(c.b)||c.b<0||c.b>=INT.length||![c.n,c.ok,c.due].every(Number.isFinite))return{err:'Card "'+id+'" in the backup is damaged. Nothing was changed.'}
  for(const k of ['xp','streak','best'])if(!Number.isFinite(x[k])||x[k]<0)return{err:'Field "'+k+'" in the backup is invalid. Nothing was changed.'}
  if(!x.days||typeof x.days!=='object'||Array.isArray(x.days))return{err:'The history in the backup is invalid. Nothing was changed.'}
+ if(!Number.isInteger(x.goal)||x.goal<1||x.goal>50||!Number.isInteger(x.freeze.have)||x.freeze.have<0||x.freeze.have>FREEZE_MAX||!Array.isArray(x.freeze.used))return{err:'The goal or streak data in the backup is invalid. Nothing was changed.'}
  const log=Array.isArray(j.log)?j.log:[];
  if(!log.every(r=>r&&typeof r.id==='string'&&Number.isFinite(r.ts)&&(r.ok===0||r.ok===1)))return{err:'The review log in the backup is invalid. Nothing was changed.'}
  return{s:x,log}}
@@ -328,12 +384,14 @@ function markBackup(){S.lastBackup=today();save()}
 function start(kind,arg){let ids=[];
  if(kind==='daily'){const dId=dailyId(),due=dueIds().filter(x=>x!==dId);ids=S.daily.done?[]:[dId];ids.push(...due.slice(0,3));
   const fill=pool=>{for(const x of shuffle(pool))if(ids.length<5&&!ids.includes(x))ids.push(x)};fill(unseen());fill(Q.map(q=>q.id))}
+ else if(kind==='quick'){ids=shuffle(dueIds()).slice(0,3);for(const x of [...shuffle(unseen()),...shuffle(Q.map(q=>q.id))])if(ids.length<3&&!ids.includes(x))ids.push(x)}
  else if(kind==='review')ids=dueIds().slice(0,15);
  else if(kind==='mix'){const due=dueIds();ids=shuffle(due).slice(0,4);for(const x of shuffle(Q.map(q=>q.id)))if(ids.length<10&&!ids.includes(x))ids.push(x);ids=shuffle(ids)}
  else if(kind==='dom'){const r=id=>card(id)?card(id).b:-1;ids=shuffle(Q.filter(q=>domOf(q.tp)===arg).map(q=>q.id)).sort((a,b)=>r(a)-r(b)).slice(0,10);ids=shuffle(ids)}
  else if(kind==='topic'){const r=id=>card(id)?card(id).b:-1;ids=shuffle(Q.filter(q=>q.tp===arg).map(q=>q.id)).sort((a,b)=>r(a)-r(b)).slice(0,8)}
  else if(kind==='list')ids=arg.slice();
  if(!ids.length){home();return}
+ sheetOpen=false;document.body.classList.remove('locked');
  ses={ids,i:0,ok:0,combo:0,max:0,xp:0,wrong:[]};prep();quiz();scrollTo(0,0)}
 function prep(){const q=BY[ses.ids[ses.i]];cur={q,checked:false,ok:false,isNew:!card(q.id),t0:performance.now()};
  if(q.t==='mcq'){cur.perm=shuffle(q.o.map((_,i)=>i));cur.sel=null}
@@ -376,7 +434,7 @@ function check(r){const c=cur,q=c.q;if(c.checked||!ready()||(q.t==='recall'&&!(c
  if(q.t==='recall')c.ok=r>1;
  c.checked=true;
  if(c.ok){ses.ok++;ses.combo++;ses.max=Math.max(ses.max,ses.combo);c.gain=5+5*(q.lv||1)+(r===2?0:Math.min(ses.combo-1,5)*2)}else{ses.combo=0;ses.wrong.push(q.id);c.gain=2}
- ses.xp+=c.gain;S.xp+=c.gain;grade(q.id,c.ok,Math.round(performance.now()-c.t0),r);quiz();
+ ses.xp+=c.gain;S.xp+=c.gain;grade(q.id,c.ok,Math.round(performance.now()-c.t0),r);updateBadge();quiz();
  const a=app.querySelector('.act');a&&a.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function next(){ses.i++;if(ses.i<ses.ids.length){prep();quiz();scrollTo(0,0)}else done()}
 function done(){const n=ses.ids.length,L=level(S.xp);
@@ -392,7 +450,11 @@ function done(){const n=ses.ids.length,L=level(S.xp);
 const msg=t=>{const m=document.getElementById('msg');if(m)m.textContent=t};
 let resetArm=false;
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.dataset.act==='text')return;const a=b.dataset.act;
- if(a==='daily')start('daily');else if(a==='review')start('review');else if(a==='mix')start('mix');else if(a==='topic')start('topic',b.dataset.k);else if(a==='dom')start('dom',b.dataset.k);
+ if(a==='settings'){sheetOpen=true;home();app.querySelector('.sheet .x').focus();return}
+ if(a==='close'){sheetOpen=false;home();app.querySelector('.gear').focus();return}
+ if(a==='goal'){S.goal=+b.dataset.n;bump();save();home();return}
+ if(a==='quick')start('quick');
+ else if(a==='daily')start('daily');else if(a==='review')start('review');else if(a==='mix')start('mix');else if(a==='topic')start('topic',b.dataset.k);else if(a==='dom')start('dom',b.dataset.k);
  else if(a==='quit'||a==='home')home();
  else if(a==='retry')start('list',ses.wrong);
  else if(a==='sel'){cur.sel=+b.dataset.i;quiz()}
@@ -410,15 +472,21 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to reset';setTimeout(()=>{resetArm=false;if(b.isConnected)b.textContent='Reset all'},4000)}else{resetArm=false;applyState(fresh(),[],'before reset').then(home)}}
 });
 app.addEventListener('input',e=>{if(e.target.id!=='ans'||!cur)return;cur.text=e.target.value;const btn=app.querySelector('[data-act=check]');if(btn)btn.disabled=!ready()});
-app.addEventListener('change',e=>{const s=e.target.closest('select[data-act=mat]');if(!s||!cur)return;cur.pick[+s.dataset.i]=s.value;const btn=app.querySelector('[data-act=check]');if(btn)btn.disabled=!ready()});
-document.addEventListener('keydown',e=>{if(!cur||e.target.tagName==='SELECT')return;
+app.addEventListener('change',e=>{
+ if(e.target.id==='pHide'){S.prefs={...S.prefs,hideStreak:e.target.checked};save();home();return}
+ if(e.target.id==='pBadge'){const on=e.target.checked;S.prefs={...S.prefs,badge:on};save();
+  const ask=on&&'Notification' in window&&Notification.permission==='default'?Notification.requestPermission():Promise.resolve(window.Notification?.permission);
+  Promise.resolve(ask).catch(()=>{}).then(p=>{updateBadge();if(on&&p==='denied')msg('Notifications are blocked for this app, so the icon badge may not appear.')});return}
+ const s=e.target.closest('select[data-act=mat]');if(!s||!cur)return;cur.pick[+s.dataset.i]=s.value;const btn=app.querySelector('[data-act=check]');if(btn)btn.disabled=!ready()});
+document.addEventListener('keydown',e=>{if(sheetOpen&&e.key==='Escape'){sheetOpen=false;home();return}
+ if(!cur||e.target.tagName==='SELECT')return;
  if(e.target.id==='ans'){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();check()}return}
  if(e.target.tagName==='TEXTAREA')return;
  if(cur.q.t==='recall'&&cur.revealed&&!cur.checked){if(/^[1-4]$/.test(e.key))check(+e.key);else if(e.key==='Escape')home();return} // Enter/Space activate the focused rating button
  if(e.key==='Enter'){e.preventDefault();cur.checked?next():cur.q.t==='recall'?(cur.revealed||(cur.revealed=true,quiz())):check()}
  else if(cur.q.t==='mcq'&&!cur.checked&&/^[1-4]$/.test(e.key)&&+e.key<=cur.q.o.length){cur.sel=+e.key-1;quiz()}
  else if(e.key==='Escape')home()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncContent();if(!ses)home()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){updateBadge();return}syncContent();if(!ses&&!sheetOpen)home()});
 function showUpdate(){if(document.getElementById('upd'))return;const b=document.createElement('div');b.id='upd';b.className='upd';b.setAttribute('role','status');b.innerHTML='A new version was installed. <button class="lnk" id="updgo">Reload now</button>';document.body.appendChild(b);document.getElementById('updgo').onclick=()=>location.reload()}
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpdate()})}
 if('serviceWorker' in navigator){const reg=()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}};/* the app starts asynchronously, so 'load' may already have fired */document.readyState==='complete'?reg():window.addEventListener('load',reg)}

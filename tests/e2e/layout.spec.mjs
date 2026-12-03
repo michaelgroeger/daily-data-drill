@@ -14,8 +14,9 @@ test('360 px: no horizontal scroll on any screen', async ({ page }) => {
   await noHScroll(page, 'home');
   await page.locator('details.dom summary').first().click();
   await noHScroll(page, 'home with subject list');
-  await page.locator('details.tools summary').click();
-  await noHScroll(page, 'backup & storage');
+  await page.locator('[data-act=settings]').click();
+  await noHScroll(page, 'settings sheet');
+  await page.locator('.sheet [data-act=close]').click();
   await page.locator('[data-act=daily]').first().click();
   for (let i = 0; i < 3; i++) {
     await noHScroll(page, `question ${i + 1}`);

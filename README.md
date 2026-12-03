@@ -20,10 +20,10 @@ Other options: Netlify Drop (drag the folder onto app.netlify.com/drop) or Cloud
 - **Daily drill (5):** today's question (same all day), plus up to 3 reviews that are due, filled with new questions.
 - **Spaced repetition:** a correct answer moves a card up a box (review after 1, 2, 4, 8, 16, 32 days); a miss sends it back to box 0 and it is due again today. "Mastered" = box 3 or higher.
 - **XP & levels:** 5 + 5 × difficulty per correct answer, plus up to +10 combo bonus. Levels go Landing zone → Bronze → Silver → Gold → Serving layer → Platform engineer → Lakehouse architect → Principal.
-- **Streak:** goes up on any day you answer at least one question.
+- **Streak and daily goal:** the streak goes up on days when you reach the daily goal (default 5, set in Settings). Every 7 streak days earns a freeze (at most 2) that covers a missed day automatically. The streak can be hidden.
 - **Formats:** multiple choice, put-in-order, matching, typed output (type what code prints or returns) and recall (answer freely, reveal, rate yourself Again / Hard / Good / Easy: Again resets the card, Hard keeps its box, Good moves up one, Easy two).
 - **Keyboard:** 1–4 to pick (or to rate a recall card), Enter to check/next, Esc to go home.
-- **Progress** is stored on the device in IndexedDB (with a localStorage mirror), plus an append-only review log and a snapshot of each day's starting state (last 7 kept). The app asks the browser for persistent storage; "Backup & storage" shows the result, space used, last backup and lets you restore a snapshot. After 14 days without a backup the home screen shows a one-line reminder. Use "Copy progress" or "Download file" to back up or move progress to another device; restoring validates the backup first and keeps the previous progress as a safety snapshot.
+- **Progress** is stored on the device in IndexedDB (with a localStorage mirror), plus an append-only review log and a snapshot of each day's starting state (last 7 kept). The app asks the browser for persistent storage; Settings shows the result, space used, last backup and lets you restore a snapshot. After 14 days without a backup the home screen shows a one-line reminder. In Settings, use "Copy progress" or "Download file" to back up or move progress to another device; restoring validates the backup first and keeps the previous progress as a safety snapshot.
 
 ## Adding your own questions
 
@@ -52,7 +52,7 @@ Merging a content PR deploys it with GitHub Pages (usually within a minute or tw
 
 ## Versions and releases
 
-- The app version (`v0.1.0`) lives in `package.json`; the home screen footer and *Backup & storage* show **version, build id and content id**, e.g. `v0.1.0 · build 7711cba2 · content 97b8820`. The build id changes with any change to the app or content, so it tells you exactly which state your phone runs. *Check for updates* in *Backup & storage* forces a check.
+- The app version (`v0.1.0`) lives in `package.json`; the home screen footer and *Settings* show **version, build id and content id**, e.g. `v0.1.0 · build 7711cba2 · content 97b8820`. The build id changes with any change to the app or content, so it tells you exactly which state your phone runs. *Check for updates* in *Settings* forces a check.
 - Every user-visible change goes under **Unreleased** in `CHANGELOG.md` (CI enforces it for PRs touching the app or content; label `skip-changelog` to bypass).
 - To release: `npm run release -- patch|minor|major` (moves Unreleased to the new version, bumps `package.json`, rebuilds), commit on a `release/vX.Y.Z` branch, open a PR. When it merges, `release.yml` tags `vX.Y.Z` and creates a GitHub release with the notes and a zip of the deployable files.
 - **Roll back:** revert the PR on `main`, or restore the files of an older release zip, and run `npm run build`; phones pick up the older build on the next online launch.

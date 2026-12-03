@@ -13,6 +13,16 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- Daily goal (3, 5, 10 or 20 questions) with a filling goal tank, and streak freezes: one is earned every 7 streak days (at most 2) and covers a missed day automatically; covered days are blue in the calendar.
+- A single main button that offers the daily drill, then due reviews, then extra practice, with an estimated time from your own answer speed; a "Quick 3" mode.
+- Optional due-card badge on the app icon (updates while the app is open; iPhone needs notification permission, no notifications are sent).
+- Settings sheet (goal, hide streak, badge, backup, version, storage, snapshots).
+
+### Changed
+- The streak now grows on days when the daily goal is reached, not after any single answer. Existing streaks carry over.
+- Redesigned home screen: subjects as cards with mastery rings in bronze, silver and gold.
+
 ## [0.5.0] - 2026-12-03
 
 ### Added
