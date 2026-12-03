@@ -25,7 +25,7 @@ async function once(url, method) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), TIMEOUT);
   try {
-    return await fetch(url, { method, redirect: 'follow', signal: ctl.signal, headers: { 'user-agent': 'Mozilla/5.0 (compatible; lakehouse-daily-linkcheck)', accept: 'text/html,*/*' } });
+    return await fetch(url, { method, redirect: 'follow', signal: ctl.signal, headers: { 'user-agent': 'Mozilla/5.0 (compatible; daily-data-drill-linkcheck)', accept: 'text/html,*/*' } });
   } finally { clearTimeout(t); }
 }
 async function check(url) {

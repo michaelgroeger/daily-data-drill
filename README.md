@@ -1,19 +1,28 @@
-# Lakehouse Daily
+# Daily Data Drill
 
-Offline daily practice for Databricks, OLAP and lakehouse questions. A static PWA: no backend, no build step, no tracking.
+Offline daily practice for data management, data engineering, Databricks, system design, time series, SQL and Python. A static PWA: no backend, no build step, no tracking.
 
 ## Install on your phone (once, ~3 minutes)
 
 A home-screen app that works offline needs to be served over HTTPS once. GitHub Pages is the simplest option:
 
-1. Create a new GitHub repo (e.g. `lakehouse-daily`) and upload all files in this folder to it.
+1. Create a new GitHub repo (e.g. `daily-data-drill`) and upload all files in this folder to it.
 2. Repo → Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/ (root)` → Save.
-3. Open `https://<your-user>.github.io/lakehouse-daily/` on your phone.
+3. Open `https://michaelgroeger.github.io/daily-data-drill/` on your phone.
    - iPhone (Safari): Share → Add to Home Screen.
    - Android (Chrome): ⋮ → Install app.
 4. Open it once from the home screen while online. From then on it works in airplane mode.
 
 Other options: Netlify Drop (drag the folder onto app.netlify.com/drop) or Cloudflare Pages work the same way.
+
+## Moving from the old address (Lakehouse Daily)
+
+The old address stopped working when the repository was renamed, but an installed copy still opens from its offline cache.
+
+1. In the **old** app, make a backup: Settings → Download file.
+2. Open https://michaelgroeger.github.io/daily-data-drill/ in Chrome (or Safari) and install it.
+3. Check your streak and XP. If they are missing (iPhone keeps each installed app separately), use Settings → Restore.
+4. Remove the old icon. **Do not tick "also delete data"** when Android asks: both apps share the same stored progress.
 
 ## How it works
 

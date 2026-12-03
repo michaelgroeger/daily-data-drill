@@ -14,13 +14,26 @@ test('first visit online, then the app and its content work offline', async ({ p
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('.hero h1')).toHaveText('Lakehouse Daily');
+  await expect(page.locator('.hero h1')).toHaveText('Daily Data Drill');
   await expect(page.locator('.foot')).toContainText(`${total} questions`);
   await page.locator('[data-act=daily]').first().click();
   await expect(page.locator('.qc h3')).toBeVisible();
   await expect(page.locator('button[data-act=sel], button[data-act=pick], select[data-act=mat]').first()).toBeVisible();
   await page.locator('[data-act=quit]').click();
   await expect(page.locator('.hero h1')).toBeVisible();
+});
+
+test('a backup made under the old name still restores, and other caches are left alone', async ({ page }) => {
+  await page.addInitScript(() => { caches.open('lakedrill-old-install'); });
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter(k => k.startsWith('datadrill-')).length)).toBe(1);
+  expect(await page.evaluate(async () => (await caches.keys()).includes('lakedrill-old-install'))).toBe(true);
+  await page.locator('[data-act=settings]').click();
+  await page.locator('#imp').fill(JSON.stringify({ app: 'lakehouse-daily', schemaVersion: 2, state: { cards: {}, xp: 123, streak: 0, best: 4, days: {} }, log: [] }));
+  await page.locator('[data-act=imp]').click();
+  await expect(page.locator('#msg')).toContainText('Restored');
+  await expect(page.locator('.lvl small')).toContainText('123 XP');
 });
 
 test('the app shows its version', async ({ page }) => {

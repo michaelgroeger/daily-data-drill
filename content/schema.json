@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://michaelgroeger.github.io/lakehouse-daily/content/schema.json",
-  "title": "Lakehouse Daily content file (schema v3: adds out and recall formats)",
+  "$id": "https://michaelgroeger.github.io/daily-data-drill/content/schema.json",
+  "title": "Daily Data Drill content file (schema v3: adds out and recall formats)",
   "type": "object",
   "required": [
     "domain",

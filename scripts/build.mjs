@@ -1,7 +1,7 @@
 // Stamps everything that depends on the content or the app version. Run after any change: npm run build
 //   1. content/manifest.json   file list with count + sha256, version = hash of all content
 //   2. index.html              `const APP={version,build}` line (shown in the app footer)
-//   3. sw.js                   cache name `lakedrill-<version>-<build>` so phones fetch a fresh copy
+//   3. sw.js                   cache name `datadrill-<version>-<build>` so phones fetch a fresh copy
 // version = package.json "version" (the single source). build = 8 hex chars over the version, the app code
 // (index.html without its stamp line), the web manifest and the content hash. Any change to the app or the
 // content therefore changes the build id, which is what you see on the phone.
@@ -39,7 +39,7 @@ export function build({ write = true } = {}) {
   html = html.replace(STAMP, `const APP={version:'${version}',build:'${build}'};//@stamp`);
   let sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   if (!SW_VERSION.test(sw)) throw new Error("sw.js is missing the `const VERSION = '...';` line");
-  sw = sw.replace(SW_VERSION, `const VERSION = 'lakedrill-${version}-${build}';`);
+  sw = sw.replace(SW_VERSION, `const VERSION = 'datadrill-${version}-${build}';`);
 
   const out = { 'content/manifest.json': manifest, 'index.html': html, 'sw.js': sw };
   if (write) for (const [f, text] of Object.entries(out)) fs.writeFileSync(path.join(ROOT, f), text);

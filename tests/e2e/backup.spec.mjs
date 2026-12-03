@@ -16,7 +16,7 @@ test('export, reset, import restores identical progress', async ({ page }) => {
   await page.locator('[data-act=settings]').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-act=dl]').click()]);
   const text = fs.readFileSync(await download.path(), 'utf8');
-  expect(JSON.parse(text)).toMatchObject({ schemaVersion: 2, app: 'lakehouse-daily' });
+  expect(JSON.parse(text)).toMatchObject({ schemaVersion: 2, app: 'daily-data-drill' });
 
   await page.locator('[data-act=reset]').click();
   await page.locator('[data-act=reset]').click();

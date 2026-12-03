@@ -42,7 +42,7 @@ jobs:
           VERSION: ${{ steps.v.outputs.version }}
         run: |
           node scripts/release.mjs notes "$VERSION" > notes.md
-          git archive --format=zip -o "lakehouse-daily-v$VERSION.zip" HEAD \
+          git archive --format=zip -o "daily-data-drill-v$VERSION.zip" HEAD \
             index.html sw.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png content
-          gh release create "v$VERSION" "lakehouse-daily-v$VERSION.zip" \
+          gh release create "v$VERSION" "daily-data-drill-v$VERSION.zip" \
             --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md --latest
