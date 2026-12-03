@@ -2,9 +2,9 @@ import { test, expect, Q, contentServer, answer } from './helpers.mjs';
 
 test.use({ serviceWorkers: 'block', timezoneId: 'UTC', viewport: { width: 360, height: 740 } });
 
-const stored = page => page.evaluate(() => JSON.parse(localStorage['lakedrill.v1']));
+const stored = page => page.evaluate(() => JSON.parse(localStorage['datadrill.v1']));
 const seed = (page, state) => page.addInitScript(s => {
-  if (!sessionStorage.getItem('seeded')) { localStorage.setItem('lakedrill.v1', s); sessionStorage.setItem('seeded', '1'); }
+  if (!sessionStorage.getItem('seeded')) { localStorage.setItem('datadrill.v1', s); sessionStorage.setItem('seeded', '1'); }
 }, JSON.stringify({ schemaVersion: 2, rev: 5, cards: {}, xp: 0, best: 0, days: {}, daily: null, since: '2026-12-01', lastBackup: null, streak: 0, last: null, ...state }));
 const open = async (page, ids = ['m1', 'o1', 'a1']) => {
   await page.clock.install({ time: new Date('2026-12-10T09:00:00Z') });

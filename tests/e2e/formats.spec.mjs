@@ -7,7 +7,7 @@ const start = async (page, ids) => {
   await page.goto('/');
   await page.locator('[data-act=daily]').first().click();
 };
-const card = (page, id) => page.evaluate(i => JSON.parse(localStorage['lakedrill.v1']).cards[i], id);
+const card = (page, id) => page.evaluate(i => JSON.parse(localStorage['datadrill.v1']).cards[i], id);
 const overflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test('typed output: check needs text, spacing and smart quotes are forgiven, Enter checks', async ({ page }) => {

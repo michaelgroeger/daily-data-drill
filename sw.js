@@ -1,5 +1,5 @@
 // VERSION is stamped by `npm run build` (app version + build id); do not edit by hand.
-const VERSION = 'lakedrill-0.7.0-fb1b0d76';
+const VERSION = 'datadrill-0.7.0-729da475';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './content/manifest.json', './content/units.json'];
 self.addEventListener('install', e => {
   // Precache the shell plus every content file listed in content/manifest.json, so all decks work offline.
@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
   })());
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^(datadrill|lakedrill)-/.test(k) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Stale-while-revalidate: answer from cache instantly (works offline), refresh the cache in the background.
 self.addEventListener('fetch', e => {

@@ -4,7 +4,7 @@ Guidance for Claude working in this repository.
 
 ## What this is
 
-Lakehouse Daily is the owner's personal, offline-first practice app (a static PWA on GitHub Pages, installed on a phone). It exists to keep the owner sharp and up to date, and to extend their knowledge of:
+Daily Data Drill (formerly Lakehouse Daily) is the owner's personal, offline-first practice app (a static PWA on GitHub Pages, installed on a phone). It exists to keep the owner sharp and up to date, and to extend their knowledge of:
 
 - data management (DAMA-DMBOK), from an engineering-management point of view **and** with real technical depth
 - data engineering and Databricks, system design, time series (storing, processing, analysing)
@@ -54,6 +54,7 @@ Add to these two lists whenever the owner gives new feedback. Record what they s
 - The link check does not notice JavaScript redirects.
 
 ### Never
+- Rename the storage names (`datadrill.v1` in localStorage, IndexedDB `datadrill`) without a migration: saved progress would be lost.
 - Commit anything from `files/` (reference books, ignored by git) or copy their text or figures.
 - Reuse or change a question id, or delete a question (retire it).
 - Lose the owner's progress: new state fields need defaults in `fresh()`, a merge in `upgrade()` and validation in `parseBackup()`.

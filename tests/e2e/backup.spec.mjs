@@ -3,7 +3,7 @@ import { test, expect, contentServer, drill, seenCount } from './helpers.mjs';
 
 test.use({ serviceWorkers: 'block', timezoneId: 'UTC' });
 
-const state = page => page.evaluate(() => { const s = JSON.parse(localStorage['lakedrill.v1']); return { cards: s.cards, xp: s.xp, streak: s.streak, best: s.best, last: s.last, days: s.days }; });
+const state = page => page.evaluate(() => { const s = JSON.parse(localStorage['datadrill.v1']); return { cards: s.cards, xp: s.xp, streak: s.streak, best: s.best, last: s.last, days: s.days }; });
 
 test('export, reset, import restores identical progress', async ({ page }) => {
   await contentServer().install(page);
@@ -16,7 +16,7 @@ test('export, reset, import restores identical progress', async ({ page }) => {
   await page.locator('[data-act=settings]').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-act=dl]').click()]);
   const text = fs.readFileSync(await download.path(), 'utf8');
-  expect(JSON.parse(text)).toMatchObject({ schemaVersion: 2, app: 'lakehouse-daily' });
+  expect(JSON.parse(text)).toMatchObject({ schemaVersion: 2, app: 'daily-data-drill' });
 
   await page.locator('[data-act=reset]').click();
   await page.locator('[data-act=reset]').click();

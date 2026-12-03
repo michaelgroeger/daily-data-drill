@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lakehouse Daily</title>
+<title>Daily Data Drill</title>
 <meta name="theme-color" content="#00463c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Lakehouse">
+<meta name="apple-mobile-web-app-title" content="Data Drill">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -170,8 +170,8 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.7.0',build:'fb1b0d76'};//@stamp
-const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
+const APP={version:'0.7.0',build:'729da475'};//@stamp
+const KEY='datadrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -183,14 +183,14 @@ const fromDn=n=>new Date(n*864e5).toISOString().slice(0,10);
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- progress storage ----------
-   Primary: IndexedDB ('lakedrill'): state (current), log (append-only review log), snap (daily snapshots + 'safety').
+   Primary: IndexedDB ('datadrill'): state (current), log (append-only review log), snap (daily snapshots + 'safety').
    Mirror: localStorage[KEY], written synchronously on every save. On load the copy with the higher `rev` wins,
    so a failure of either store cannot lose progress. Schema 1 = old localStorage-only shape (migrated on first load). */
 const SCHEMA=2,SNAPS=7,BACKUP_DAYS=14;
 const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null,goal:5,freeze:{have:0,used:[]},prefs:{hideStreak:false,badge:false,vibrate:false,sound:false,conf:true},bests:{combo:0,typedMs:0},next:null,cal:[],ach:{},wager:null,stat:{typedRun:0,comebacks:0,boss:0,cleared:[],dom:{}},added:null});
 function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);o.freeze=Object.assign(fresh().freeze,x.freeze);o.prefs=Object.assign(fresh().prefs,x.prefs);o.bests=Object.assign(fresh().bests,x.bests);o.stat=Object.assign(fresh().stat,x.stat);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
 const DB={db:null,ok:false,
- open(){return new Promise(res=>{try{const r=indexedDB.open('lakedrill',2);
+ open(){return new Promise(res=>{try{const r=indexedDB.open('datadrill',2);
   r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('state'))d.createObjectStore('state');if(!has('log'))d.createObjectStore('log',{autoIncrement:true});if(!has('snap'))d.createObjectStore('snap');if(!has('content'))d.createObjectStore('content')};
   r.onsuccess=()=>{DB.db=r.result;DB.ok=true;res(true)};r.onerror=r.onblocked=()=>res(false)}catch(e){res(false)}})},
  run(store,mode,fn){return new Promise(res=>{if(!DB.ok)return res(null);try{const t=DB.db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&'result' in r?r.result:true);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}})},
@@ -370,7 +370,7 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
  const sheetTop=app.querySelector('.sheet')?.scrollTop||0;
  app.innerHTML=`
  <header class="hero"><div class="wrap">
-  <div class="top"><div><h1>Lakehouse Daily</h1><div class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div>
+  <div class="top"><div><h1>Daily Data Drill</h1><div class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div>
    <button class="gear" data-act="settings" aria-label="Settings" aria-expanded="${sheetOpen}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div class="board${hide?' nostreak':''}">
    ${hide?'':`<div class="streak"><b>${st}</b><span>day streak</span>${S.freeze.have?`<em>❄ ${S.freeze.have} freeze${S.freeze.have>1?'s':''}</em>`:''}</div>`}
@@ -419,7 +419,7 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
   <div class="row2"><button class="btn alt" data-act="imp">Restore</button><button class="btn alt" data-act="reset">Reset all</button></div>
   <p id="msg" role="status"></p>
   <h3 class="sub2">Version</h3>
-  <p>Lakehouse Daily <b>${verLine()}</b></p>
+  <p>Daily Data Drill <b>${verLine()}</b></p>
   <div class="row2"><button class="btn alt" data-act="upd">Check for updates</button></div>
   <h3 class="sub2">Storage</h3>
   <p id="stor">Checking…</p>
@@ -443,10 +443,10 @@ async function fillStorage(){const el=document.getElementById('stor');if(!el)ret
  const sel=document.getElementById('snaps');if(!sel)return;const ks=DB.ok?(((await DB.keys('snap'))||[]).sort().reverse()):[];
  sel.innerHTML=ks.length?ks.map(k=>'<option value="'+esc(k)+'">'+(k==='safety'?'Safety copy (before last restore/reset)':esc(k))+'</option>').join(''):'<option value="">No snapshots yet</option>'}
 function parseBackup(text){let j;try{j=JSON.parse(text)}catch(e){return{err:'That is not valid backup text.'}}
- if(!j||typeof j!=='object')return{err:'That does not look like a Lakehouse Daily backup.'}
+ if(!j||typeof j!=='object')return{err:'That does not look like a Daily Data Drill backup.'}
  const st=j.state&&typeof j.state==='object'?j.state:j,ver=+(j.schemaVersion||st.schemaVersion||1);
  if(ver>SCHEMA)return{err:'This backup is from a newer version of the app. Update the app first.'}
- const x=upgrade(st);if(!x)return{err:'That does not look like a Lakehouse Daily backup.'}
+ const x=upgrade(st);if(!x)return{err:'That does not look like a Daily Data Drill backup.'}
  for(const [id,c] of Object.entries(x.cards))if(!c||typeof c!=='object'||!Number.isInteger(c.b)||c.b<0||c.b>=INT.length||![c.n,c.ok,c.due].every(Number.isFinite))return{err:'Card "'+id+'" in the backup is damaged. Nothing was changed.'}
  for(const c of Object.values(x.cards))if((c.note!==undefined&&typeof c.note!=='string')||(c.miss!==undefined&&typeof c.miss!=='string'))return{err:'A card note in the backup is damaged. Nothing was changed.'}
  if(!Array.isArray(x.cal)||!x.cal.every(v=>v===0||v===1))return{err:'The confidence history in the backup is invalid. Nothing was changed.'}
@@ -463,7 +463,7 @@ async function applyState(x,log,note){ // replace progress; the old state is kep
  if(DB.ok)await DB.put('snap',{date:today(),rev:S.rev,state:S,note},'safety');
  x.rev=Math.max(S.rev||0,x.rev||0);S=x;save();
  if(DB.ok&&log){await DB.clear('log');for(const r of log)await DB.add('log',r)}}
-async function makeBackup(){const log=(await DB.all('log'))||[];return JSON.stringify({app:'lakehouse-daily',schemaVersion:SCHEMA,exportedAt:new Date().toISOString(),state:S,log})}
+async function makeBackup(){const log=(await DB.all('log'))||[];return JSON.stringify({app:'daily-data-drill',schemaVersion:SCHEMA,exportedAt:new Date().toISOString(),state:S,log})}
 function markBackup(){S.lastBackup=today();save();checkAch()}
 
 /* ---------- feel ---------- */
@@ -607,7 +607,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='rate')check(+b.dataset.r);
  else if(a==='upd'){if(!navigator.serviceWorker){msg('Updates are not supported in this browser.');return}msg('Checking…');syncContent(true).then(r=>{if(r==='updated')msg('Questions updated.');else if(r==='needs-app-update')msg('New questions need a newer app version; reload to update the app.')});navigator.serviceWorker.getRegistration().then(r=>r?r.update().then(()=>setTimeout(()=>{if(!document.getElementById('upd'))msg('You are on the latest version: '+verLine())},2500)):msg('Not installed as an app yet; reload the page.')).catch(()=>msg('Could not check right now. Are you online?'))}
  else if(a==='copy'){makeBackup().then(t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{markBackup();msg('Copied. Paste it somewhere safe.');fillStorage()},()=>{const ta=document.getElementById('imp');ta.value=t;ta.select();msg('Copy blocked here; the backup is selected in the box above.')})})}
- else if(a==='dl'){makeBackup().then(t=>{try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='lakehouse-daily-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);markBackup();msg('Download started.');fillStorage()}catch(err){msg('Download not available here; use Copy.')}})}
+ else if(a==='dl'){makeBackup().then(t=>{try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='daily-data-drill-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);markBackup();msg('Download started.');fillStorage()}catch(err){msg('Download not available here; use Copy.')}})}
  else if(a==='imp'){const r=parseBackup(document.getElementById('imp').value);if(r.err){msg(r.err);return}
   applyState(r.s,r.log,'before import').then(()=>{home();msg('Restored '+Object.keys(r.s.cards).length+' cards and '+r.log.length+' reviews.')})}
  else if(a==='snap'){const k=document.getElementById('snaps').value;if(!k)return;DB.get('snap',k).then(r=>{const x=r&&upgrade(r.state);if(!x){msg('That snapshot could not be read.');return}applyState(x,null,'before snapshot restore').then(()=>{home();msg('Restored the snapshot from '+k+'.')})})}

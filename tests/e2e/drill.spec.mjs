@@ -5,7 +5,7 @@ test.use({ serviceWorkers: 'block', timezoneId: 'UTC' });
 test('daily drill: all questions, done screen, XP and streak', async ({ page }) => {
   await contentServer().install(page);
   await page.goto('/');
-  await expect(page.locator('.hero h1')).toHaveText('Lakehouse Daily');
+  await expect(page.locator('.hero h1')).toHaveText('Daily Data Drill');
   expect(await streak(page)).toBe(0);
   const seen = await drill(page, true);
   expect(seen.map(q => q.id).sort()).toEqual(['a1', 'm1', 'o1']);

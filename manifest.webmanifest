@@ -1,7 +1,7 @@
 {
-  "name": "Lakehouse Daily",
-  "short_name": "Lakehouse",
-  "description": "Daily practice for Databricks, OLAP and lakehouse questions. Works offline.",
+  "name": "Daily Data Drill",
+  "short_name": "Data Drill",
+  "description": "Daily practice for data management, data engineering, SQL and Python. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

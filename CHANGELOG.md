@@ -1,17 +1,22 @@
 # Changelog
 
-All notable changes to Lakehouse Daily. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+All notable changes to Daily Data Drill (called Lakehouse Daily up to 0.7.0). Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) while below 1.0:
 
 - **0.MINOR.0**: new feature or behaviour change in the app (new screen, storage change, new format).
 - **0.x.PATCH**: content-only changes (questions, sources, fixes) and small bug fixes.
-- **1.0.0**: the release checklist in [#21](https://github.com/michaelgroeger/lakehouse-daily/issues/21) is green.
+- **1.0.0**: the release checklist in [#21](https://github.com/michaelgroeger/daily-data-drill/issues/21) is green.
 
 Write user-visible changes under **Unreleased** in every PR that touches the app or the content (CI checks this).
 To cut a release: `npm run release -- patch|minor|major`, open a PR; merging it tags and publishes the release.
 The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
+
+### Changed
+- The app is now called **Daily Data Drill** and lives at https://michaelgroeger.github.io/daily-data-drill/ (the old address no longer works). Install it again from the new address.
+- Storage was renamed with the app, so progress starts fresh. To keep it, make a backup in the old app and restore it in the new one.
+- The offline cache only removes this app's own old versions, not other caches on the same site.
 
 ### Changed
 - 64 questions reworded so they describe a situation and ask a full question, and define the symbols, tables and columns they use (for example the `T` in the generic-function question, and R, W and N in the quorum questions). Ids and correct answers are unchanged, so progress carries over.
