@@ -13,6 +13,7 @@ export const Q = {
   a1: { ...base_q, id: 'a1', format: 'mat', q: 'Match each term.', p: [['Alpha', 'first letter'], ['Beta', 'second letter'], ['Gamma', 'third letter']], x: 'Explanation of which term belongs to which description in this question.' },
   t1: { ...base_q, id: 't1', format: 'out', q: 'What does this print?', code: 'print([1, 2], "a b")', a: ['[1, 2] a b'], x: 'Explanation of what the snippet prints and why the spacing looks like this.' },
   r1: { ...base_q, id: 'r1', format: 'recall', q: 'Explain why a transaction log gives atomic commits.', answer: 'A commit is a single new log file, so readers see either all of it or none of it.', x: 'Explanation that supports the model answer given for this recall question.' },
+  b3: { ...base_q, difficulty: 3, id: 'b3', format: 'mcq', q: 'Which option solves the hard one?', o: ['Hard right', 'Hard wrong', 'Also wrong', 'Wrong again'], x: 'Explanation for the difficult question that serves as the boss in tests.' },
   n1: { ...base_q, id: 'n1', format: 'mcq', q: 'A question added in a later content version?', o: ['Added answer', 'Other a', 'Other b', 'Other c'], x: 'Explanation for the question that arrives with a content update later.' },
 };
 const units = { domains: { databricks: { title: 'Databricks & lakehouse', units: { delta: { title: 'Delta Lake', card: '' } } } } };
@@ -87,7 +88,11 @@ export async function drill(page, right = true, start = 'daily') {
   for (;;) {
     seen.push(await answer(page, right));
     await page.locator('button[data-act=next]').click();
-    if (await page.locator('.done').count()) return seen;
+    if (await page.locator('.done').count()) {
+      const card = page.locator('[data-act=lvok]');
+      if (await card.count()) await card.click(); // dismiss a level-up card
+      return seen;
+    }
   }
 }
 export const home = page => page.locator('[data-act=home]').click();
