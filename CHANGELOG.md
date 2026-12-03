@@ -13,9 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
 ### Added
-- System design deck, part 1: 20 sourced questions on reliability patterns, SRE and observability, caching, and partitioning, hashing and quorums (AWS Builders' Library, Google SRE book, Redis and Cassandra docs, Fowler).
-- System design deck, part 2: 20 sourced questions on consistency and consensus (Raft, Jepsen, CAP and PACELC), messaging and streaming (Kafka, transactional outbox), estimation and latency numbers, and data-platform design (Kreps, Discord, Debezium). Together with part 1 the deck has 40 questions in 8 units.
+- System design deck: 40 sourced questions in 8 units, with 28 % ordering and matching questions (reliability patterns, SRE and observability, caching, partitioning and quorums, consistency and consensus, messaging and streaming, estimation and latency numbers, data-platform design). Sources include the AWS Builders' Library, Google SRE book, Raft paper, Jepsen, Kafka docs, the System Design Primer and the Discord engineering blog.
 
 ## [0.2.0] - 2026-12-03
 
