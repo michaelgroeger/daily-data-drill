@@ -13,6 +13,8 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-03
+
 ### Added
 - Code is now formatted and highlighted: SQL and Python snippets, code answers, inline names in questions and explanations (a small built-in Markdown subset: inline code, fenced blocks, bold).
 
