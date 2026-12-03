@@ -1,0 +1,96 @@
+{
+ "domain": "system-design",
+ "unit": "sd_msg",
+ "questions": [
+  {
+   "domain": "system-design",
+   "unit": "sd_msg",
+   "id": "sd26",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Kafka events with the same key go to the same partition. What ordering does Kafka guarantee?",
+   "o": [
+    "Any consumer reads a partition's events in exactly the order they were written; there is no global order across partitions",
+    "Total order across all partitions of the topic",
+    "No ordering at all, only delivery",
+    "Order by event timestamp, whatever the partition"
+   ],
+   "x": "Events with the same key (for example a customer ID) land in one partition, so per-key order is preserved. Across partitions there is no ordering guarantee, which is why the choice of key matters.",
+   "source_url": "https://kafka.apache.org/41/getting-started/introduction/",
+   "source_title": "Apache Kafka docs: Introduction",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_msg",
+   "id": "sd27",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "A Kafka producer does not get an acknowledgement and resends the message, with idempotence off. What delivery semantics results?",
+   "o": [
+    "At-least-once: the original may have been written, so the log can contain duplicates",
+    "At-most-once: the message may be lost but never repeated",
+    "Exactly-once, because Kafka always deduplicates",
+    "Undefined behaviour"
+   ],
+   "x": "Before idempotence, a producer that did not see a commit response had little choice but to resend, giving at-least-once delivery because the first attempt may have succeeded.",
+   "source_url": "https://kafka.apache.org/41/design/design/",
+   "source_title": "Apache Kafka docs: Message delivery semantics",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_msg",
+   "id": "sd28",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "How does Kafka's idempotent producer stop retries from creating duplicates?",
+   "o": [
+    "The broker assigns each producer an ID and deduplicates by a sequence number sent with every message",
+    "The consumer remembers every offset it has seen and skips repeats",
+    "Every message carries a random UUID stored in a lookup table",
+    "It uses two-phase commit with the consumers"
+   ],
+   "x": "Resending then does not result in duplicate entries in the log. The producer config documents that idempotence needs acks=all, retries above 0 and at most 5 in-flight requests per connection, and that it is enabled by default when no conflicting settings are present.",
+   "source_url": "https://kafka.apache.org/41/design/design/",
+   "source_title": "Apache Kafka docs: Message delivery semantics (idempotent producer)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_msg",
+   "id": "sd29",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Put the steps of the transactional outbox pattern in order.",
+   "it": [
+    "The service updates its own tables and inserts a message row into the outbox table in one local transaction",
+    "The transaction commits, so the state change and the message exist together or not at all",
+    "A message relay reads the new outbox rows, for example by tailing the transaction log or by polling",
+    "The relay publishes the messages to the message broker"
+   ],
+   "x": "Because the message is stored in the same database transaction as the business change, messages are sent if and only if the transaction commits, and no two-phase commit is needed. The relay can be log tailing (for example CDC) or a polling publisher.",
+   "source_url": "https://microservices.io/patterns/data/transactional-outbox.html",
+   "source_title": "microservices.io: Pattern: Transactional outbox",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_msg",
+   "id": "sd30",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Why is \"update the database, then publish to the broker in the same method\" unsafe, and why not use a distributed transaction across both?",
+   "o": [
+    "A crash between the two steps leaves the database and broker inconsistent, and 2PC across both is often not supported and couples the service to both systems",
+    "The broker rejects messages sent after a commit",
+    "Databases cannot connect to brokers",
+    "Publishing first and updating later is always safe"
+   ],
+   "x": "The command must atomically update the database and send messages. A traditional distributed transaction is not viable because the database or broker might not support it and it couples the service to both. The outbox solves it with a local transaction plus a relay.",
+   "source_url": "https://microservices.io/patterns/data/transactional-outbox.html",
+   "source_title": "microservices.io: Pattern: Transactional outbox",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}
