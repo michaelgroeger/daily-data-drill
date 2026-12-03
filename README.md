@@ -52,6 +52,10 @@ Merging a content PR deploys it with GitHub Pages (usually within a minute or tw
 
 `npm run validate` checks the content, `npm run e2e` runs the end-to-end tests (Playwright; first time: `npx playwright install chromium`, or reuse your Chrome with `PW_CHANNEL=chrome npm run e2e`). The e2e tests use a small mocked content set, so they do not break when questions change; the offline test uses the real service worker and real content. CI runs both on every PR.
 
+## Contributing
+
+Content rules (question format, wording, sources, ids) are in [CONTRIBUTING.md](CONTRIBUTING.md). [CLAUDE.md](CLAUDE.md) guides Claude sessions.
+
 ## Versions and releases
 
 - The app version (`v0.1.0`) lives in `package.json`; the home screen footer and *Settings* show **version, build id and content id**, e.g. `v0.1.0 · build 7711cba2 · content 97b8820`. The build id changes with any change to the app or content, so it tells you exactly which state your phone runs. *Check for updates* in *Settings* forces a check.
