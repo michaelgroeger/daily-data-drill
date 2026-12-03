@@ -13,6 +13,8 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
 ### Added
 - Typed-answer questions (`out`): type what a Python snippet prints or a SQL query returns. Indentation, spacing around punctuation and phone "smart quotes" are forgiven; case is not. A miss shows the expected output. 12 questions, every answer produced by running the code.
 - Recall questions (`recall`): answer in your own words, reveal the model answer and rate yourself Again, Hard, Good or Easy; the rating sets when the card returns. 12 questions across all six subjects.
