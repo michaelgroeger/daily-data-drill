@@ -14,6 +14,7 @@ The version and build id are shown at the bottom of the home screen.
 ## [Unreleased]
 
 ## [0.3.0] - 2026-12-03
+
 ### Added
 - System design deck: 40 sourced questions in 8 units, with 28 % ordering and matching questions (reliability patterns, SRE and observability, caching, partitioning and quorums, consistency and consensus, messaging and streaming, estimation and latency numbers, data-platform design). Sources include the AWS Builders' Library, Google SRE book, Raft paper, Jepsen, Kafka docs, the System Design Primer and the Discord engineering blog.
 

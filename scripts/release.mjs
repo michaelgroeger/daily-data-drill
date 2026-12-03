@@ -32,7 +32,7 @@ if (cmd === 'notes') {
   const unreleased = section(text, 'Unreleased');
   if (!unreleased) { console.error('CHANGELOG.md has nothing under "## [Unreleased]". Describe the changes first.'); process.exit(1); }
   const date = new Date().toISOString().slice(0, 10);
-  text = text.replace(/^## \[Unreleased\]\s*$/m, `## [Unreleased]\n\n## [${next}] - ${date}`);
+  text = text.replace(/^## \[Unreleased\]\s*$/m, `## [Unreleased]\n\n## [${next}] - ${date}\n`);
   fs.writeFileSync(CL, text);
   pkg.version = next;
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
