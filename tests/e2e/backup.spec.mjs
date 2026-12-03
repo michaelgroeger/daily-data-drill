@@ -13,7 +13,7 @@ test('export, reset, import restores identical progress', async ({ page }) => {
   const before = await state(page);
   expect(Object.keys(before.cards)).toHaveLength(3);
 
-  await page.locator('details.tools summary').click();
+  await page.locator('[data-act=settings]').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-act=dl]').click()]);
   const text = fs.readFileSync(await download.path(), 'utf8');
   expect(JSON.parse(text)).toMatchObject({ schemaVersion: 2, app: 'lakehouse-daily' });
@@ -23,7 +23,7 @@ test('export, reset, import restores identical progress', async ({ page }) => {
   await expect(page.locator('.stat b').first()).toHaveText('0/3');
   expect((await state(page)).cards).toEqual({});
 
-  await page.locator('details.tools summary').click();
+  await expect(page.locator('.sheet')).toBeVisible(); // the sheet stays open after a reset
   await page.locator('#imp').fill(text);
   await page.locator('[data-act=imp]').click();
   await expect(page.locator('#msg')).toContainText('Restored 3 cards');
@@ -37,7 +37,7 @@ test('a broken backup is rejected and nothing changes', async ({ page }) => {
   await drill(page, true);
   await page.locator('[data-act=home]').click();
   const before = await state(page);
-  await page.locator('details.tools summary').click();
+  await page.locator('[data-act=settings]').click();
   await page.locator('#imp').fill(JSON.stringify({ schemaVersion: 2, state: { cards: { m1: { b: 99, n: 1, ok: 1, due: 1 } }, xp: 1, streak: 0, best: 0, days: {} } }));
   await page.locator('[data-act=imp]').click();
   await expect(page.locator('#msg')).toContainText('damaged');
