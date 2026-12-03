@@ -14,7 +14,10 @@ The version and build id are shown at the bottom of the home screen.
 ## [Unreleased]
 
 ### Changed
+- Time series deck: 25 of 26 questions checked against primary sources and no longer `draft`. Corrections: the sensor-layout answer now matches the documented "long/medium" layout, the event-time question is now about event versus processing time, and two unsupported version claims were removed. `ts26` (seasonal baselines for alerting) stays `draft`.
 - Data management (DAMA) deck: 10 of 30 questions checked against public sources (DAMA International, GDPR, UK Government Data Quality Framework, AWS Well-Architected, Microsoft Learn) and no longer `draft`. The other 20 need the DMBOK2 book or another source and stay `draft`.
+
+## [0.4.0] - 2026-12-03
 
 ### Added
 - Data management (DAMA) deck: 30 questions on the DMBOK framework and governance roles, data quality, metadata, architecture and modeling, and master data, security and lifecycle. Written for an engineering-manager view; marked `draft` until checked against DMBOK2.
