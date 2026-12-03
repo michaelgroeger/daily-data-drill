@@ -1,5 +1,5 @@
 // VERSION is stamped by `npm run build` (app version + build id); do not edit by hand.
-const VERSION = 'datadrill-0.7.0-729da475';
+const VERSION = 'datadrill-0.8.0-e3af7927';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './content/manifest.json', './content/units.json'];
 self.addEventListener('install', e => {
   // Precache the shell plus every content file listed in content/manifest.json, so all decks work offline.
