@@ -16,9 +16,9 @@
     "Data Architecture"
    ],
    "x": "Data governance is drawn in the centre of the wheel because it provides direction and oversight for the ten other knowledge areas. It is not a peer discipline that can be staffed and then left alone.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://dama.org/2026/04/14/what-is-dama-international-a-guide-for-data-professionals/",
+   "source_title": "DAMA International: What is DAMA International?",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm2",
@@ -34,9 +34,9 @@
     "14"
    ],
    "x": "The eleven are: Data Governance, Data Architecture, Data Modeling & Design, Data Storage & Operations, Data Security, Data Integration & Interoperability, Document & Content Management, Reference & Master Data, Data Warehousing & Business Intelligence, Metadata, and Data Quality.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://dama.org/dmbok2r-infographics/",
+   "source_title": "DAMA-DMBOK context diagrams (list of knowledge areas)",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm3",
@@ -52,9 +52,9 @@
     "Data Integration & Interoperability"
    ],
    "x": "Big data and data science has its own chapter in DMBOK2, but it is not one of the eleven knowledge areas on the wheel. The other three are, and they are the ones people most often forget.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://dama.org/dmbok2r-infographics/",
+   "source_title": "DAMA-DMBOK context diagrams (list of knowledge areas)",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm4",
@@ -69,10 +69,10 @@
     "Governance covers only security and privacy; management covers everything else",
     "They are two names for the same thing"
    ],
-   "x": "Governance is the exercise of authority and control (planning, monitoring, enforcement) over the management of data assets: it decides who may decide and checks that it happens. Data management is the execution: building, operating and maintaining data and the systems around it. Governance is therefore not an IT project or a tool.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "x": "Governance holds the decision rights over data assets: it plans, monitors and enforces how they are managed, deciding who may decide and checking that it happens. Data management does the work of building, operating and maintaining data and its systems. Governance is therefore not an IT project or a tool.",
+   "source_url": "https://dama.org/about-dama/what-is-data-management/",
+   "source_title": "DAMA International: What is data management?",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm5",
@@ -80,29 +80,29 @@
    "unit": "dm_gov",
    "format": "mat",
    "difficulty": 2,
-   "q": "Match each data governance role to its responsibility.",
+   "q": "Match each data stewardship role, as DMBOK names them, to its description.",
    "p": [
     [
-     "Data owner",
-     "Accountable for a data domain: approves definitions, access and quality targets"
+     "Data Owner",
+     "A business data steward with approval authority over data in their domain"
     ],
     [
-     "Data steward",
-     "Day-to-day care for definitions, quality rules and issue resolution"
+     "Executive Data Steward",
+     "A senior manager who sits on the Data Governance Council"
     ],
     [
-     "Data custodian",
-     "Technical role that operates the systems and implements the controls"
+     "Coordinating Data Steward",
+     "Leads and represents teams of business and technical stewards across groups and with executives"
     ],
     [
-     "Data governance council",
-     "Cross-functional body that sets policy and resolves escalations"
+     "Technical Data Steward",
+     "An IT professional working in a knowledge area, such as a DBA or data quality analyst"
     ]
    ],
-   "x": "Accountability stays with the business: owners decide, stewards do the day-to-day work on definitions and quality, custodians run the technology. A common failure is to make IT the owner of data it only hosts.",
+   "x": "Stewardship is the label for accountability and responsibility for data. Owners decide for their domain, executive stewards govern, coordinating stewards connect the levels, and technical stewards do the IT side. A frequent mistake is to treat IT as the owner of data it only operates.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 3 Data Governance, types of data stewards",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm6",
@@ -118,10 +118,10 @@
     "Managed (measured)",
     "Optimized"
    ],
-   "x": "DMBOK's maturity assessment follows the Capability Maturity Model: from ad hoc heroics, through repeatable and then organisation-wide defined processes, to measured (managed) and continuously improving (optimized) ones. Use it to set a target per knowledge area; not every area needs level 5.",
+   "x": "The levels follow the Capability Maturity Model: success depends on individuals, then basic process discipline, then standards that are set and used, then quantified and controlled processes, then continuous improvement. DMBOK also names a level 0, absence of capability.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 15 Maturity Assessment, maturity levels",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm7",
@@ -138,8 +138,8 @@
    ],
    "x": "Team-level discipline is level 2 (repeatable). Level 3 (defined) means the processes are standardised and owned across the organisation. Jumping to metrics and optimisation (levels 4 and 5) before that gives numbers that cannot be compared between teams.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 15 Maturity Assessment, maturity levels",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm8",
@@ -151,25 +151,21 @@
    "p": [
     [
      "Policy",
-     "A short statement of intent and rules: what must be achieved and why"
+     "What to do and not do: few, brief, global statements of intent"
     ],
     [
      "Standard",
-     "A specific, mandatory and checkable requirement, such as a naming or encryption rule"
+     "An agreed rule used to judge and compare quality, which can be checked"
     ],
     [
      "Procedure",
-     "The step-by-step way to carry out a task"
-    ],
-    [
-     "Guideline",
-     "A recommended practice that is not mandatory"
+     "The documented methods and steps for carrying out a specific activity"
     ]
    ],
-   "x": "Policies say what must be true and why, standards make that testable, procedures say how to do it, and guidelines are optional advice. If a rule cannot be checked, it is probably a policy still waiting for its standard.",
+   "x": "Policies describe the what of data governance; standards and procedures describe the how. There should be relatively few policies, stated briefly. If a rule cannot be checked, it still needs a standard.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 3 Data Governance, policies, standards and procedures",
+   "verified_at": "2026-12-03"
   }
  ]
 }

@@ -25,8 +25,8 @@
    ],
    "x": "Master data describes the business entities that transactions refer to; reference data classifies other data and changes slowly. Both are shared across systems, which is why they need governance more than any single application's data.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 10 Reference and Master Data",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm24",
@@ -43,8 +43,8 @@
    ],
    "x": "Matching finds the records that describe the same entity, and survivorship rules decide which source wins for each attribute. The result is the trusted version that other systems should use; keeping the links back to the source records makes it auditable.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 10 Reference and Master Data, §1.3.3.2 Trusted source and golden record",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm25",
@@ -52,27 +52,25 @@
    "unit": "dm_ops",
    "format": "mat",
    "difficulty": 3,
-   "q": "Match each MDM implementation style to how it works.",
+   "q": "Match each Master Data hub approach, as DMBOK describes them, to how it works.",
    "p": [
     [
      "Registry",
-     "An index that links matching records but leaves the data in the source systems"
+     "A central index that links to records which stay managed in their own source systems"
     ],
     [
-     "Consolidation",
-     "A hub that copies and merges data from the sources, mainly for analytics"
+     "Transaction Hub",
+     "Master data lives only in the hub, which is the system of record that applications read and update"
     ],
     [
-     "Coexistence",
-     "Hub and source systems both hold the data and are kept in sync"
-    ],
-    [
-     "Centralised",
-     "The hub is where master data is created and maintained"
+     "Consolidated",
+     "A hybrid: systems of record manage data locally, and it is consolidated into a common repository for sharing"
     ]
    ],
-   "x": "The styles differ in how much the hub controls: a registry only links, consolidation copies for analytics, coexistence synchronises both ways, and a centralised hub becomes the system of entry. More control gives more consistency but a much harder organisational change.",
-   "draft": true
+   "x": "A registry is easy to introduce but needs complex queries to assemble data. A transaction hub gives the best governance but is costly because update functions must leave the existing systems. The consolidated approach sits between. Other vendors and analysts use further names, such as coexistence.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (2017), ch. 10 Reference and Master Data, §1.3.4 Data sharing architecture",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm26",
@@ -89,8 +87,8 @@
    ],
    "x": "Every person and service gets only the access the task needs, for as long as it is needed. In practice: grant to groups or roles rather than individuals, review grants regularly, and prefer short-lived credentials.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 7 Data Security, least privilege",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm27",
@@ -108,7 +106,7 @@
    "x": "Pseudonymisation replaces identifiers but the link to the person can be restored with additional information (a key or lookup table), so the data is still personal data and the GDPR applies. Truly anonymised data cannot be linked back to a person and falls outside the regulation. Hashing an email address is pseudonymisation, not anonymisation.",
    "source_url": "https://gdpr-info.eu/art-4-gdpr/",
    "source_title": "GDPR Article 4: Definitions",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm28",
@@ -116,19 +114,19 @@
    "unit": "dm_ops",
    "format": "ord",
    "difficulty": 2,
-   "q": "Order the stages of the data lifecycle as DMBOK describes it.",
+   "q": "Order the main cycle of the data lifecycle as DMBOK's figure shows it, starting with planning.",
    "it": [
     "Plan",
     "Design and enable",
     "Create or obtain",
     "Store and maintain",
     "Use",
-    "Dispose"
+    "Enhance"
    ],
-   "x": "Data management starts before data exists (planning and design) and ends with deliberate disposal. Most cost and risk come from the stages nobody plans: long storage and missing disposal.",
+   "x": "After enhancing, the cycle returns to planning. Disposal is not the step after use: it branches off from store and maintain. Creation and usage are named as the most critical points in the lifecycle.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 1 Data Management, Figure 2 Data lifecycle",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm29",
@@ -144,7 +142,9 @@
     "24 hours of data lost and 3 hours of downtime"
    ],
    "x": "The recovery point objective (RPO) is the maximum acceptable data loss, measured as time; the recovery time objective (RTO) is the maximum acceptable time to restore service. Here the actual values are 16 hours and 3 hours. A lower RPO needs more frequent backups or continuous log shipping, not a faster restore.",
-   "draft": true
+   "source_url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html",
+   "source_title": "AWS Well-Architected: Disaster recovery objectives (RPO and RTO)",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm30",
@@ -162,7 +162,7 @@
    "x": "Data kept longer than its purpose requires costs storage, widens the impact of a breach and can breach the GDPR's storage limitation principle. Disposal needs a documented schedule, and legal holds must be able to suspend it.",
    "source_url": "https://gdpr-info.eu/art-5-gdpr/",
    "source_title": "GDPR Article 5: Principles (storage limitation)",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

@@ -25,8 +25,8 @@
    ],
    "x": "DMBOK groups metadata into business, technical and operational. Operational metadata is the one teams forget to keep, although it answers the everyday questions: did it run, how many rows, how fresh is it?",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 12 Metadata, types of metadata",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm17",
@@ -41,10 +41,10 @@
     "Ranking tables by query cost",
     "Encrypting data in transit"
    ],
-   "x": "Lineage records where data came from and how it was moved and transformed on the way to where it is used. Read forwards it gives impact analysis (what breaks if I change this column?); read backwards it gives root-cause analysis and evidence for audits.",
+   "x": "Lineage records a data set's origin and every move and transformation up to its consumers. Read forwards it gives impact analysis (what breaks if I change this column?); read backwards it gives root-cause analysis and evidence for audits.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 1 Data Management, lifecycle and lineage",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm18",
@@ -56,21 +56,21 @@
    "p": [
     [
      "Business glossary",
-     "Agreed business terms and their definitions"
+     "Business concepts and terms, their definitions and relationships"
     ],
     [
      "Data dictionary",
-     "The columns of specific datasets: names, types, allowed values"
+     "Structure and contents of data sets: names, descriptions, characteristics, default values"
     ],
     [
-     "Data catalog",
-     "A searchable inventory of data assets with their metadata"
+     "Data lineage",
+     "The route data travels, from where it originates to where it is used"
     ]
    ],
-   "x": "The glossary is owned by the business and is independent of any system; the dictionary describes concrete datasets; the catalog is the searchable inventory that links both, usually with lineage and ownership.",
+   "x": "The glossary is about business language, independent of any system; the dictionary describes concrete data sets, often for one database or application; lineage records origin, movement and transformation. A data catalog tool usually brings the three together.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 12 Metadata, §1.3.5 and ch. 1 lineage",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm19",
@@ -86,8 +86,8 @@
    ],
    "x": "Conceptual: the key business entities and relationships. Logical: attributes, keys and normalisation, still technology-independent. Physical: tables, data types, indexes and partitions for one specific platform.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 5 Data Modeling, §1.3.5 model levels",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm20",
@@ -104,8 +104,8 @@
    ],
    "x": "The logical model is independent of technology. Anything that depends on the platform (data types, indexes, partitioning, clustering, denormalisation for performance) is a physical design decision.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 5 Data Modeling, §1.3.5.3 Physical",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm21",
@@ -121,9 +121,9 @@
     "None; it is fully normalised"
    ],
    "x": "customer_city depends on customer_id, not on the key order_id: a transitive dependency. Third normal form requires every non-key attribute to depend on the key, the whole key and nothing but the key. The cost is update anomalies; analytics models denormalise on purpose and accept them.",
-   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+   "source_title": "Microsoft Learn: Database normalization basics",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "dm22",
@@ -140,8 +140,8 @@
    ],
    "x": "The enterprise data model defines the data the organisation cares about in common terms; the data flow design shows how it moves between processes, systems and locations. Together they are the blueprint that projects are checked against.",
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
-   "source_title": "DAMA-DMBOK2 (DAMA International)",
-   "draft": true
+   "source_title": "DAMA-DMBOK2 (2017), ch. 4 Data Architecture, §1.3.3 Enterprise data architecture",
+   "verified_at": "2026-12-03"
   }
  ]
 }
