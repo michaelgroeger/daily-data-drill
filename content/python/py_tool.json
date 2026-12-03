@@ -18,7 +18,7 @@
    "x": "PEP 621 standardized the [project] table, and build backends (hatchling, setuptools, uv_build…) read it. requirements.txt is for pinned environments, not package metadata.",
    "source_url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/",
    "source_title": "Python Packaging User Guide: Writing pyproject.toml",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py38",
@@ -36,7 +36,7 @@
    "x": "uv replaces pip, pip-tools, virtualenv and pyenv workflows for many teams; uv.lock pins the environment.",
    "source_url": "https://docs.astral.sh/uv/",
    "source_title": "uv documentation",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py39",
@@ -54,7 +54,7 @@
    "x": "pytest injects fixtures by argument name. scope=\"session\" creates an expensive fixture (like a SparkSession) once for the whole run.",
    "source_url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
    "source_title": "pytest: How to use fixtures",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py40",
@@ -72,7 +72,7 @@
    "x": "parametrize reports each case as its own test, so one failing case does not hide the others.",
    "source_url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
    "source_title": "pytest: How to parametrize",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

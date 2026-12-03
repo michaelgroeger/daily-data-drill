@@ -16,9 +16,9 @@
     "Eager mode does not support Parquet"
    ],
    "x": "The lazy API builds a plan, like Spark, and optimizes it before running. pandas is eager and reads everything you ask for.",
-   "source_url": "https://docs.pola.rs/user-guide/lazy/",
-   "source_title": "Polars user guide: Lazy API",
-   "draft": true
+   "source_url": "https://docs.pola.rs/user-guide/lazy/optimizations/",
+   "source_title": "Polars user guide: Query optimizations",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py42",
@@ -36,7 +36,7 @@
    "x": "A plain Python UDF is called once per row (since Spark 4.2 the rows travel in Arrow batches by default, but the function still runs row by row). A pandas UDF receives whole pandas Series and can use vectorized operations. Built-in Spark functions are still faster than either.",
    "source_url": "https://spark.apache.org/docs/latest/api/python/tutorial/sql/arrow_pandas.html",
    "source_title": "PySpark docs: Arrow and pandas UDFs",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py43",

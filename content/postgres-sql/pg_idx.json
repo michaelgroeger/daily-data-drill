@@ -30,7 +30,7 @@
    "x": "BRIN stores a summary per block range, so it is tiny but only helps when values correlate with physical order. Hash indexes exist too but only support equality.",
    "source_url": "https://www.postgresql.org/docs/current/indexes-types.html",
    "source_title": "PostgreSQL docs: Index types",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg9",
@@ -46,9 +46,9 @@
     "(created_at) only"
    ],
    "x": "Put equality columns first and the range column last. Then the matching entries are one contiguous slice of the index. With the range column first, the index has to scan every customer in the date range.",
-   "source_url": "https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys",
-   "source_title": "Use The Index, Luke: Concatenated keys",
-   "draft": true
+   "source_url": "https://use-the-index-luke.com/sql/where-clause/searching-for-ranges/greater-less-between-tuning-sql-access-filter-predicates",
+   "source_title": "Use The Index, Luke: Greater, less and BETWEEN (column order)",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg10",
@@ -84,7 +84,7 @@
    "x": "It does more work in several passes so that writes can continue. Check for invalid indexes after a failure (pg_index.indisvalid) and drop or rebuild them.",
    "source_url": "https://www.postgresql.org/docs/current/sql-createindex.html",
    "source_title": "PostgreSQL docs: CREATE INDEX",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg12",
@@ -102,7 +102,7 @@
    "x": "An index only matches the exact expression it was built on. Alternatives are the citext type or a case-insensitive collation.",
    "source_url": "https://www.postgresql.org/docs/current/indexes-expressional.html",
    "source_title": "PostgreSQL docs: Indexes on expressions",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg13",
@@ -120,7 +120,7 @@
    "x": "A partial index only contains the rows that match its predicate, so it stays small and cheap to maintain. Queries must include the same condition for the planner to use it.",
    "source_url": "https://www.postgresql.org/docs/current/indexes-partial.html",
    "source_title": "PostgreSQL docs: Partial indexes",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg14",

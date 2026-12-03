@@ -18,7 +18,7 @@
    "x": "The GIL lets only one thread execute Python bytecode at a time. For CPU-bound pure-Python work, use processes, native libraries that release the GIL, or the free-threaded build.",
    "source_url": "https://docs.python.org/3/glossary.html#term-global-interpreter-lock",
    "source_title": "Python glossary: global interpreter lock",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py20",
@@ -36,7 +36,7 @@
    "x": "Separate processes each have their own interpreter and GIL. Arguments and results are pickled, so send file paths, not big objects.",
    "source_url": "https://docs.python.org/3/library/concurrent.futures.html#processpoolexecutor",
    "source_title": "Python docs: ProcessPoolExecutor",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py21",
@@ -72,7 +72,7 @@
    "x": "asyncio is cooperative: a coroutine only yields at await. Use an async client (httpx, aiohttp) or move the blocking call into a thread with await asyncio.to_thread(…).",
    "source_url": "https://docs.python.org/3/library/asyncio-dev.html",
    "source_title": "Python docs: Developing with asyncio",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py23",
@@ -90,7 +90,7 @@
    "x": "TaskGroup gives structured concurrency: no task outlives the block. Handle the errors with except*.",
    "source_url": "https://docs.python.org/3/library/asyncio-task.html#task-groups",
    "source_title": "Python docs: Task groups",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py24",
@@ -108,7 +108,7 @@
    "x": "This is a classic difference from TaskGroup and a source of orphaned tasks. Prefer TaskGroup for \"all or nothing\" semantics.",
    "source_url": "https://docs.python.org/3/library/asyncio-task.html#asyncio.gather",
    "source_title": "Python docs: asyncio.gather",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "py25",
@@ -152,7 +152,7 @@
    "x": "I/O-bound work suits asyncio or threads because waiting releases the GIL. CPU-bound pure Python needs separate processes, or the free-threaded build.",
    "source_url": "https://docs.python.org/3/library/concurrent.futures.html",
    "source_title": "Python docs: concurrent.futures",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

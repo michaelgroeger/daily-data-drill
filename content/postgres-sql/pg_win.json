@@ -19,7 +19,7 @@
    "x": "With ORDER BY and no frame, the default frame is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, which includes all peers (rows with the same d). Use ROWS BETWEEN … for a row-by-row running total.",
    "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-WINDOW-FUNCTIONS",
    "source_title": "PostgreSQL docs: Window function calls",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg34",
@@ -37,7 +37,7 @@
    "x": "Before 12, every CTE was an optimization fence. MATERIALIZED / NOT MATERIALIZED let you choose explicitly.",
    "source_url": "https://www.postgresql.org/docs/current/queries-with.html",
    "source_title": "PostgreSQL docs: WITH queries (CTEs)",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg35",
@@ -56,7 +56,7 @@
    "x": "The non-recursive term seeds the working table; the recursive term runs repeatedly against the newest rows until it returns nothing. UNION (without ALL) removes duplicates and can stop cycles.",
    "source_url": "https://www.postgresql.org/docs/current/queries-with.html#QUERIES-WITH-RECURSIVE",
    "source_title": "PostgreSQL docs: Recursive queries",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg36",
@@ -74,7 +74,7 @@
    "x": "DISTINCT ON keeps the first row per key according to ORDER BY. It is PostgreSQL-specific; the portable alternative is ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) = 1.",
    "source_url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-DISTINCT",
    "source_title": "PostgreSQL docs: DISTINCT ON",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg37",
@@ -92,7 +92,7 @@
    "x": "LAG looks back, LEAD looks forward; both take an optional offset and default. They are handy for day-over-day deltas.",
    "source_url": "https://www.postgresql.org/docs/current/functions-window.html",
    "source_title": "PostgreSQL docs: Window functions",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg38",
@@ -110,7 +110,7 @@
    "x": "Keyset pagination remembers the last row seen and seeks directly to it. It also avoids duplicates or skips when rows are inserted between pages.",
    "source_url": "https://use-the-index-luke.com/no-offset",
    "source_title": "Use The Index, Luke: No offset",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

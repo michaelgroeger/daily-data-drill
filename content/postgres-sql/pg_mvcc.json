@@ -18,7 +18,7 @@
    "x": "This is MVCC: readers keep seeing the old version through their snapshot, so readers and writers do not block each other. The cost is dead tuples that vacuum must clean up.",
    "source_url": "https://www.postgresql.org/docs/current/mvcc-intro.html",
    "source_title": "PostgreSQL docs: MVCC introduction",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg22",
@@ -36,7 +36,7 @@
    "x": "Autovacuum runs plain VACUUM. Use the rewriting variant only for heavy bloat, and plan for the lock (or use REPACK (CONCURRENTLY) in PostgreSQL 19).",
    "source_url": "https://www.postgresql.org/docs/current/routine-vacuuming.html",
    "source_title": "PostgreSQL docs: Routine vacuuming",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg23",
@@ -72,7 +72,7 @@
    "x": "Vacuum freezes old tuples so their XIDs can be reused. If freezing falls too far behind, PostgreSQL forces aggressive anti-wraparound vacuums and ultimately refuses new XIDs.",
    "source_url": "https://www.postgresql.org/docs/current/routine-vacuuming.html#VACUUM-FOR-WRAPAROUND",
    "source_title": "PostgreSQL docs: Preventing transaction ID wraparound",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg25",
@@ -90,7 +90,7 @@
    "x": "Set idle_in_transaction_session_timeout and keep transactions short. Long-running transactions and abandoned replication slots are the classic causes of bloat.",
    "source_url": "https://www.postgresql.org/docs/current/runtime-config-client.html",
    "source_title": "PostgreSQL docs: Client connection defaults (idle_in_transaction_session_timeout)",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg26",
@@ -108,7 +108,7 @@
    "x": "HOT updates skip creating new index entries, which cuts index bloat and write load. A lower fillfactor leaves room on pages for them.",
    "source_url": "https://www.postgresql.org/docs/current/storage-hot.html",
    "source_title": "PostgreSQL docs: Heap-only tuples (HOT)",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }

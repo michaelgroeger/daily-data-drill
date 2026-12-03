@@ -18,7 +18,7 @@
    "x": "In Read Committed, each statement sees a snapshot taken when that statement starts, so two SELECTs in one transaction can see different data.",
    "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html",
    "source_title": "PostgreSQL docs: Transaction isolation",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg28",
@@ -48,7 +48,7 @@
    "x": "PostgreSQL never allows dirty reads. Its Repeatable Read is stricter than the SQL standard requires (no phantoms) but still allows write skew.",
    "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html",
    "source_title": "PostgreSQL docs: Transaction isolation",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg29",
@@ -64,9 +64,9 @@
     "Switch the session to Read Committed and continue"
    ],
    "x": "Serializable Snapshot Isolation aborts one transaction when it detects a dangerous pattern. Correct apps wrap serializable transactions in a retry loop.",
-   "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html#XACT-SERIALIZABLE",
-   "source_title": "PostgreSQL docs: Serializable isolation level",
-   "draft": true
+   "source_url": "https://www.postgresql.org/docs/current/mvcc-serialization-failure-handling.html",
+   "source_title": "PostgreSQL docs: Serialization failure handling",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg30",
@@ -84,7 +84,7 @@
    "x": "Each transaction reads a consistent snapshot and writes a different row, so snapshot isolation sees no conflict. Serializable (SSI) detects the read/write dependency and aborts one. Alternatives are SELECT … FOR UPDATE or a constraint.",
    "source_url": "https://jepsen.io/consistency/models/snapshot-isolation",
    "source_title": "Jepsen: Snapshot isolation",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg31",
@@ -103,7 +103,7 @@
    "x": "SKIP LOCKED skips rows another transaction already locked, which is the standard Postgres queue pattern. NOWAIT would error instead of skipping.",
    "source_url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE",
    "source_title": "PostgreSQL docs: SELECT … FOR UPDATE / SKIP LOCKED",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "pg32",
@@ -147,7 +147,7 @@
    "x": "The SQL standard allows dirty reads in Read Uncommitted, but PostgreSQL never does. Its Repeatable Read also prevents phantom reads, which the standard does not require.",
    "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html",
    "source_title": "PostgreSQL docs: Transaction isolation",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }
