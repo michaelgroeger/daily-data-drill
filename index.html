@@ -146,6 +146,10 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 .fb .xp{display:inline-block;animation:rise .4s ease}
 .qc.boss{border:2px solid var(--gold);border-radius:16px;padding:10px 12px}.chip.bosschip{color:var(--ink);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 25%,var(--bg))}
 .combo.f1{font-size:18px}.combo.f2{font-size:21px}.combo.f3{font-size:24px}
+.chip.back{color:var(--ink);border-color:var(--ice);background:color-mix(in srgb,var(--ice) 25%,var(--bg))}
+.mynote{margin:10px 0 0;border:1px dashed var(--line);border-radius:12px;padding:0 12px}.mynote summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mut);cursor:pointer}.mynote p{margin:0 0 10px;font-size:15px;overflow-wrap:anywhere}
+.conf{margin-top:0}.fb.surewrong{border-width:3px;background:color-mix(in srgb,var(--gold) 14%,var(--bg));border-color:var(--gold)}.fb .look{font-weight:700;margin-top:0}
+.why{display:block;margin:0 0 12px;font-size:14px;font-weight:700}.why small{font-weight:400;color:var(--mut)}.why input{display:block;width:100%;min-height:48px;font-size:16px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px;color:inherit}
 .newbest{font-weight:700;margin:4px 0;color:var(--ink)}.goalmet{margin:10px 0 4px;color:var(--ok);font-weight:700}.tease{color:var(--mut);font-size:14px;margin:10px 0}
 .bestline{margin:8px 0 0;text-align:center}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
@@ -162,7 +166,7 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.5.0',build:'cfa2f8c7'};//@stamp
+const APP={version:'0.5.0',build:'47356a58'};//@stamp
 const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -179,7 +183,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
    Mirror: localStorage[KEY], written synchronously on every save. On load the copy with the higher `rev` wins,
    so a failure of either store cannot lose progress. Schema 1 = old localStorage-only shape (migrated on first load). */
 const SCHEMA=2,SNAPS=7,BACKUP_DAYS=14;
-const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null,goal:5,freeze:{have:0,used:[]},prefs:{hideStreak:false,badge:false,haptics:true,sound:false},bests:{combo:0,typedMs:0},next:null});
+const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null,goal:5,freeze:{have:0,used:[]},prefs:{hideStreak:false,badge:false,haptics:true,sound:false,conf:true},bests:{combo:0,typedMs:0},next:null,cal:[]});
 function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);o.freeze=Object.assign(fresh().freeze,x.freeze);o.prefs=Object.assign(fresh().prefs,x.prefs);o.bests=Object.assign(fresh().bests,x.bests);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
 const DB={db:null,ok:false,
  open(){return new Promise(res=>{try{const r=indexedDB.open('lakedrill',2);
@@ -286,10 +290,13 @@ DB.all('log').then(l=>{recentMs=(l||[]).slice(-200).map(r=>r.ms).filter(m=>m>0&&
 function minutesFor(n){const a=recentMs.slice(-200).sort((x,y)=>x-y),med=a.length?a[a.length>>1]:20000;return Math.max(1,Math.round(n*med/6e4))}
 // Home-screen icon badge with the number of due cards (opt-in; iOS also needs notification permission).
 function updateBadge(){if(!('setAppBadge' in navigator))return;const n=S.prefs.badge?dueIds().length:0;try{(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
-function grade(id,ok,ms,r){ensureSnapshot();if(ms>0&&ms<300000)recentMs.push(ms);DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{}));const c=S.cards[id]||{b:0,n:0,ok:0};
+function grade(id,ok,ms,r,conf){ensureSnapshot();if(ms>0&&ms<300000)recentMs.push(ms);DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{},conf?{conf}:{}));if(conf==='sure')S.cal=S.cal.concat(ok?1:0).slice(-50);const c=S.cards[id]||{b:0,n:0,ok:0};
  // Leitner box: a miss resets; Hard keeps the box (at least 1), Good moves up one, Easy two
- c.b=!ok?0:r===2?Math.max(c.b,1):Math.min(c.b+(r===4?2:1),INT.length-1);c.due=dn(today())+INT[c.b];c.n++;if(ok)c.ok++;c.l=today();S.cards[id]=c;
+ c.b=!ok?0:r===2?Math.max(c.b,1):Math.min(c.b+(r===4?2:1),INT.length-1);c.due=dn(today())+INT[c.b];c.n++;if(!ok)c.miss=today();else if(isComeback(c))delete c.miss;if(ok)c.ok++;c.l=today();S.cards[id]=c;
  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;bump();if(S.daily&&S.daily.id===id&&S.daily.d===today())S.daily.done=true;save()}
+// A comeback is a card missed on an earlier day and not yet answered correctly since.
+function isComeback(c){return!!(c&&c.miss&&c.miss<today())}
+const comebacks=()=>shuffle(Q.map(q=>q.id).filter(id=>isComeback(card(id))));
 const mastered=id=>(card(id)?.b||0)>=3;
 const lvDots=n=>'●'.repeat(n)+'○'.repeat(3-n);
 const deeper=q=>q.s||'https://www.google.com/search?q='+encodeURIComponent(q.q);
@@ -333,6 +340,7 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
  <div class="wrap">
   <div class="stats"><div class="stat"><b>${seen}/${Q.length}</b><span>seen</span></div><div class="stat"><b>${mast}</b><span>mastered</span></div><div class="stat"><b>${S.best}</b><span>best streak</span></div></div>
   ${S.bests.combo>=3||S.bests.typedMs?`<p class="note bestline">${[S.bests.combo>=3?'Best combo ×'+S.bests.combo:'',S.bests.typedMs?'fastest typed answer '+(S.bests.typedMs/1000).toFixed(1)+' s':''].filter(Boolean).join(' · ')}</p>`:''}
+  ${S.cal.length>=10?`<p class="note bestline">When you say sure, you are right ${Math.round(S.cal.reduce((a,v)=>a+v,0)/S.cal.length*100)} % of the time (last ${S.cal.length}).</p>`:''}
   <h2 class="sec">Practice by subject</h2><div class="subjects">${tops}</div>
   <h2 class="sec">Last 13 weeks</h2><div class="heat">${cells.join('')}</div>
   ${S.freeze.used.length?'<p class="note">Blue squares are days a streak freeze covered.</p>':''}
@@ -345,6 +353,7 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
   <h3 class="sub2">Daily goal</h3>
   <p>Answer this many questions to extend the streak. Every ${FREEZE_EVERY} streak days earns a freeze (up to ${FREEZE_MAX}) that covers a missed day.</p>
   <div class="seg" role="group" aria-label="Daily goal">${GOALS.map(g=>`<button class="btn alt${S.goal===g?' on':''}" data-act="goal" data-n="${g}" aria-pressed="${S.goal===g}">${g}</button>`).join('')}</div>
+  <label class="sw"><input type="checkbox" id="pConf" ${S.prefs.conf?'checked':''}> <span>Ask how sure I am</span></label>
   <label class="sw"><input type="checkbox" id="pHide" ${S.prefs.hideStreak?'checked':''}> <span>Hide the streak</span></label>
   <label class="sw"><input type="checkbox" id="pBadge" ${S.prefs.badge?'checked':''} ${'setAppBadge' in navigator?'':'disabled'}> <span>Show due cards on the app icon${'setAppBadge' in navigator?'':' (not supported here)'}</span></label>
   <label class="sw"><input type="checkbox" id="pHaptics" ${S.prefs.haptics?'checked':''}> <span>Vibrate on answers (not available on iPhone)</span></label>
@@ -387,6 +396,8 @@ function parseBackup(text){let j;try{j=JSON.parse(text)}catch(e){return{err:'Tha
  if(ver>SCHEMA)return{err:'This backup is from a newer version of the app. Update the app first.'}
  const x=upgrade(st);if(!x)return{err:'That does not look like a Lakehouse Daily backup.'}
  for(const [id,c] of Object.entries(x.cards))if(!c||typeof c!=='object'||!Number.isInteger(c.b)||c.b<0||c.b>=INT.length||![c.n,c.ok,c.due].every(Number.isFinite))return{err:'Card "'+id+'" in the backup is damaged. Nothing was changed.'}
+ for(const c of Object.values(x.cards))if((c.note!==undefined&&typeof c.note!=='string')||(c.miss!==undefined&&typeof c.miss!=='string'))return{err:'A card note in the backup is damaged. Nothing was changed.'}
+ if(!Array.isArray(x.cal)||!x.cal.every(v=>v===0||v===1))return{err:'The confidence history in the backup is invalid. Nothing was changed.'}
  for(const k of ['xp','streak','best'])if(!Number.isFinite(x[k])||x[k]<0)return{err:'Field "'+k+'" in the backup is invalid. Nothing was changed.'}
  if(!x.days||typeof x.days!=='object'||Array.isArray(x.days))return{err:'The history in the backup is invalid. Nothing was changed.'}
  if(!Number.isInteger(x.goal)||x.goal<1||x.goal>50||!Number.isInteger(x.freeze.have)||x.freeze.have<0||x.freeze.have>FREEZE_MAX||!Array.isArray(x.freeze.used))return{err:'The goal or streak data in the backup is invalid. Nothing was changed.'}
@@ -417,15 +428,15 @@ const levelIndex=xp=>{let i=0;while(i<LV.length-1&&xp>=LV[i+1][0])i++;return i};
 
 /* ---------- sessions ---------- */
 // Boss: the daily drill ends on a difficulty-3 question when one is due or new (never replaces today's question).
-function addBoss(ids){const today_=S.daily.done?null:ids[0],isBoss=id=>BY[id].lv===3&&(!card(id)||card(id).due<=dn(today()));
- let b=ids.find(id=>id!==today_&&BY[id].lv===3);
- if(b)ids.splice(ids.indexOf(b),1);else{b=shuffle(Q.map(q=>q.id).filter(id=>!ids.includes(id)&&isBoss(id)))[0];if(!b||ids.length<2)return null;ids.pop()}
+function addBoss(ids,keep){const isBoss=id=>BY[id].lv===3&&(!card(id)||card(id).due<=dn(today()));
+ let b=ids.find(id=>!keep.includes(id)&&BY[id].lv===3);
+ if(b)ids.splice(ids.indexOf(b),1);else{b=shuffle(Q.map(q=>q.id).filter(id=>!ids.includes(id)&&isBoss(id)))[0];if(!b||ids.length<2||keep.includes(ids[ids.length-1]))return null;ids.pop()}
  ids.push(b);return b}
 function start(kind,arg){let ids=[],boss=null;
- if(kind==='daily'){const dId=dailyId(),due=dueIds().filter(x=>x!==dId);ids=S.daily.done?[]:[dId];ids.push(...due.slice(0,3));
-  const fill=pool=>{for(const x of shuffle(pool))if(ids.length<5&&!ids.includes(x))ids.push(x)};fill(unseen());fill(Q.map(q=>q.id));boss=addBoss(ids)}
- else if(kind==='quick'){ids=shuffle(dueIds()).slice(0,3);for(const x of [...shuffle(unseen()),...shuffle(Q.map(q=>q.id))])if(ids.length<3&&!ids.includes(x))ids.push(x)}
- else if(kind==='review')ids=dueIds().slice(0,15);
+ if(kind==='daily'){const dId=dailyId(),back=comebacks().filter(x=>x!==dId).slice(0,3),due=dueIds().filter(x=>x!==dId&&!back.includes(x));ids=[...back,...(S.daily.done?[]:[dId]),...due.slice(0,Math.max(0,3-back.length))];
+  const fill=pool=>{for(const x of shuffle(pool))if(ids.length<5&&!ids.includes(x))ids.push(x)};fill(unseen());fill(Q.map(q=>q.id));boss=addBoss(ids,S.daily.done?back:[...back,dId])}
+ else if(kind==='quick'){ids=[...new Set([...comebacks(),...shuffle(dueIds())])].slice(0,3);for(const x of [...shuffle(unseen()),...shuffle(Q.map(q=>q.id))])if(ids.length<3&&!ids.includes(x))ids.push(x)}
+ else if(kind==='review'){const due=dueIds(),back=due.filter(id=>isComeback(card(id)));ids=[...back,...due.filter(id=>!back.includes(id))].slice(0,15)}
  else if(kind==='mix'){const due=dueIds();ids=shuffle(due).slice(0,4);for(const x of shuffle(Q.map(q=>q.id)))if(ids.length<10&&!ids.includes(x))ids.push(x);ids=shuffle(ids)}
  else if(kind==='dom'){const r=id=>card(id)?card(id).b:-1;ids=shuffle(Q.filter(q=>domOf(q.tp)===arg).map(q=>q.id)).sort((a,b)=>r(a)-r(b)).slice(0,10);ids=shuffle(ids)}
  else if(kind==='topic'){const r=id=>card(id)?card(id).b:-1;ids=shuffle(Q.filter(q=>q.tp===arg).map(q=>q.id)).sort((a,b)=>r(a)-r(b)).slice(0,8)}
@@ -433,7 +444,7 @@ function start(kind,arg){let ids=[],boss=null;
  if(!ids.length){home();return}
  sheetOpen=false;document.body.classList.remove('locked');
  ses={ids,boss,i:0,ok:0,combo:0,max:0,xp:0,wrong:[],lv0:levelIndex(S.xp),best0:S.best,combo0:S.bests.combo,typed0:S.bests.typedMs};prep();quiz();scrollTo(0,0)}
-function prep(){const q=BY[ses.ids[ses.i]];cur={q,checked:false,ok:false,isNew:!card(q.id),t0:performance.now()};
+function prep(){const q=BY[ses.ids[ses.i]];cur={q,checked:false,ok:false,isNew:!card(q.id),comeback:isComeback(card(q.id)),note:card(q.id)?.note||'',t0:performance.now()};
  if(q.t==='mcq'){cur.perm=shuffle(q.o.map((_,i)=>i));cur.sel=null}
  if(q.t==='ord'){cur.pool=shuffle(q.it.map((_,i)=>i));cur.seq=[]}
  if(q.t==='mat'){cur.rights=shuffle(q.p.map((_,i)=>i));cur.pick=q.p.map(()=>'')}
@@ -455,31 +466,35 @@ function quiz(){const c=cur,q=c.q,n=ses.ids.length;
  if(q.t==='recall')body=`<textarea id="ans" class="ans prose" data-act="text" aria-label="Your answer" ${c.revealed?'disabled':''} placeholder="Answer in your own words, then reveal">${esc(c.text)}</textarea>${c.revealed?`<div class="model"><b>Model answer</b><p>${esc(q.answer)}</p></div>`:''}`;
  let act;
  if(!c.checked&&q.t==='recall')act=c.revealed?`<p class="how">How well did you know it?</p><div class="rate">${[['Again',1],['Hard',2],['Good',3],['Easy',4]].map(([t,r])=>`<button class="btn alt" data-act="rate" data-r="${r}">${t}</button>`).join('')}</div>`:`<button class="btn" data-act="reveal">Show answer</button>`;
- else if(!c.checked)act=`<button class="btn" data-act="check" ${ready()?'':'disabled'}>Check</button>`;
+ else if(!c.checked)act=S.prefs.conf?`<p class="how">Check your answer. How sure are you?</p><div class="row2 conf"><button class="btn alt" data-act="check" data-conf="unsure" ${ready()?'':'disabled'}>Not sure</button><button class="btn" data-act="check" data-conf="sure" ${ready()?'':'disabled'}>Sure</button></div>`:`<button class="btn" data-act="check" ${ready()?'':'disabled'}>Check</button>`;
  else{const extra=q.t==='ord'&&!c.ok?`<ol>${q.it.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:q.t==='out'&&!c.ok?`<p>Expected:</p><pre><code>${esc(q.a[0])}</code></pre>`:'';
-  act=`<div class="fb ${c.ok?'ok':'bad'} pop"><strong>${q.t==='recall'?(c.ok?'Noted':'It comes back'):c.ok?'Correct':'Not quite'}</strong> <span class="dots xp">+${c.gain} XP</span>${extra}<p>${esc(q.x)}</p><a href="${esc(deeper(q))}" target="_blank" rel="noopener">${q.st?esc(q.st):'Go deeper'} ↗</a></div>
+  act=`<div class="fb ${c.ok?'ok':'bad'}${!c.ok&&c.conf==='sure'?' surewrong':''} pop">${!c.ok&&c.conf==='sure'?'<p class="look">You were sure about this one, so it is worth a second look.</p>':''}<strong>${q.t==='recall'?(c.ok?'Noted':'It comes back'):c.ok?'Correct':'Not quite'}</strong> <span class="dots xp">+${c.gain} XP</span>${extra}<p>${esc(q.x)}</p><a href="${esc(deeper(q))}" target="_blank" rel="noopener">${q.st?esc(q.st):'Go deeper'} ↗</a></div>
+  ${c.ok?'':`<label class="why">Why was it tempting? <small>optional, shown to you next time</small><input type="text" id="note" maxlength="200" autocomplete="off" value="${esc(card(q.id)?.note||'')}"></label>`}
   <button class="btn" data-act="next">${ses.i+1<n?'Next':'Finish'}</button>`}
  app.innerHTML=`<div class="wrap">
   <div class="qtop"><button class="x" data-act="quit" aria-label="Back to home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
    <div class="bar" aria-label="Progress ${ses.i+1} of ${n}"><i style="width:${(ses.i+(c.checked?1:0))/n*100}%"></i></div><span class="combo${ses.combo>=8?' f3':ses.combo>=5?' f2':ses.combo>=3?' f1':''}">${ses.combo>1?(ses.combo>=3?'🔥':'')+'×'+ses.combo:''}</span></div>
-  <article class="qc${ses.boss===q.id?' boss':''}${c.checked?(c.ok?' good':' miss'):''}${c.checked?'':' enter'}">${ses.boss===q.id?'<span class="chip bosschip">Boss question · bonus XP</span> ':''}<span class="chip">${esc(TOP[q.tp])}</span> <span class="chip">${c.isNew?'New':'Review'}</span><span class="dots">${lvDots(q.lv||1)} · ${ses.i+1}/${n}</span>
+  <article class="qc${ses.boss===q.id?' boss':''}${c.checked?(c.ok?' good':' miss'):''}${c.checked?'':' enter'}">${ses.boss===q.id?'<span class="chip bosschip">Boss question · bonus XP</span> ':''}<span class="chip">${esc(TOP[q.tp])}</span> <span class="chip">${c.isNew?'New':'Review'}</span>${c.comeback?' <span class="chip back">Comeback · double XP</span>':''}<span class="dots">${lvDots(q.lv||1)} · ${ses.i+1}/${n}</span>
+   ${c.note&&!c.checked?`<details class="mynote"><summary>You left a note on this one</summary><p>${esc(c.note)}</p></details>`:''}
    <h3>${esc(q.q)}</h3>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${body}</article>
   <div class="act${c.checked?' fbk':''}">${act}</div></div>`;
 }
-function check(r){const c=cur,q=c.q;if(c.checked||!ready()||(q.t==='recall'&&!(c.revealed&&r)))return;
+function check(r,conf){const c=cur,q=c.q;if(c.checked||!ready()||(q.t==='recall'&&!(c.revealed&&r)))return;
  if(q.t==='mcq')c.ok=c.perm[c.sel]===0;
  if(q.t==='ord')c.ok=c.seq.every((oi,j)=>oi===j);
  if(q.t==='mat')c.ok=c.pick.every((v,i)=>+v===i);
  if(q.t==='out')c.ok=q.a.some(a=>norm(a)===norm(c.text));
  if(q.t==='recall')c.ok=r>1;
- c.checked=true;
+ c.checked=true;c.conf=conf;
  if(c.ok){ses.ok++;ses.combo++;ses.max=Math.max(ses.max,ses.combo);c.gain=5+5*(q.lv||1)+(r===2?0:Math.min(ses.combo-1,5)*2)}else{ses.combo=0;ses.wrong.push(q.id);c.gain=2}
  if(c.ok&&ses.boss===q.id)c.gain+=10;
+ if(c.ok&&conf==='sure')c.gain+=3;
+ if(c.ok&&c.comeback)c.gain*=2;
  const ms=Math.round(performance.now()-c.t0);
  if(c.ok&&q.t==='out'&&ms>0&&(!S.bests.typedMs||ms<S.bests.typedMs))S.bests={...S.bests,typedMs:ms};
  if(ses.max>S.bests.combo)S.bests={...S.bests,combo:ses.max};
  buzz(c.ok?10:[20,40,20]);if(c.ok)chime([880]);
- ses.xp+=c.gain;S.xp+=c.gain;grade(q.id,c.ok,ms,r);updateBadge();quiz();
+ ses.xp+=c.gain;S.xp+=c.gain;grade(q.id,c.ok,ms,r,conf);updateBadge();quiz();
  const a=app.querySelector('.act');a&&a.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function next(){ses.i++;if(ses.i<ses.ids.length){prep();quiz();scrollTo(0,0)}else done()}
 function done(){cur=null; // no question is active: Enter must reach the focused button
@@ -520,7 +535,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='sel'){cur.sel=+b.dataset.i;quiz()}
  else if(a==='pick'){cur.seq.push(+b.dataset.i);quiz()}
  else if(a==='unpick'){cur.seq.splice(+b.dataset.j,1);quiz()}
- else if(a==='check')check();else if(a==='next')next();
+ else if(a==='check')check(undefined,b.dataset.conf);else if(a==='next')next();
  else if(a==='reveal'){cur.revealed=true;quiz()}
  else if(a==='rate')check(+b.dataset.r);
  else if(a==='upd'){if(!navigator.serviceWorker){msg('Updates are not supported in this browser.');return}msg('Checking…');syncContent(true).then(r=>{if(r==='updated')msg('Questions updated.');else if(r==='needs-app-update')msg('New questions need a newer app version; reload to update the app.')});navigator.serviceWorker.getRegistration().then(r=>r?r.update().then(()=>setTimeout(()=>{if(!document.getElementById('upd'))msg('You are on the latest version: '+verLine())},2500)):msg('Not installed as an app yet; reload the page.')).catch(()=>msg('Could not check right now. Are you online?'))}
@@ -531,17 +546,22 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='snap'){const k=document.getElementById('snaps').value;if(!k)return;DB.get('snap',k).then(r=>{const x=r&&upgrade(r.state);if(!x){msg('That snapshot could not be read.');return}applyState(x,null,'before snapshot restore').then(()=>{home();msg('Restored the snapshot from '+k+'.')})})}
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to reset';setTimeout(()=>{resetArm=false;if(b.isConnected)b.textContent='Reset all'},4000)}else{resetArm=false;applyState(fresh(),[],'before reset').then(home)}}
 });
-app.addEventListener('input',e=>{if(e.target.id!=='ans'||!cur)return;cur.text=e.target.value;const btn=app.querySelector('[data-act=check]');if(btn)btn.disabled=!ready()});
+const setChecks=()=>app.querySelectorAll('[data-act=check]').forEach(b=>b.disabled=!ready());
+app.addEventListener('input',e=>{
+ if(e.target.id==='note'&&cur){const c=card(cur.q.id);if(c){const v=e.target.value.slice(0,200);if(v.trim())c.note=v;else delete c.note;save()}return}
+ if(e.target.id!=='ans'||!cur)return;cur.text=e.target.value;setChecks()});
 app.addEventListener('change',e=>{
   if(e.target.id==='pHaptics'){S.prefs={...S.prefs,haptics:e.target.checked};save();buzz(10);return}
  if(e.target.id==='pSound'){S.prefs={...S.prefs,sound:e.target.checked};save();chime([880]);return}
+ if(e.target.id==='pConf'){S.prefs={...S.prefs,conf:e.target.checked};save();return}
  if(e.target.id==='pHide'){S.prefs={...S.prefs,hideStreak:e.target.checked};save();home();return}
  if(e.target.id==='pBadge'){const on=e.target.checked;S.prefs={...S.prefs,badge:on};save();
   const ask=on&&'Notification' in window&&Notification.permission==='default'?Notification.requestPermission():Promise.resolve(window.Notification?.permission);
   Promise.resolve(ask).catch(()=>{}).then(p=>{updateBadge();if(on&&p==='denied')msg('Notifications are blocked for this app, so the icon badge may not appear.')});return}
- const s=e.target.closest('select[data-act=mat]');if(!s||!cur)return;cur.pick[+s.dataset.i]=s.value;const btn=app.querySelector('[data-act=check]');if(btn)btn.disabled=!ready()});
+ const s=e.target.closest('select[data-act=mat]');if(!s||!cur)return;cur.pick[+s.dataset.i]=s.value;setChecks()});
 document.addEventListener('keydown',e=>{if(sheetOpen&&e.key==='Escape'){sheetOpen=false;home();return}
  if(!cur||e.target.tagName==='SELECT')return;
+ if(e.target.id==='note'){if(e.key==='Enter'){e.preventDefault();e.target.blur()}return}
  if(e.target.id==='ans'){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();check()}return}
  if(e.target.tagName==='TEXTAREA')return;
  if(cur.q.t==='recall'&&cur.revealed&&!cur.checked){if(/^[1-4]$/.test(e.key))check(+e.key);else if(e.key==='Escape')home();return} // Enter/Space activate the focused rating button

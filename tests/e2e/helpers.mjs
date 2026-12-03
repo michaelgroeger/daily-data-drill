@@ -78,7 +78,7 @@ export async function answer(page, right) {
     const rights = q.p.map(p => p[1]);
     for (let i = 0; i < q.p.length; i++) await page.locator('select[data-act=mat]').nth(i).selectOption({ label: right ? rights[i] : rights[(i + 1) % rights.length] });
   }
-  await page.locator('button[data-act=check]').click();
+  await page.locator('button[data-act=check]').last().click();
   return q;
 }
 /** Run a whole drill from the home screen. Returns the answered questions. */

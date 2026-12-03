@@ -14,6 +14,11 @@ The version and build id are shown at the bottom of the home screen.
 ## [Unreleased]
 
 ### Added
+- "Not sure" / "Sure" check buttons (can be switched off): sure and correct earns 3 bonus XP, sure and wrong highlights the explanation, and the home screen shows how often "sure" was right.
+- Comeback round: cards missed on an earlier day come first in the daily drill, reviews and Quick 3, with double XP when answered correctly.
+- "Why was it tempting?" note after a miss, offered (collapsed) the next time the card appears.
+
+### Added
 - Session feel: a pulse on correct answers and a small shake on misses, a combo meter that turns into a flame, optional vibration (not on iPhone) and sound (off by default).
 - The daily drill ends with a "boss" question of difficulty 3 (when one is due or new) with bonus XP.
 - Results screen: new personal bests, a "done for today" line, a teaser for tomorrow's question, "Keep the momentum: 3 more", confetti for a perfect run, and a level-up card.
