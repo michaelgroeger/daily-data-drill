@@ -1,0 +1,155 @@
+{
+ "domain": "time-series",
+ "unit": "ts_proc",
+ "questions": [
+  {
+   "id": "ts10",
+   "domain": "time-series",
+   "unit": "ts_proc",
+   "format": "mat",
+   "difficulty": 1,
+   "q": "Match each window type to its definition.",
+   "p": [
+    [
+     "Tumbling window",
+     "Fixed size, no overlap"
+    ],
+    [
+     "Sliding (hopping) window",
+     "Fixed size, overlapping, advances by a slide interval"
+    ],
+    [
+     "Session window",
+     "Variable size, closes after a gap without events"
+    ]
+   ],
+   "x": "Tumbling windows give exactly one bucket per event; sliding windows put an event into several buckets; session windows follow activity and so have no fixed length. Session windows keep state until the gap has passed, which makes them the most expensive.",
+   "source_url": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html",
+   "source_title": "Spark docs: Types of time windows",
+   "draft": true
+  },
+  {
+   "id": "ts11",
+   "domain": "time-series",
+   "unit": "ts_proc",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Why must a daily aggregation by event time be able to recompute days it has already processed?",
+   "o": [
+    "Late-arriving events change past days, so the job should idempotently rebuild a lookback window",
+    "Aggregations are random and differ per run",
+    "Databases forget old aggregates",
+    "Time zones change every day"
+   ],
+   "x": "Events arrive late: offline devices, retries and backfills deliver yesterday's events today. Make the job idempotent and let it rebuild a lookback window (for example the last three days) by overwriting those partitions or with MERGE, instead of only appending the newest day.",
+   "draft": true
+  },
+  {
+   "id": "ts12",
+   "domain": "time-series",
+   "unit": "ts_proc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "A chart needs one row per hour, including hours without any events. What is the standard SQL approach in PostgreSQL?",
+   "o": [
+    "Generate the hours with generate_series and LEFT JOIN the aggregated events to them",
+    "GROUP BY hour with HAVING COUNT(*) >= 0",
+    "Use SELECT DISTINCT on the hour",
+    "Add an index on the timestamp"
+   ],
+   "x": "Aggregating only the events can never produce a row for an empty hour. Generate the complete time spine with generate_series(start, stop, interval '1 hour'), LEFT JOIN the aggregated data to it and use COALESCE for the empty buckets.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-srf.html",
+   "source_title": "PostgreSQL docs: Set returning functions (generate_series)",
+   "draft": true
+  },
+  {
+   "id": "ts13",
+   "domain": "time-series",
+   "unit": "ts_proc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which PostgreSQL function assigns timestamps to 15-minute buckets?",
+   "code": "SELECT ____ AS bucket, avg(value)\nFROM readings GROUP BY 1;",
+   "o": [
+    "date_bin('15 minutes', ts, TIMESTAMP '2001-01-01')",
+    "date_trunc('15 minutes', ts)",
+    "round(ts, '15 minutes')",
+    "extract(minute FROM ts) / 15"
+   ],
+   "x": "date_trunc only cuts to named units such as hour or day. date_bin(stride, source, origin), available since PostgreSQL 14, bins to any interval aligned to the origin you pass.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-datetime.html",
+   "source_title": "PostgreSQL docs: Date/time functions (date_bin)",
+   "draft": true
+  },
+  {
+   "id": "ts14",
+   "domain": "time-series",
+   "unit": "ts_proc",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Each trade must be joined to the latest quote at or before the trade time. Which pandas function does this?",
+   "o": [
+    "pd.merge_asof(trades, quotes, on=\"time\", by=\"symbol\")",
+    "pd.merge(trades, quotes, on=\"time\")",
+    "pd.concat([trades, quotes])",
+    "trades.join(quotes, how=\"cross\")"
+   ],
+   "x": "merge_asof is a left join on the nearest key instead of an equal key. By default it searches backward (the last row whose key is less than or equal to the left key). Both frames must be sorted by the key; use by= to match within a symbol and tolerance= to refuse stale matches.",
+   "source_url": "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html",
+   "source_title": "pandas docs: merge_asof",
+   "draft": true
+  },
+  {
+   "id": "ts15",
+   "domain": "time-series",
+   "unit": "ts_proc",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "A pandas DataFrame has one row per minute, indexed by time. What does df.resample(\"1h\").mean() do?",
+   "o": [
+    "Groups the rows into hourly buckets and averages each bucket",
+    "Keeps every 60th row",
+    "Interpolates to one row per second",
+    "Shifts the index by one hour"
+   ],
+   "x": "resample groups rows into time buckets, like GROUP BY on a truncated timestamp. Going to a coarser frequency (downsampling) needs an aggregation; going to a finer one (upsampling) creates empty rows that you must fill or interpolate on purpose.",
+   "source_url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.resample.html",
+   "source_title": "pandas docs: DataFrame.resample",
+   "draft": true
+  },
+  {
+   "id": "ts16",
+   "domain": "time-series",
+   "unit": "ts_proc",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Sales must be reported per calendar day in Berlin, from a timestamptz column. Which grouping expression is correct in PostgreSQL?",
+   "o": [
+    "date_trunc('day', ts AT TIME ZONE 'Europe/Berlin')",
+    "date_trunc('day', ts AT TIME ZONE 'UTC')",
+    "date_trunc('day', ts) + interval '1 hour'",
+    "ts::date in a session set to UTC"
+   ],
+   "x": "Truncating the UTC instant cuts the day at UTC midnight, which is 01:00 or 02:00 in Berlin. Convert to local time first, then truncate. Remember that local days are 23 or 25 hours long at the daylight saving switches, so never assume 24 hours per day.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-datetime.html",
+   "source_title": "PostgreSQL docs: Date/time functions (AT TIME ZONE, date_trunc)",
+   "draft": true
+  },
+  {
+   "id": "ts17",
+   "domain": "time-series",
+   "unit": "ts_proc",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "An ingestion pipeline delivers readings at least once, so duplicates occur. What makes the stored series correct?",
+   "o": [
+    "A natural key such as (series_id, event timestamp) and an idempotent upsert or MERGE on it",
+    "SELECT DISTINCT in every dashboard query",
+    "Dropping every second batch",
+    "A larger batch size"
+   ],
+   "x": "At-least-once delivery cannot be turned into exactly-once by hoping. Give each point a natural key (series id and event timestamp, plus a sequence number if several points can share a timestamp) and write idempotently with MERGE or an upsert, so replays overwrite instead of adding rows.",
+   "draft": true
+  }
+ ]
+}

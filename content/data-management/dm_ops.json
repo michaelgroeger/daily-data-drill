@@ -1,0 +1,168 @@
+{
+ "domain": "data-management",
+ "unit": "dm_ops",
+ "questions": [
+  {
+   "id": "dm23",
+   "domain": "data-management",
+   "unit": "dm_ops",
+   "format": "mat",
+   "difficulty": 1,
+   "q": "Match each kind of data to an example.",
+   "p": [
+    [
+     "Master data",
+     "Customers, products and suppliers"
+    ],
+    [
+     "Reference data",
+     "Country codes, currencies and status codes"
+    ],
+    [
+     "Transaction data",
+     "Orders, payments and shipments"
+    ]
+   ],
+   "x": "Master data describes the business entities that transactions refer to; reference data classifies other data and changes slowly. Both are shared across systems, which is why they need governance more than any single application's data.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm24",
+   "domain": "data-management",
+   "unit": "dm_ops",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "In master data management, what is a golden record?",
+   "o": [
+    "The single best version of an entity, built by matching and merging records from several systems",
+    "The first record ever created for a customer",
+    "A read-only backup of the customer table",
+    "A record that passed all validity checks"
+   ],
+   "x": "Matching finds the records that describe the same entity, and survivorship rules decide which source wins for each attribute. The result is the trusted version that other systems should use; keeping the links back to the source records makes it auditable.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm25",
+   "domain": "data-management",
+   "unit": "dm_ops",
+   "format": "mat",
+   "difficulty": 3,
+   "q": "Match each MDM implementation style to how it works.",
+   "p": [
+    [
+     "Registry",
+     "An index that links matching records but leaves the data in the source systems"
+    ],
+    [
+     "Consolidation",
+     "A hub that copies and merges data from the sources, mainly for analytics"
+    ],
+    [
+     "Coexistence",
+     "Hub and source systems both hold the data and are kept in sync"
+    ],
+    [
+     "Centralised",
+     "The hub is where master data is created and maintained"
+    ]
+   ],
+   "x": "The styles differ in how much the hub controls: a registry only links, consolidation copies for analytics, coexistence synchronises both ways, and a centralised hub becomes the system of entry. More control gives more consistency but a much harder organisational change.",
+   "draft": true
+  },
+  {
+   "id": "dm26",
+   "domain": "data-management",
+   "unit": "dm_ops",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does the principle of least privilege require?",
+   "o": [
+    "Users and services get only the access they need for their task",
+    "Only administrators may read data",
+    "All data is encrypted with one shared key",
+    "Access is granted first and reviewed when a problem occurs"
+   ],
+   "x": "Every person and service gets only the access the task needs, for as long as it is needed. In practice: grant to groups or roles rather than individuals, review grants regularly, and prefer short-lived credentials.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm27",
+   "domain": "data-management",
+   "unit": "dm_ops",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Under the GDPR, how does pseudonymised data differ from anonymised data?",
+   "o": [
+    "Pseudonymised data can be re-linked to a person with additional information and is still personal data; anonymised data cannot and is not",
+    "They are the same thing",
+    "Pseudonymised data is exempt from the GDPR; anonymised data is not",
+    "Anonymised data is encrypted, pseudonymised data is hashed"
+   ],
+   "x": "Pseudonymisation replaces identifiers but the link to the person can be restored with additional information (a key or lookup table), so the data is still personal data and the GDPR applies. Truly anonymised data cannot be linked back to a person and falls outside the regulation. Hashing an email address is pseudonymisation, not anonymisation.",
+   "source_url": "https://gdpr-info.eu/art-4-gdpr/",
+   "source_title": "GDPR Article 4: Definitions",
+   "draft": true
+  },
+  {
+   "id": "dm28",
+   "domain": "data-management",
+   "unit": "dm_ops",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Order the stages of the data lifecycle as DMBOK describes it.",
+   "it": [
+    "Plan",
+    "Design and enable",
+    "Create or obtain",
+    "Store and maintain",
+    "Use",
+    "Dispose"
+   ],
+   "x": "Data management starts before data exists (planning and design) and ends with deliberate disposal. Most cost and risk come from the stages nobody plans: long storage and missing disposal.",
+   "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
+   "source_title": "DAMA-DMBOK2 (DAMA International)",
+   "draft": true
+  },
+  {
+   "id": "dm29",
+   "domain": "data-management",
+   "unit": "dm_ops",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Backups run every night at 01:00. The database is lost at 17:00 and the restore takes 3 hours. What were the actual data loss and downtime?",
+   "o": [
+    "16 hours of data lost (compare with the RPO) and 3 hours of downtime (compare with the RTO)",
+    "3 hours of data lost and 16 hours of downtime",
+    "No data lost, because a backup exists",
+    "24 hours of data lost and 3 hours of downtime"
+   ],
+   "x": "The recovery point objective (RPO) is the maximum acceptable data loss, measured as time; the recovery time objective (RTO) is the maximum acceptable time to restore service. Here the actual values are 16 hours and 3 hours. A lower RPO needs more frequent backups or continuous log shipping, not a faster restore.",
+   "draft": true
+  },
+  {
+   "id": "dm30",
+   "domain": "data-management",
+   "unit": "dm_ops",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Why should a team define retention periods and delete data on schedule instead of keeping everything?",
+   "o": [
+    "Data kept beyond its purpose adds cost and legal and privacy risk; disposal must follow a documented schedule that legal holds can suspend",
+    "Old data makes queries return wrong results",
+    "Storage systems stop working after a fixed number of years",
+    "Deleting data improves its accuracy"
+   ],
+   "x": "Data kept longer than its purpose requires costs storage, widens the impact of a breach and can breach the GDPR's storage limitation principle. Disposal needs a documented schedule, and legal holds must be able to suspend it.",
+   "source_url": "https://gdpr-info.eu/art-5-gdpr/",
+   "source_title": "GDPR Article 5: Principles (storage limitation)",
+   "draft": true
+  }
+ ]
+}

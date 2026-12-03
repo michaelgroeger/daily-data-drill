@@ -1,0 +1,271 @@
+{
+ "domain": "postgres-sql",
+ "unit": "pg_code",
+ "questions": [
+  {
+   "id": "pgc1",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "orders holds (customer, amount): (a, 10), (a, 20), (b, 5). What does this query return?",
+   "code": "SELECT customer, SUM(amount)\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) > 10;",
+   "o": [
+    "One row: a, 30",
+    "Two rows: a, 30 and b, 5",
+    "No rows",
+    "An error: HAVING needs WHERE"
+   ],
+   "x": "WHERE filters rows before grouping; HAVING filters the groups afterwards and may use aggregates. Customer b's total of 5 does not pass. An alias from the SELECT list cannot be used in HAVING in PostgreSQL, so the aggregate is repeated.",
+   "source_url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+   "source_title": "PostgreSQL docs: Aggregate functions tutorial",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc2",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "events holds (id, user_id, ts): (1, u1, 10), (2, u1, 20), (3, u2, 5). Which ids does this return?",
+   "code": "WITH r AS (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY user_id ORDER BY ts DESC) AS rn\n  FROM events)\nSELECT id FROM r WHERE rn = 1;",
+   "o": [
+    "2 and 3",
+    "1 and 3",
+    "1 and 2",
+    "Only 2"
+   ],
+   "x": "ROW_NUMBER numbers the rows of each user from the newest down, so rn = 1 is the latest row per user. The filter needs a CTE or subquery because window functions are evaluated after WHERE. This is the portable deduplication pattern.",
+   "source_url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+   "source_title": "PostgreSQL docs: Window functions tutorial",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc3",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "t holds (d, v): (1, 100), (2, 130), (3, 120). What does the second column return, in order of d?",
+   "code": "SELECT d, v - LAG(v) OVER (ORDER BY d) AS delta\nFROM t;",
+   "o": [
+    "NULL, 30, -10",
+    "0, 30, -10",
+    "30, -10, NULL",
+    "100, 30, -10"
+   ],
+   "x": "LAG(v) is the previous row's value in the window order. The first row has no predecessor, so LAG returns NULL and the subtraction is NULL too; LAG(v, 1, v) would give 0 instead.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-window.html",
+   "source_title": "PostgreSQL docs: Window functions (lag)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc4",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "customers: a and b. orders: two orders, both for a. What does this return?",
+   "code": "SELECT c.name, COUNT(o.id)\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.name;",
+   "o": [
+    "a 2, b 0",
+    "a 2, b 1",
+    "a 2 only",
+    "a 2, b NULL"
+   ],
+   "x": "COUNT(o.id) counts only rows where o.id is not NULL, so the unmatched customer b gets 0. COUNT(*) would count the NULL-extended row and wrongly report 1 for b.",
+   "source_url": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+   "source_title": "PostgreSQL docs: Table expressions (joins)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc5",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "logins holds the days 1, 2, 3, 5, 6, 9. What does this gaps-and-islands query return?",
+   "code": "SELECT MIN(d), MAX(d)\nFROM (SELECT d,\n        d - ROW_NUMBER() OVER (ORDER BY d) AS grp\n      FROM logins) s\nGROUP BY grp ORDER BY 1;",
+   "o": [
+    "(1, 3), (5, 6), (9, 9)",
+    "(1, 9)",
+    "(1, 3), (5, 9)",
+    "(1, 2), (3, 5), (6, 9)"
+   ],
+   "x": "Within a run of consecutive days, the day and the row number grow together, so their difference is constant; a gap changes it. Grouping by that difference yields one row per unbroken streak.",
+   "source_url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+   "source_title": "PostgreSQL docs: Window functions tutorial",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc6",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "hits holds ts = 0, 10, 20, 100, 110, 200 (seconds). A new session starts after a gap of more than 30. Which session_id does the row with ts = 110 get?",
+   "code": "WITH x AS (\n  SELECT ts, CASE WHEN ts - LAG(ts) OVER (ORDER BY ts) > 30\n                  THEN 1 ELSE 0 END AS is_new\n  FROM hits)\nSELECT ts, SUM(is_new) OVER (ORDER BY ts) AS session_id\nFROM x;",
+   "o": [
+    "1",
+    "0",
+    "2",
+    "4"
+   ],
+   "x": "Step 1 flags a row as a session start when the gap to the previous row exceeds the limit. Step 2 takes a running sum of the flags, which numbers the sessions: 0, 0, 0, 1, 1, 2. Window functions cannot be nested, hence the CTE.",
+   "source_url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+   "source_title": "PostgreSQL docs: Window functions tutorial",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc7",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which query returns the customers that have no orders?",
+   "o": [
+    "SELECT name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)",
+    "SELECT name FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL",
+    "SELECT name FROM customers WHERE id <> ALL (SELECT NULL)",
+    "SELECT name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id <> c.id)"
+   ],
+   "x": "NOT EXISTS is the anti-join: it is true when the subquery finds no row, and it is safe with NULLs. NOT IN returns no rows at all as soon as the subquery yields a single NULL.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-subquery.html",
+   "source_title": "PostgreSQL docs: Subquery expressions",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc8",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "emp holds (id, manager_id): (1, NULL), (2, 1), (3, 2), (4, 1). What does this return?",
+   "code": "WITH RECURSIVE t(id, depth) AS (\n  SELECT id, 0 FROM emp WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, t.depth + 1\n  FROM emp e JOIN t ON e.manager_id = t.id)\nSELECT MAX(depth) FROM t;",
+   "o": [
+    "2",
+    "3",
+    "1",
+    "4"
+   ],
+   "x": "The first SELECT seeds the result with the root at depth 0. The recursive part repeatedly joins employees to the rows found in the previous step: 2 and 4 get depth 1, then 3 gets depth 2, then nothing is left.",
+   "source_url": "https://www.postgresql.org/docs/current/queries-with.html",
+   "source_title": "PostgreSQL docs: WITH queries (recursive)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc9",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "scores: group A has 90, 90, 80, 70; group B has 70. How many rows does a \"top 2 per group\" filter keep with DENSE_RANK() <= 2?",
+   "code": "SELECT COUNT(*) FROM (\n  SELECT DENSE_RANK() OVER (\n    PARTITION BY grp ORDER BY score DESC) AS r\n  FROM scores) s\nWHERE r <= 2;",
+   "o": [
+    "4",
+    "3",
+    "2",
+    "5"
+   ],
+   "x": "DENSE_RANK gives ties the same rank without gaps: A gets 1, 1, 2, 3, so three rows pass, plus one in B. ROW_NUMBER() <= 2 would keep exactly two rows in A (3 in total) and break the tie arbitrarily; RANK would give 1, 1, 3, 4.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-window.html",
+   "source_title": "PostgreSQL docs: Window functions (dense_rank)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc10",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "o holds three orders with status paid, open, paid. What does this return?",
+   "code": "SELECT COUNT(*) FILTER (WHERE status = 'paid'),\n       COUNT(*)\nFROM o;",
+   "o": [
+    "2 and 3",
+    "2 and 2",
+    "3 and 3",
+    "1 and 3"
+   ],
+   "x": "FILTER restricts the rows an aggregate sees, so several conditional counts fit into one pass over the table. It is standard SQL and clearer than SUM(CASE WHEN ... THEN 1 ELSE 0 END).",
+   "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html",
+   "source_title": "PostgreSQL docs: Aggregate expressions (FILTER)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc11",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "m holds (d, v): (1, 10), (2, 20), (3, 30), (4, 40). What does this return, in order of d?",
+   "code": "SELECT AVG(v) OVER (ORDER BY d\n  ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)\nFROM m;",
+   "o": [
+    "10, 15, 20, 30",
+    "NULL, NULL, 20, 30",
+    "10, 20, 30, 40",
+    "20, 20, 20, 30"
+   ],
+   "x": "The frame holds the current row and up to two rows before it. At the start fewer rows exist, so the first values are averages over one and two rows: 10, then (10 + 20) / 2, then (10 + 20 + 30) / 3, then (20 + 30 + 40) / 3.",
+   "source_url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+   "source_title": "PostgreSQL docs: Window functions tutorial",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc12",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Write a query that returns the latest reading per sensor: put the lines in order.",
+   "it": [
+    "WITH ranked AS (",
+    "  SELECT *, ROW_NUMBER() OVER (PARTITION BY sensor_id ORDER BY ts DESC) AS rn",
+    "  FROM readings",
+    ")",
+    "SELECT sensor_id, ts FROM ranked",
+    "WHERE rn = 1"
+   ],
+   "x": "Rank the rows of each sensor from newest to oldest in a CTE, then keep rank 1 in the outer query. The window function cannot be filtered in the same SELECT because WHERE runs before window functions.",
+   "source_url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+   "source_title": "PostgreSQL docs: Window functions tutorial",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc13",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Which expression returns 3.5 in PostgreSQL?",
+   "o": [
+    "7 / 2.0",
+    "7 / 2",
+    "round(7 / 2, 1)",
+    "(7 / 2)::numeric"
+   ],
+   "x": "Dividing two integers truncates toward zero, so 7 / 2 is 3. Make one operand non-integer (7 / 2.0, or a cast such as 7::numeric / 2) to get a fractional result. This silently breaks ratios such as paid_count / total_count.",
+   "source_url": "https://www.postgresql.org/docs/current/functions-math.html",
+   "source_title": "PostgreSQL docs: Mathematical functions and operators",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pgc14",
+   "domain": "postgres-sql",
+   "unit": "pg_code",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "kv has a primary key on id and holds (1, 'a'). The upsert below should leave (1, 'b') and (2, 'c'). Which name fills the blank?",
+   "code": "INSERT INTO kv VALUES (1, 'b'), (2, 'c')\nON CONFLICT (id) DO UPDATE SET v = ____.v;",
+   "o": [
+    "EXCLUDED",
+    "NEW",
+    "kv",
+    "INSERTED"
+   ],
+   "x": "In ON CONFLICT DO UPDATE, the special table EXCLUDED holds the row that was proposed for insertion, while the table name refers to the existing row. This makes loads idempotent: running the same batch twice gives the same result.",
+   "source_url": "https://www.postgresql.org/docs/current/sql-insert.html",
+   "source_title": "PostgreSQL docs: INSERT (ON CONFLICT)",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}
