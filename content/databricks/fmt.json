@@ -10,7 +10,7 @@
    "difficulty": 2,
    "q": "What does Iceberg's hidden partitioning mean?",
    "o": [
-    "Tables are partitioned by transforms such as days(ts), and queries filtering on ts are pruned without knowing about a partition column",
+    "Tables are partitioned by transforms such as `days(ts)`, and queries filtering on ts are pruned without knowing about a partition column",
     "Partition folders are hidden from object storage listing",
     "Partitions are encrypted",
     "Partitioning is decided at random"

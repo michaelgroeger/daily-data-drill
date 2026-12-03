@@ -11,10 +11,10 @@
    "q": "What does this print?",
    "code": "def add(x, acc=[]):\n    acc.append(x)\n    return acc\n\nadd(1)\nprint(add(2))",
    "o": [
-    "[1, 2]",
-    "[2]",
-    "[1]",
-    "TypeError"
+    "`[1, 2]`",
+    "`[2]`",
+    "`[1]`",
+    "`TypeError`"
    ],
    "x": "Default values are evaluated once, when the function is defined, so every call shares the same list. Use acc=None and create the list inside the function.",
    "source_url": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values",
@@ -30,10 +30,10 @@
    "q": "What does this print?",
    "code": "a = [1, 2]\nb = [1, 2]\nprint(a == b, a is b)",
    "o": [
-    "True False",
-    "True True",
-    "False False",
-    "False True"
+    "`True False`",
+    "`True True`",
+    "`False False`",
+    "`False True`"
    ],
    "x": "== compares values; is compares identity (the same object). Use is only for singletons like None. Small-int and string caching are CPython implementation details, so never rely on is for them.",
    "source_url": "https://docs.python.org/3/reference/expressions.html#is-not",
@@ -64,7 +64,7 @@
    "unit": "py_model",
    "format": "mcq",
    "difficulty": 2,
-   "q": "What happens when you call f()?",
+   "q": "What happens when you call `f()`?",
    "code": "count = 0\n\ndef f():\n    count += 1\n    return count",
    "o": [
     "UnboundLocalError: the assignment makes count local, and it is read before being set",
@@ -90,7 +90,7 @@
     "No; use OrderedDict",
     "Only for string keys"
    ],
-   "x": "OrderedDict is still useful for its extra methods (move_to_end, order-sensitive equality), but not needed just to keep order.",
+   "x": "OrderedDict is still useful for its extra methods (`move_to_end`, order-sensitive equality), but not needed just to keep order.",
    "source_url": "https://docs.python.org/3/builtins/stdtypes.html#typesmapping",
    "source_title": "Python docs: dict",
    "verified_at": "2026-12-03"
@@ -101,14 +101,14 @@
    "unit": "py_model",
    "format": "mcq",
    "difficulty": 3,
-   "q": "A class defines __eq__ but not __hash__. What happens when you put an instance in a set?",
+   "q": "A class defines `__eq__` but not `__hash__`. What happens when you put an instance in a set?",
    "o": [
-    "TypeError: unhashable type; defining __eq__ sets __hash__ to None",
-    "It works and uses id() for hashing",
-    "It works and uses __eq__ for hashing",
+    "TypeError: unhashable type; defining `__eq__` sets `__hash__` to None",
+    "It works and uses `id()` for hashing",
+    "It works and uses `__eq__` for hashing",
     "It works only if the class is frozen"
    ],
-   "x": "Objects that compare equal must hash equal, so Python removes the inherited identity hash. Define __hash__ from the same fields as __eq__, or use @dataclass(frozen=True).",
+   "x": "Objects that compare equal must hash equal, so Python removes the inherited identity hash. Define `__hash__` from the same fields as `__eq__`, or use `@dataclass`(frozen=True).",
    "source_url": "https://docs.python.org/3/reference/datamodel.html#object.__hash__",
    "source_title": "Python reference: object.__hash__",
    "verified_at": "2026-12-03"
@@ -122,10 +122,10 @@
    "q": "What does this print?",
    "code": "import copy\na = [[1], [2]]\nb = copy.copy(a)\nb[0].append(9)\nprint(a)",
    "o": [
-    "[[1, 9], [2]]",
-    "[[1], [2]]",
-    "[[1], [2], [9]]",
-    "[[9], [2]]"
+    "`[[1, 9], [2]]`",
+    "`[[1], [2]]`",
+    "`[[1], [2], [9]]`",
+    "`[[9], [2]]`"
    ],
    "x": "A shallow copy creates a new outer list but shares the inner objects. copy.deepcopy copies them recursively.",
    "source_url": "https://docs.python.org/3/library/copy.html",
@@ -141,23 +141,23 @@
    "q": "Match the special method to the syntax that calls it.",
    "p": [
     [
-     "__len__",
-     "len(obj)"
+     "`__len__`",
+     "`len(obj)`"
     ],
     [
-     "__getitem__",
-     "obj[key]"
+     "`__getitem__`",
+     "`obj[key]`"
     ],
     [
-     "__contains__",
-     "x in obj"
+     "`__contains__`",
+     "`x in obj`"
     ],
     [
-     "__call__",
-     "obj(...)"
+     "`__call__`",
+     "`obj(...)`"
     ]
    ],
-   "x": "Implementing these lets your own classes behave like built-in containers and functions. Without __contains__, the in operator falls back to iterating.",
+   "x": "Implementing these lets your own classes behave like built-in containers and functions. Without `__contains__`, the in operator falls back to iterating.",
    "source_url": "https://docs.python.org/3/reference/datamodel.html#special-method-names",
    "source_title": "Python reference: Special method names",
    "verified_at": "2026-12-03"

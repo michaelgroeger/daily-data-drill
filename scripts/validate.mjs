@@ -39,6 +39,8 @@ for (const f of contentFiles()) {
     if (!/[?:.]$/.test(q.q.trim())) err(w, 'question q must end with ?, : or .');
     // A question states the situation and asks a full question; no trailing fragments such as "Best fix?" or "Use:".
     if (/(^|[.?!]\s+)(Best|Fix|Use|Where|Fastest|Most|This is an?|It is)\b[^.?!]{0,30}[?:]$/.test(q.q.trim())) err(w, 'question ends in a fragment (e.g. "Best fix?"): describe the situation and ask a full question');
+    const texts = [q.q, q.x, q.answer || '', ...(q.o || []), ...(q.it || []), ...(q.p || []).flat()];
+    if (texts.some(t => (t.match(/`/g) || []).length % 2)) err(w, 'unmatched backtick: inline code is written as `code`');
     if (q.format === 'mcq') {
       const norm = q.o.map(s => s.trim().toLowerCase());
       if (new Set(norm).size !== norm.length) err(w, 'duplicate mcq options');

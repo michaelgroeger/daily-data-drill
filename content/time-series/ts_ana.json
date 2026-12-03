@@ -11,10 +11,10 @@
    "q": "A table has one row per day with columns day and value. You want each row's average over itself and the 6 rows before it. Which window frame fills the blank?",
    "code": "AVG(value) OVER (ORDER BY day ____)",
    "o": [
-    "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW",
-    "ROWS BETWEEN CURRENT ROW AND 6 FOLLOWING",
-    "RANGE UNBOUNDED PRECEDING",
-    "PARTITION BY 7"
+    "`ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`",
+    "`ROWS BETWEEN CURRENT ROW AND 6 FOLLOWING`",
+    "`RANGE UNBOUNDED PRECEDING`",
+    "`PARTITION BY 7`"
    ],
    "x": "ROWS counts physical rows, so this is a 7-row average. It equals a 7-day average only if there is exactly one row per day; with missing days it silently reaches further back in time.",
    "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html",
@@ -29,12 +29,12 @@
    "difficulty": 2,
    "q": "Daily data has missing days. Which frame gives a true 7-day moving average in PostgreSQL?",
    "o": [
-    "RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW",
-    "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW",
-    "ROWS BETWEEN 7 PRECEDING AND CURRENT ROW",
-    "GROUPS BETWEEN 6 PRECEDING AND CURRENT ROW"
+    "`RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW`",
+    "`ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`",
+    "`ROWS BETWEEN 7 PRECEDING AND CURRENT ROW`",
+    "`GROUPS BETWEEN 6 PRECEDING AND CURRENT ROW`"
    ],
-   "x": "RANGE with an offset defines the frame by the value of the ORDER BY column, so it covers the last 7 calendar days however many rows exist. ROWS would count 7 rows and reach back further when days are missing.",
+   "x": "RANGE with an offset defines the frame by the value of the `ORDER BY` column, so it covers the last 7 calendar days however many rows exist. ROWS would count 7 rows and reach back further when days are missing.",
    "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html",
    "source_title": "PostgreSQL docs: Window function calls (RANGE with offset)",
    "verified_at": "2026-12-03"
@@ -114,7 +114,7 @@
     "Average the counter values",
     "Take the maximum value per hour"
    ],
-   "x": "A counter's absolute value means little; its increase does. Take the difference between consecutive samples, treat a drop as a reset (the new value is the increase since the restart), and divide by the elapsed time. That is what Prometheus's rate() does. Gauges, by contrast, are read as they are.",
+   "x": "A counter's absolute value means little; its increase does. Take the difference between consecutive samples, treat a drop as a reset (the new value is the increase since the restart), and divide by the elapsed time. That is what Prometheus's `rate()` does. Gauges, by contrast, are read as they are.",
    "source_url": "https://prometheus.io/docs/prometheus/latest/querying/functions/",
    "source_title": "Prometheus docs: rate()",
    "verified_at": "2026-12-03"

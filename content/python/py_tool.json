@@ -15,7 +15,7 @@
     "requirements.txt",
     "setup.cfg only"
    ],
-   "x": "PEP 621 standardized the [project] table, and build backends (hatchling, setuptools, uv_build…) read it. requirements.txt is for pinned environments, not package metadata.",
+   "x": "PEP 621 standardized the [project] table, and build backends (hatchling, setuptools, `uv_build`…) read it. requirements.txt is for pinned environments, not package metadata.",
    "source_url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/",
    "source_title": "Python Packaging User Guide: Writing pyproject.toml",
    "verified_at": "2026-12-03"
@@ -44,12 +44,12 @@
    "unit": "py_tool",
    "format": "mcq",
    "difficulty": 1,
-   "q": "How does a pytest test get a fixture called spark_session?",
+   "q": "How does a pytest test get a fixture called `spark_session`?",
    "o": [
-    "By declaring a parameter named spark_session in the test function",
+    "By declaring a parameter named `spark_session` in the test function",
     "By importing it in the test",
-    "By calling spark_session() inside the test",
-    "By decorating the test with @spark_session"
+    "By calling `spark_session()` inside the test",
+    "By decorating the test with `@spark_session`"
    ],
    "x": "pytest injects fixtures by argument name. scope=\"session\" creates an expensive fixture (like a SparkSession) once for the whole run.",
    "source_url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
@@ -64,7 +64,7 @@
    "difficulty": 1,
    "q": "One pytest test should run once for each of five input and expected-output pairs, reporting each pair separately. How do you write it?",
    "o": [
-    "@pytest.mark.parametrize(\"raw, expected\", [...])",
+    "`@pytest.mark.parametrize`(\"raw, expected\", [...])",
     "A for loop inside one test",
     "Five copies of the test",
     "pytest.fixture(params=...) only"

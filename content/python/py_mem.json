@@ -12,7 +12,7 @@
    "o": [
     "Reference counting frees most objects immediately; a cyclic garbage collector (gc module) handles reference cycles",
     "Only a periodic tracing garbage collector",
-    "Manual free() calls",
+    "Manual `free()` calls",
     "Only when the process exits"
    ],
    "x": "Objects in reference cycles (a → b → a) never reach a zero refcount, so the gc module finds and collects them.",
@@ -26,14 +26,14 @@
    "unit": "py_mem",
    "format": "mcq",
    "difficulty": 2,
-   "q": "You create 10 million small record objects. What does @dataclass(slots=True) give you?",
+   "q": "You create 10 million small record objects. What does `@dataclass`(slots=True) give you?",
    "o": [
-    "No per-instance __dict__, so noticeably less memory and slightly faster attribute access",
+    "No per-instance `__dict__`, so noticeably less memory and slightly faster attribute access",
     "Immutability",
     "Automatic JSON serialization",
     "Thread safety"
    ],
-   "x": "__slots__ fixes the attribute set; the trade-off is that you cannot add new attributes dynamically. frozen=True is a separate option for immutability.",
+   "x": "`__slots__` fixes the attribute set; the trade-off is that you cannot add new attributes dynamically. frozen=True is a separate option for immutability.",
    "source_url": "https://docs.python.org/3/reference/datamodel.html#slots",
    "source_title": "Python reference: __slots__",
    "verified_at": "2026-12-03"
@@ -44,14 +44,14 @@
    "unit": "py_mem",
    "format": "mcq",
    "difficulty": 1,
-   "q": "What happens when you assign to a field of a @dataclass(frozen=True) instance?",
+   "q": "What happens when you assign to a field of a `@dataclass`(frozen=True) instance?",
    "o": [
     "dataclasses.FrozenInstanceError is raised",
     "The value changes",
     "A copy is created with the new value",
     "Nothing; the assignment is ignored silently"
    ],
-   "x": "Frozen dataclasses (with the default eq=True) are also hashable. Use dataclasses.replace() to create a modified copy.",
+   "x": "Frozen dataclasses (with the default eq=True) are also hashable. Use `dataclasses.replace()` to create a modified copy.",
    "source_url": "https://docs.python.org/3/library/dataclasses.html#frozen-instances",
    "source_title": "Python docs: Frozen instances",
    "verified_at": "2026-12-03"
@@ -64,10 +64,10 @@
    "difficulty": 1,
    "q": "You have 1 million small strings that must become one long string. Which way is efficient?",
    "o": [
-    "\"\".join(pieces)",
-    "s += piece in a loop",
-    "reduce(lambda a, b: a + b, pieces)",
-    "sum(pieces, \"\")"
+    "`\"\".join(pieces)`",
+    "`s += piece` in a loop",
+    "`reduce(lambda a, b: a + b, pieces)`",
+    "`sum(pieces, \"\")`"
    ],
    "x": "Strings are immutable, so repeated concatenation can copy over and over (quadratic in the worst case). join computes the size once.",
    "source_url": "https://docs.python.org/3/faq/programming.html#what-is-the-most-efficient-way-to-concatenate-many-strings-together",
@@ -80,7 +80,7 @@
    "unit": "py_mem",
    "format": "mcq",
    "difficulty": 1,
-   "q": "You check \"if user_id in allowed\" 1 million times against 100,000 ids. Which container should allowed be?",
+   "q": "You check \"if `user_id` in allowed\" 1 million times against 100,000 ids. Which container should allowed be?",
    "o": [
     "set (average O(1) membership)",
     "list (O(n) per check)",

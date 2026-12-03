@@ -104,6 +104,11 @@ textarea{width:100%;min-height:90px;font-size:16px;border-radius:10px;border:1px
 .dots{font-size:13px;color:var(--mut);margin-left:6px}
 pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.45;margin:0 0 14px}
 .opts{display:grid;gap:10px}
+:root{--tk:light-dark(#8a2bb2,#d9a0ff);--ts:light-dark(#0a6b3d,#8be0b4);--tn:light-dark(#9a5300,#ffc37a);--tc:light-dark(#6a7a72,#8aa39a);--tf:light-dark(#0b5cad,#8cc4ff)}
+.tk{color:var(--tk);font-weight:600}.ts{color:var(--ts)}.tn{color:var(--tn)}.tc{color:var(--tc);font-style:italic}.tf{color:var(--tf)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code.il{font-size:.9em;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 4px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.opt code.il{background:transparent;border:0;padding:0}
 .opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:16px;line-height:1.4}
 .opt .k{width:26px;height:26px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mut)}
 .opt.sel{border-color:var(--g);background:var(--card)}
@@ -170,11 +175,38 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.8.0',build:'e3af7927'};//@stamp
+const APP={version:'0.8.0',build:'fc6646f6'};//@stamp
 const KEY='datadrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- text rendering ----------
+   A small, dependency-free subset of Markdown for question text: `inline code`, ``` fenced blocks ``` and **bold**.
+   Everything is escaped first; only the tags written here can reach the page. */
+const SQL_KW='select from where group by having order limit offset join left right full inner outer cross on using as and or not null is in exists between like union all distinct insert into values update set delete merge when matched then else case end with recursive over partition rows range unbounded preceding following current row create table index view drop alter add primary key foreign references unique check default conflict do nothing returning for skip locked explain analyze vacuum concurrently interval timestamp true false asc desc filter lateral window grant revoke to optimize zorder cluster restore version of clone shallow deep truncate begin commit rollback';
+const PY_KW='False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case self';
+const SYNTAX={
+ sql:{kw:new Set(SQL_KW.split(' ')),ci:true,re:/(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^']|'')*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g},
+ py:{kw:new Set(PY_KW.split(' ')),ci:false,re:/(#[^\n]*)|([rbfutRBFUT]{0,2}(?:"{3}[\s\S]*?(?:"{3}|$)|'{3}[\s\S]*?(?:'{3}|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(\b\d+(?:\.\d+)?\b)|(@?[A-Za-z_]\w*)/g}};
+function highlight(code,lang){const L=SYNTAX[lang];if(!L)return esc(code);let out='',last=0;L.re.lastIndex=0;
+ for(const m of code.matchAll(L.re)){const[t,com,str,num,word]=m;let cls='';
+  if(com)cls='c';else if(str)cls='s';else if(num)cls='n';
+  else if(word){if(L.kw.has(L.ci?word.toLowerCase():word))cls='k';else if(word[0]==='@'||/^\s*\(/.test(code.slice(m.index+t.length)))cls='f'}
+  out+=esc(code.slice(last,m.index))+(cls?'<span class="t'+cls+'">'+esc(t)+'</span>':esc(t));last=m.index+t.length}
+ return out+esc(code.slice(last))}
+// Which language to colour: the subject decides for SQL and Python; otherwise look at the code.
+function langOf(code,q){const d=q&&UNIT_DOM[q.tp];if(d==='postgres-sql')return'sql';if(d==='python')return'py';
+ if(/\b(SELECT|FROM|WHERE|GROUP BY|ORDER BY|OVER ?\(|MERGE INTO|VERSION AS OF|ALTER TABLE|CREATE)\b/.test(code))return'sql';
+ if(/(^|\n)\s*(def |import |from \S+ import |class |@\w)|\bprint\(/.test(code))return'py';return''}
+const codeBlock=(code,q,lang)=>'<pre><code>'+highlight(code,lang??langOf(code,q))+'</code></pre>';
+function inline(text,q){return String(text??'').split(/(`[^`]+`)/).map((part,i)=>{
+ if(i%2){const code=part.slice(1,-1);return'<code class="il">'+highlight(code,langOf(code,q))+'</code>'}
+ return esc(part).replace(/(^|[\s(])\*\*(?=\S)([^*]+?)(?<=\S)\*\*(?=$|[\s).,;:!?])/g,'$1<strong>$2</strong>')}).join('')}
+// Block text (explanations, model answers): fenced code blocks plus inline markup.
+function md(text,q){return String(text??'').split(/```(\w*)\n([\s\S]*?)\n?```/).reduce((out,part,i,all)=>{
+ if(i%3===0)return part.trim()?out+'<p>'+inline(part.trim(),q)+'</p>':out;
+ if(i%3===1)return out;const lang={sql:'sql',python:'py',py:'py'}[all[i-1]];return out+codeBlock(part,q,lang)},'')}
+const plain=t=>String(t??'').replace(/`/g,''); // for places that cannot hold markup (select options, labels)
 const z=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
 const today=()=>ymd(new Date());
@@ -379,7 +411,7 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
   </div></div></header>
  <section class="today"><div class="wrap"><div class="qprev pop">
   <span class="chip${S.daily.done?' ok':''}">${S.daily.done?'Done today ✓':"Today's question"}</span> <span class="chip">${esc(TOP[d.tp])}</span>
-  <div class="q">${esc(d.q)}</div>
+  <div class="q">${inline(d.q,d)}</div>
   <button class="btn go" data-act="${main.act}">${main.label}</button>
   <p class="est">${due} card${due===1?'':'s'} due · about ${minutesFor(main.n)} min</p>
   <div class="row3"><button class="btn alt" data-act="quick">Quick 3</button>${main.act==='daily'?`<button class="btn alt" data-act="review" ${due?'':'disabled'}>Review · ${due}</button>`:`<button class="btn alt" data-act="daily">Daily again</button>`}<button class="btn alt" data-act="mix">Mixed · 10</button></div>
@@ -509,20 +541,20 @@ function ready(){const c=cur,q=c.q;if(q.t==='out')return norm(c.text)!=='';if(q.
 function quiz(){const c=cur,q=c.q,n=ses.ids.length;
  let body='';
  if(q.t==='mcq')body=`<div class="opts">${c.perm.map((oi,i)=>{let cls=c.sel===i?' sel':'';if(c.checked){if(oi===0)cls=' right';else if(c.sel===i)cls=' wrong'}
-  return`<button class="opt${cls}" data-act="sel" data-i="${i}" ${c.checked?'disabled':''}><span class="k">${'ABCD'[i]||i+1}</span><span>${esc(q.o[oi])}</span></button>`}).join('')}</div>`;
- if(q.t==='ord'){const seq=c.seq.map((oi,j)=>{let cls='';if(c.checked)cls=oi===j?' right':' wrong';return`<button class="opt${cls}" data-act="unpick" data-j="${j}" ${c.checked?'disabled':''}><span class="k"></span><span>${esc(q.it[oi])}</span></button>`}).join('');
-  const pool=c.pool.filter(oi=>!c.seq.includes(oi)).map(oi=>`<button class="opt" data-act="pick" data-i="${oi}"><span class="k">+</span><span>${esc(q.it[oi])}</span></button>`).join('');
+  return`<button class="opt${cls}" data-act="sel" data-i="${i}" ${c.checked?'disabled':''}><span class="k">${'ABCD'[i]||i+1}</span><span>${inline(q.o[oi],q)}</span></button>`}).join('')}</div>`;
+ if(q.t==='ord'){const seq=c.seq.map((oi,j)=>{let cls='';if(c.checked)cls=oi===j?' right':' wrong';return`<button class="opt${cls}" data-act="unpick" data-j="${j}" ${c.checked?'disabled':''}><span class="k"></span><span>${inline(q.it[oi],q)}</span></button>`}).join('');
+  const pool=c.pool.filter(oi=>!c.seq.includes(oi)).map(oi=>`<button class="opt" data-act="pick" data-i="${oi}"><span class="k">+</span><span>${inline(q.it[oi],q)}</span></button>`).join('');
   body=`<div class="seq">${seq}</div><div class="opts">${pool}</div>`}
- if(q.t==='mat')body=`<div class="opts">${q.p.map((p,i)=>{const v=c.pick[i];let cls='',fix='';if(c.checked){const r=+v===i;cls=r?' right':' wrong';if(!r)fix=`<span class="fix">Correct: ${esc(p[1])}</span>`}
-  return`<div class="mrow${cls}"><b>${esc(p[0])}</b><select data-act="mat" data-i="${i}" aria-label="Match for ${esc(p[0])}" ${c.checked?'disabled':''}><option value="">Choose…</option>${c.rights.map(ri=>`<option value="${ri}"${String(ri)===v?' selected':''}>${esc(q.p[ri][1])}</option>`).join('')}</select>${fix}</div>`}).join('')}</div>`;
+ if(q.t==='mat')body=`<div class="opts">${q.p.map((p,i)=>{const v=c.pick[i];let cls='',fix='';if(c.checked){const r=+v===i;cls=r?' right':' wrong';if(!r)fix=`<span class="fix">Correct: ${inline(p[1],q)}</span>`}
+  return`<div class="mrow${cls}"><b>${inline(p[0],q)}</b><select data-act="mat" data-i="${i}" aria-label="Match for ${esc(plain(p[0]))}" ${c.checked?'disabled':''}><option value="">Choose…</option>${c.rights.map(ri=>`<option value="${ri}"${String(ri)===v?' selected':''}>${esc(plain(q.p[ri][1]))}</option>`).join('')}</select>${fix}</div>`}).join('')}</div>`;
  if(q.t==='out'){const multi=q.a[0].includes('\n'),attrs=`id="ans" class="ans" data-act="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${c.checked?'disabled':''}`;
   body=multi?`<textarea ${attrs} rows="${q.a[0].split('\n').length}" placeholder="Type the output, one line per line">${esc(c.text)}</textarea>`:`<input type="text" ${attrs} value="${esc(c.text)}" placeholder="Type the output or result">`}
- if(q.t==='recall')body=`<textarea id="ans" class="ans prose" data-act="text" aria-label="Your answer" ${c.revealed?'disabled':''} placeholder="Answer in your own words, then reveal">${esc(c.text)}</textarea>${c.revealed?`<div class="model"><b>Model answer</b><p>${esc(q.answer)}</p></div>`:''}`;
+ if(q.t==='recall')body=`<textarea id="ans" class="ans prose" data-act="text" aria-label="Your answer" ${c.revealed?'disabled':''} placeholder="Answer in your own words, then reveal">${esc(c.text)}</textarea>${c.revealed?`<div class="model"><b>Model answer</b>${md(q.answer,q)}</div>`:''}`;
  let act;
  if(!c.checked&&q.t==='recall')act=c.revealed?`<p class="how">How well did you know it?</p><div class="rate">${[['Again',1],['Hard',2],['Good',3],['Easy',4]].map(([t,r])=>`<button class="btn alt" data-act="rate" data-r="${r}">${t}</button>`).join('')}</div>`:`<button class="btn" data-act="reveal">Show answer</button>`;
  else if(!c.checked)act=S.prefs.conf?`<p class="how">Check your answer. How sure are you?</p><div class="row2 conf"><button class="btn alt" data-act="check" data-conf="unsure" ${ready()?'':'disabled'}>Not sure</button><button class="btn" data-act="check" data-conf="sure" ${ready()?'':'disabled'}>Sure</button></div>`:`<button class="btn" data-act="check" ${ready()?'':'disabled'}>Check</button>`;
- else{const extra=q.t==='ord'&&!c.ok?`<ol>${q.it.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:q.t==='out'&&!c.ok?`<p>Expected:</p><pre><code>${esc(q.a[0])}</code></pre>`:'';
-  act=`<div class="fb ${c.ok?'ok':'bad'}${!c.ok&&c.conf==='sure'?' surewrong':''} pop">${!c.ok&&c.conf==='sure'?'<p class="look">You were sure about this one, so it is worth a second look.</p>':''}<strong>${q.t==='recall'?(c.ok?'Noted':'It comes back'):c.ok?'Correct':'Not quite'}</strong> <span class="dots xp">+${c.gain} XP</span>${extra}<p>${esc(q.x)}</p><a href="${esc(deeper(q))}" target="_blank" rel="noopener">${q.st?esc(q.st):'Go deeper'} ↗</a></div>
+ else{const extra=q.t==='ord'&&!c.ok?`<ol>${q.it.map(s=>`<li>${inline(s,q)}</li>`).join('')}</ol>`:q.t==='out'&&!c.ok?`<p>Expected:</p><pre><code>${esc(q.a[0])}</code></pre>`:'';
+  act=`<div class="fb ${c.ok?'ok':'bad'}${!c.ok&&c.conf==='sure'?' surewrong':''} pop">${!c.ok&&c.conf==='sure'?'<p class="look">You were sure about this one, so it is worth a second look.</p>':''}<strong>${q.t==='recall'?(c.ok?'Noted':'It comes back'):c.ok?'Correct':'Not quite'}</strong> <span class="dots xp">+${c.gain} XP</span>${extra}${md(q.x,q)}<a href="${esc(deeper(q))}" target="_blank" rel="noopener">${q.st?esc(q.st):'Go deeper'} ↗</a></div>
   ${c.ok?'':`<label class="why">Why was it tempting? <small>optional, shown to you next time</small><input type="text" id="note" maxlength="200" autocomplete="off" value="${esc(card(q.id)?.note||'')}"></label>`}
   <button class="btn" data-act="next">${ses.i+1<n?'Next':'Finish'}</button>`}
  app.innerHTML=`<div class="wrap">
@@ -530,7 +562,7 @@ function quiz(){const c=cur,q=c.q,n=ses.ids.length;
    <div class="bar" aria-label="Progress ${ses.i+1} of ${n}"><i style="width:${(ses.i+(c.checked?1:0))/n*100}%"></i></div><span class="combo${ses.combo>=8?' f3':ses.combo>=5?' f2':ses.combo>=3?' f1':''}">${ses.combo>1?(ses.combo>=3?'🔥':'')+'×'+ses.combo:''}</span></div>
   <article class="qc${ses.boss===q.id?' boss':''}${c.checked?(c.ok?' good':' miss'):''}${c.drawn?'':' enter'}">${ses.boss===q.id?'<span class="chip bosschip">Boss question · bonus XP</span> ':''}<span class="chip">${esc(TOP[q.tp])}</span> <span class="chip">${c.isNew?'New':'Review'}</span>${c.comeback?' <span class="chip back">Comeback · double XP</span>':''}<span class="dots">${lvDots(q.lv||1)} · ${ses.i+1}/${n}</span>
    ${c.note&&!c.checked?`<details class="mynote"><summary>You left a note on this one</summary><p>${esc(c.note)}</p></details>`:''}
-   <h3>${esc(q.q)}</h3>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${body}</article>
+   <h3>${inline(q.q,q)}</h3>${q.code?codeBlock(q.code,q):''}${body}</article>
   <div class="act${c.checked?' fbk':''}">${act}</div></div>`;
  c.drawn=true;
 }

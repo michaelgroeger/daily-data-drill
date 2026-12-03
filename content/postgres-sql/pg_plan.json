@@ -8,14 +8,14 @@
    "unit": "pg_plan",
    "format": "mcq",
    "difficulty": 1,
-   "q": "You run EXPLAIN ANALYZE DELETE FROM events WHERE ts < now() - interval '1 year'. What happens?",
+   "q": "You run `EXPLAIN ANALYZE` DELETE FROM events `WHERE` ts < `now()` - interval '1 year'. What happens?",
    "o": [
     "The rows are really deleted; wrap it in BEGIN … ROLLBACK to only measure",
     "It only shows estimates; nothing is deleted",
     "It deletes the rows only if autocommit is off",
-    "It errors: EXPLAIN cannot be used with DELETE"
+    "It errors: `EXPLAIN` cannot be used with DELETE"
    ],
-   "x": "ANALYZE executes the statement to measure actual times and row counts. Plain EXPLAIN only plans it.",
+   "x": "`ANALYZE` executes the statement to measure actual times and row counts. Plain `EXPLAIN` only plans it.",
    "source_url": "https://www.postgresql.org/docs/current/using-explain.html",
    "source_title": "PostgreSQL docs: Using EXPLAIN",
    "verified_at": "2026-12-03"
@@ -52,10 +52,10 @@
    "unit": "pg_plan",
    "format": "mcq",
    "difficulty": 2,
-   "q": "EXPLAIN ANALYZE shows rows=12 (estimated) but actual rows=480000 on a scan, and a slow nested loop on top. First thing to check?",
+   "q": "`EXPLAIN ANALYZE` shows rows=12 (estimated) but actual rows=480000 on a scan, and a slow nested loop on top. First thing to check?",
    "o": [
-    "Statistics: run ANALYZE, raise the statistics target, or add extended statistics for correlated columns",
-    "Increase shared_buffers",
+    "Statistics: run `ANALYZE`, raise the statistics target, or add extended statistics for correlated columns",
+    "Increase `shared_buffers`",
     "Rewrite the query as a CTE",
     "Disable nested loops globally"
    ],
@@ -77,7 +77,7 @@
     "Yes: run REINDEX",
     "No, but only because the index is a hash index"
    ],
-   "x": "Index scans pay off for selective queries. The cost model weighs random vs sequential page reads (random_page_cost, seq_page_cost).",
+   "x": "Index scans pay off for selective queries. The cost model weighs random vs sequential page reads (`random_page_cost`, `seq_page_cost`).",
    "source_url": "https://www.postgresql.org/docs/current/using-explain.html",
    "source_title": "PostgreSQL docs: Using EXPLAIN",
    "verified_at": "2026-12-03"
@@ -106,14 +106,14 @@
    "unit": "pg_plan",
    "format": "mcq",
    "difficulty": 3,
-   "q": "What is pg_plan_advice, new in PostgreSQL 19?",
+   "q": "What is `pg_plan_advice`, new in PostgreSQL 19?",
    "o": [
     "An extension to stabilize and control query planner decisions",
     "A built-in optimizer hint syntax inside SQL comments that has existed for years",
     "A tool that rewrites slow SQL automatically",
     "An index advisor that creates indexes"
    ],
-   "x": "PostgreSQL long avoided optimizer hints in core. Version 19 ships pg_plan_advice as a module for controlling planner decisions, for example to keep a known-good plan stable.",
+   "x": "PostgreSQL long avoided optimizer hints in core. Version 19 ships `pg_plan_advice` as a module for controlling planner decisions, for example to keep a known-good plan stable.",
    "source_url": "https://www.postgresql.org/docs/release/19.0/",
    "source_title": "PostgreSQL 19 release notes",
    "verified_at": "2026-12-02"

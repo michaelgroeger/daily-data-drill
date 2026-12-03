@@ -8,7 +8,7 @@
    "unit": "perf",
    "format": "mcq",
    "difficulty": 1,
-   "q": "You partition a 300 GB Delta table by user_id (2 million users). What goes wrong?",
+   "q": "You partition a 300 GB Delta table by `user_id` (2 million users). What goes wrong?",
    "o": [
     "Millions of tiny files and directories, so metadata overhead and slow queries",
     "Nothing; more partitions mean more pruning",
@@ -26,7 +26,7 @@
    "unit": "perf",
    "format": "mcq",
    "difficulty": 2,
-   "q": "A large Delta table is often filtered on two columns, here called a and b. What does running OPTIMIZE ... ZORDER BY (a, b) on it improve?",
+   "q": "A large Delta table is often filtered on two columns, here called a and b. What does running `OPTIMIZE` ... `ZORDER BY` (a, b) on it improve?",
    "o": [
     "Data skipping: rows with similar a and b values end up in the same files",
     "Write speed of streaming appends",
@@ -46,12 +46,12 @@
    "difficulty": 2,
    "q": "Which statement about liquid clustering is true?",
    "o": [
-    "You can change clustering keys with ALTER TABLE ... CLUSTER BY without rewriting existing data",
+    "You can change clustering keys with ALTER TABLE ... `CLUSTER BY` without rewriting existing data",
     "It must be combined with PARTITIONED BY",
     "It only works on external tables",
-    "It replaces VACUUM"
+    "It replaces `VACUUM`"
    ],
-   "x": "Liquid clustering replaces partitioning and ZORDER and cannot be combined with them. Changing keys with ALTER TABLE ... CLUSTER BY does not rewrite existing data (OPTIMIZE FULL reclusters it). CLUSTER BY AUTO lets Databricks choose the keys, but it needs predictive optimization on Unity Catalog managed tables; a CREATE OR REPLACE without CLUSTER BY AUTO turns automatic clustering off.",
+   "x": "Liquid clustering replaces partitioning and ZORDER and cannot be combined with them. Changing keys with ALTER TABLE ... `CLUSTER BY` does not rewrite existing data (`OPTIMIZE` FULL reclusters it). `CLUSTER BY AUTO` lets Databricks choose the keys, but it needs predictive optimization on Unity Catalog managed tables; a CREATE OR REPLACE without `CLUSTER BY AUTO` turns automatic clustering off.",
    "source_url": "https://docs.databricks.com/aws/en/tables/clustering",
    "source_title": "Databricks docs: Use liquid clustering",
    "changed_recently": true,
@@ -65,12 +65,12 @@
    "difficulty": 1,
    "q": "What does predictive optimization do?",
    "o": [
-    "Runs maintenance like OPTIMIZE, VACUUM and ANALYZE on Unity Catalog managed tables automatically",
+    "Runs maintenance like `OPTIMIZE`, `VACUUM` and `ANALYZE` on Unity Catalog managed tables automatically",
     "Predicts query results before they run",
     "Sizes your clusters for you",
     "Rewrites SQL to use materialized views"
    ],
-   "x": "It identifies tables that would benefit from maintenance and queues OPTIMIZE, VACUUM and ANALYZE for them. It supports only Unity Catalog managed tables, which is one reason to prefer them.",
+   "x": "It identifies tables that would benefit from maintenance and queues `OPTIMIZE`, `VACUUM` and `ANALYZE` for them. It supports only Unity Catalog managed tables, which is one reason to prefer them.",
    "source_url": "https://docs.databricks.com/aws/en/optimizations/predictive-optimization",
    "source_title": "Databricks docs: Predictive optimization",
    "verified_at": "2026-12-02"
@@ -86,9 +86,9 @@
     "32",
     "8",
     "All columns",
-    "None until you run ANALYZE"
+    "None until you run `ANALYZE`"
    ],
-   "x": "By default statistics are collected on the first 32 columns of the schema (delta.dataSkippingNumIndexedCols). Put filter columns early, or list them in delta.dataSkippingStatsColumns, which supersedes the count. Long strings are truncated in statistics, so exclude rarely filtered long string columns.",
+   "x": "By default statistics are collected on the first 32 columns of the schema (`delta.dataSkippingNumIndexedCols`). Put filter columns early, or list them in `delta.dataSkippingStatsColumns`, which supersedes the count. Long strings are truncated in statistics, so exclude rarely filtered long string columns.",
    "source_url": "https://docs.databricks.com/aws/en/tables/data-skipping",
    "source_title": "Databricks docs: Data skipping and Z-ordering",
    "verified_at": "2026-12-02"
@@ -117,12 +117,12 @@
    "unit": "perf",
    "format": "mcq",
    "difficulty": 1,
-   "q": "Which query benefits from partition pruning on a table partitioned by event_date?",
+   "q": "Which query benefits from partition pruning on a table partitioned by `event_date`?",
    "o": [
-    "WHERE event_date = '2026-11-01'",
-    "WHERE to_date(event_ts) = '2026-11-01' (event_ts is not the partition column)",
-    "WHERE user_id = 42",
-    "ORDER BY event_date"
+    "`WHERE event_date = '2026-11-01'`",
+    "`WHERE to_date(event_ts) = '2026-11-01'` (`event_ts` is not the partition column)",
+    "`WHERE user_id = 42`",
+    "`ORDER BY event_date`"
    ],
    "x": "Pruning needs a filter on the partition column itself, or on a base column for which the partition is a generated column (for example eventDate = CAST(eventTime AS DATE)), from which Delta derives partition filters. Wrapping another column in a function does not prune. Then only matching directories are read.",
    "source_url": "https://docs.databricks.com/aws/en/tables/features/generated-columns",
@@ -146,15 +146,15 @@
      "Runs a small compaction after a write when small files pile up"
     ],
     [
-     "OPTIMIZE",
+     "`OPTIMIZE`",
      "Rewrites small files into large ones on demand or on a schedule"
     ],
     [
-     "VACUUM",
+     "`VACUUM`",
      "Deletes unreferenced files older than the retention period"
     ]
    ],
-   "x": "Optimized writes improve file size as data is written; auto compaction combines small files within partitions after a write succeeds. OPTIMIZE rewrites data files on demand, and VACUUM deletes unreferenced files past the retention period.",
+   "x": "Optimized writes improve file size as data is written; auto compaction combines small files within partitions after a write succeeds. `OPTIMIZE` rewrites data files on demand, and `VACUUM` deletes unreferenced files past the retention period.",
    "source_url": "https://docs.databricks.com/aws/en/tables/tune-file-size",
    "source_title": "Databricks docs: Configure Delta Lake to control data file size",
    "verified_at": "2026-12-02"
@@ -170,7 +170,7 @@
     "Use larger or more memory-rich compute, or more shuffle partitions, so each task holds less data",
     "Turn on deletion vectors",
     "Add a CHECK constraint",
-    "Reduce spark.sql.shuffle.partitions to 1"
+    "Reduce `spark.sql.shuffle.partitions` to 1"
    ],
    "x": "Spill means each task's share of data does not fit in memory. The docs advise increasing the cluster size when queries spill to disk (check the query profile); spreading work across more shuffle partitions or fixing skew also reduces per-task memory.",
    "source_url": "https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior",
@@ -190,7 +190,7 @@
     "Delta ignores statistics on small files",
     "Photon cannot read files under 16 MB"
    ],
-   "x": "Each file adds listing, metadata and open overhead: the small-file problem. Databricks autotunes target file size from the table size (256 MB for tables under 2.56 TB, growing to 1 GB above 10 TB). Fix it with OPTIMIZE, optimized writes, auto compaction or predictive optimization.",
+   "x": "Each file adds listing, metadata and open overhead: the small-file problem. Databricks autotunes target file size from the table size (256 MB for tables under 2.56 TB, growing to 1 GB above 10 TB). Fix it with `OPTIMIZE`, optimized writes, auto compaction or predictive optimization.",
    "source_url": "https://docs.databricks.com/aws/en/tables/tune-file-size",
    "source_title": "Databricks docs: Configure Delta Lake to control data file size",
    "verified_at": "2026-12-02"

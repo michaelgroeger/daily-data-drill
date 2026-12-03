@@ -116,14 +116,14 @@
    "unit": "ts_store",
    "format": "mcq",
    "difficulty": 2,
-   "q": "On Databricks, a 5 TB telemetry table is queried by device_id and by time range. Which layout fits?",
+   "q": "On Databricks, a 5 TB telemetry table is queried by `device_id` and by time range. Which layout fits?",
    "o": [
-    "Liquid clustering on device_id and the event timestamp",
-    "Partition by device_id",
+    "Liquid clustering on `device_id` and the event timestamp",
+    "Partition by `device_id`",
     "Partition by event timestamp to the second",
     "No layout; rely on caching"
    ],
-   "x": "Liquid clustering handles high-cardinality keys such as device_id and can be changed later without rewriting the table. Partitioning by device would create millions of small files, and partitioning by a fine-grained timestamp does the same.",
+   "x": "Liquid clustering handles high-cardinality keys such as `device_id` and can be changed later without rewriting the table. Partitioning by device would create millions of small files, and partitioning by a fine-grained timestamp does the same.",
    "source_url": "https://docs.databricks.com/aws/en/tables/clustering",
    "source_title": "Databricks docs: Use liquid clustering",
    "verified_at": "2026-12-03"
@@ -152,7 +152,7 @@
    "unit": "ts_store",
    "format": "mcq",
    "difficulty": 3,
-   "q": "In label-based time series databases such as Prometheus, why is a label like user_id dangerous?",
+   "q": "In label-based time series databases such as Prometheus, why is a label like `user_id` dangerous?",
    "o": [
     "Each distinct label value creates a new series, so an unbounded label explodes memory and index size",
     "Labels may only contain numbers",

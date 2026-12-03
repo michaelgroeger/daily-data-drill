@@ -47,19 +47,19 @@
    "q": "Match each Redis eviction policy to the keys it evicts.",
    "p": [
     [
-     "allkeys-lru",
+     "`allkeys-lru`",
      "The least recently used keys, among all keys"
     ],
     [
-     "allkeys-lfu",
+     "`allkeys-lfu`",
      "The least frequently used keys, among all keys"
     ],
     [
-     "volatile-ttl",
+     "`volatile-ttl`",
      "Keys that have an expiration, shortest remaining TTL first"
     ],
     [
-     "allkeys-random",
+     "`allkeys-random`",
      "Keys picked at random, among all keys"
     ]
    ],
