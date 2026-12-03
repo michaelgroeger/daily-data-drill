@@ -19,7 +19,7 @@
    "x": "ROWS counts physical rows, so this is a 7-row average. It equals a 7-day average only if there is exactly one row per day; with missing days it silently reaches further back in time.",
    "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html",
    "source_title": "PostgreSQL docs: Window function calls (frame clause)",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts19",
@@ -34,10 +34,10 @@
     "ROWS BETWEEN 7 PRECEDING AND CURRENT ROW",
     "GROUPS BETWEEN 6 PRECEDING AND CURRENT ROW"
    ],
-   "x": "RANGE with an offset (PostgreSQL 11 and later) defines the frame by the value of the ORDER BY column, so it covers the last 7 calendar days however many rows exist. ROWS would count 7 rows and reach back further when days are missing.",
+   "x": "RANGE with an offset defines the frame by the value of the ORDER BY column, so it covers the last 7 calendar days however many rows exist. ROWS would count 7 rows and reach back further when days are missing.",
    "source_url": "https://www.postgresql.org/docs/current/sql-expressions.html",
    "source_title": "PostgreSQL docs: Window function calls (RANGE with offset)",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts20",
@@ -61,7 +61,9 @@
     ]
    ],
    "x": "Separating the components is the first step of most analyses: compare like with like (the same weekday or month), detect anomalies in the residual rather than the raw values, and forecast trend and seasonality separately.",
-   "draft": true
+   "source_url": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.seasonal_decompose.html",
+   "source_title": "statsmodels docs: seasonal_decompose",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts21",
@@ -77,7 +79,9 @@
     "Test on the oldest data, train on the newest"
    ],
    "x": "A random split lets the model train on points that lie after the ones it is tested on (look-ahead leakage), so the score is too optimistic. Split by time, and for a robust estimate repeat it with a rolling origin: train up to t, test on the next period, move t forward.",
-   "draft": true
+   "source_url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html",
+   "source_title": "scikit-learn docs: TimeSeriesSplit",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts22",
@@ -93,7 +97,9 @@
     "No, but taking the maximum of the 60 values is exact"
    ],
    "x": "Percentiles are not additive: the average of percentiles is not the percentile of the combined data, and minutes with little traffic get the same weight as busy ones. Store mergeable summaries instead, such as histograms with fixed buckets or sketches (t-digest, DDSketch), and compute the percentile after merging.",
-   "draft": true
+   "source_url": "https://prometheus.io/docs/practices/histograms/",
+   "source_title": "Prometheus docs: Histograms and summaries",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts23",
@@ -109,9 +115,9 @@
     "Take the maximum value per hour"
    ],
    "x": "A counter's absolute value means little; its increase does. Take the difference between consecutive samples, treat a drop as a reset (the new value is the increase since the restart), and divide by the elapsed time. That is what Prometheus's rate() does. Gauges, by contrast, are read as they are.",
-   "source_url": "https://prometheus.io/docs/concepts/metric_types/",
-   "source_title": "Prometheus docs: Metric types",
-   "draft": true
+   "source_url": "https://prometheus.io/docs/prometheus/latest/querying/functions/",
+   "source_title": "Prometheus docs: rate()",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts24",
@@ -126,8 +132,10 @@
     "Always; it is the only correct method",
     "For any signal, as long as the gap is under a day"
    ],
-   "x": "The fill must match what the signal means. States and setpoints hold until they change, so the last value is the truth. Smooth physical measurements are better interpolated. Events and counts must not be filled at all: a missing bucket means zero or unknown, and inventing values corrupts sums.",
-   "draft": true
+   "x": "Last observation carried forward fits signals that are held until the next reading, such as a status or setpoint. A smooth physical measurement is usually better interpolated, and counts per interval should not be invented: an empty bucket means zero or unknown.",
+   "source_url": "https://www.tigerdata.com/docs/build/data-management/hyperfunctions/gapfilling-interpolation/locf",
+   "source_title": "Tiger Data docs: Last observation carried forward",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts25",
@@ -143,7 +151,9 @@
     "30 °C (the last value)"
    ],
    "x": "With irregular samples, a plain average of the points (25 °C) weights each report equally, although 20 °C held for 50 minutes and 30 °C for only 10. The time-weighted average is (20 x 50 + 30 x 10) / 60, about 21.7 °C. Compute the duration of each value with LEAD and weight by it.",
-   "draft": true
+   "source_url": "https://www.tigerdata.com/docs/build/data-management/hyperfunctions/time-weighted-averages",
+   "source_title": "Tiger Data docs: Time-weighted averages",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts26",

@@ -13,6 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Changed
+- Time series deck: 25 of 26 questions checked against primary sources and no longer `draft`. Corrections: the sensor-layout answer now matches the documented "long/medium" layout, the event-time question is now about event versus processing time, and two unsupported version claims were removed. `ts26` (seasonal baselines for alerting) stays `draft`.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added

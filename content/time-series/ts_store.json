@@ -18,7 +18,7 @@
    "x": "Queries that filter on time only touch the matching partitions (partition pruning), and old data is removed by dropping a partition instead of a huge DELETE that leaves dead rows for vacuum. Choose a partition size that keeps the number of partitions moderate.",
    "source_url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
    "source_title": "PostgreSQL docs: Table partitioning",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts2",
@@ -36,7 +36,7 @@
    "x": "BRIN stores only a summary (such as min and max) per range of table blocks, so it is tiny compared with a B-tree. It works when the column's values correlate with the physical row order, as with data appended in time order; after heavy updates or out-of-order backfills it loses its value.",
    "source_url": "https://www.postgresql.org/docs/current/brin.html",
    "source_title": "PostgreSQL docs: BRIN indexes",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts3",
@@ -54,7 +54,7 @@
    "x": "The value is converted to UTC on input and converted to the session's TimeZone setting on output; the original zone is not kept. Store instants as timestamptz, and store the zone name in a separate column if you need to know the local time where the event happened.",
    "source_url": "https://www.postgresql.org/docs/current/datatype-datetime.html",
    "source_title": "PostgreSQL docs: Date/time types",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts4",
@@ -64,13 +64,15 @@
    "difficulty": 2,
    "q": "Sensors report different sets of metrics, and new metrics appear over time. Which table layout copes best?",
    "o": [
-    "Narrow (long): one row per timestamp, series and metric",
+    "Long: one row per timestamp, series and metric name with the value, so a new metric is just new rows",
     "Wide: one column per metric",
     "One table per sensor",
     "One JSON document per day"
    ],
-   "x": "A narrow layout (timestamp, series id, metric name, value) accepts new metrics without schema changes and stores nothing for metrics a sensor does not send. A wide layout with one column per metric is more compact and faster when the set of metrics is fixed and they are read together.",
-   "draft": true
+   "x": "With this layout (Tiger Data calls it the medium layout) new or user-defined metrics need no schema change, at the cost of filtering on the metric name. A wide table suits metrics that are known up front and queried together; one table per metric suits a small fixed set of distinct types.",
+   "source_url": "https://www.tigerdata.com/docs/learn/data-model/wide-narrow-medium-tables",
+   "source_title": "Tiger Data docs: Wide, narrow and medium tables",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts5",
@@ -86,31 +88,27 @@
     "Delete data older than one week without rollups"
    ],
    "x": "Downsampling keeps storage and query cost bounded: recent data at full resolution, older data only as rollups (for example per minute and per hour, with count, sum, min and max so that averages can be recomputed). The rollups should be built incrementally and idempotently.",
-   "draft": true
+   "source_url": "https://www.tigerdata.com/docs/build/continuous-aggregates/drop-data",
+   "source_title": "Tiger Data docs: Drop data from continuous aggregates",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts6",
    "domain": "time-series",
    "unit": "ts_store",
-   "format": "mat",
+   "format": "mcq",
    "difficulty": 2,
-   "q": "Match each time attribute of an event to its meaning.",
-   "p": [
-    [
-     "Event time",
-     "When it happened at the source"
-    ],
-    [
-     "Ingestion time",
-     "When it arrived in the platform"
-    ],
-    [
-     "Processing time",
-     "When a pipeline step handled it"
-    ]
+   "q": "What is the difference between event time and processing time?",
+   "x": "Bucket analytics by event time so results do not depend on when data arrived. Processing time is simple and fast but not deterministic, because delays and replays change which window a record falls into.",
+   "o": [
+    "Event time is when the event happened at its source; processing time is the clock of the machine handling it",
+    "Event time is when the event was stored; processing time is how long the query ran",
+    "They are the same unless the clocks are wrong",
+    "Event time is set by the database on insert; processing time by the producer"
    ],
-   "x": "Analytics should bucket by event time, but ingestion and processing time are what you need for debugging, late-data handling and incremental loads (\"give me everything that arrived since the last run\"). Store event time and ingestion time on every row.",
-   "draft": true
+   "source_url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+   "source_title": "Apache Flink docs: Timely stream processing",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts7",
@@ -128,7 +126,7 @@
    "x": "Liquid clustering handles high-cardinality keys such as device_id and can be changed later without rewriting the table. Partitioning by device would create millions of small files, and partitioning by a fine-grained timestamp does the same.",
    "source_url": "https://docs.databricks.com/aws/en/tables/clustering",
    "source_title": "Databricks docs: Use liquid clustering",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts8",
@@ -146,7 +144,7 @@
    "x": "Consecutive timestamps usually differ by a constant interval, so the difference of differences is mostly zero and takes one bit. Neighbouring float values share most bits, so XOR-ing them leaves few significant bits to store. Both rely on points of one series being stored together in time order.",
    "source_url": "https://www.vldb.org/pvldb/vol8/p1816-teller.pdf",
    "source_title": "Pelkonen et al.: Gorilla: A Fast, Scalable, In-Memory Time Series Database (VLDB 2015)",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts9",
@@ -164,7 +162,7 @@
    "x": "Every unique combination of label values is its own series with its own index entries and memory. A label with unbounded values multiplies the number of series (high cardinality) and can exhaust memory. Keep labels to bounded dimensions and put identifiers in logs or traces.",
    "source_url": "https://prometheus.io/docs/practices/naming/",
    "source_title": "Prometheus docs: Metric and label naming",
-   "draft": true
+   "verified_at": "2026-12-03"
   }
  ]
 }
