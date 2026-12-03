@@ -150,6 +150,11 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 .mynote{margin:10px 0 0;border:1px dashed var(--line);border-radius:12px;padding:0 12px}.mynote summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mut);cursor:pointer}.mynote p{margin:0 0 10px;font-size:15px;overflow-wrap:anywhere}
 .conf{margin-top:0}.fb.surewrong{border-width:3px;background:color-mix(in srgb,var(--gold) 14%,var(--bg));border-color:var(--gold)}.fb .look{font-weight:700;margin-top:0}
 .why{display:block;margin:0 0 12px;font-size:14px;font-weight:700}.why small{font-weight:400;color:var(--mut)}.why input{display:block;width:100%;min-height:48px;font-size:16px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px;color:inherit}
+.upd.top{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;pointer-events:none;text-align:center;font-weight:700}
+.wagerbtn{margin-top:14px;font-size:15px}.wager{margin:14px 0 0;font-size:14px;font-weight:700}.wbar{display:block;height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}.wbar i{display:block;height:100%;background:var(--gold)}
+.achs{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.achs li{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;color:var(--mut);font-size:13px;display:grid;gap:2px;align-content:start}
+.achs li.got{border-style:solid;border-color:var(--gold);color:var(--ink);background:color-mix(in srgb,var(--gold) 14%,var(--bg))}.achs b{font-size:14px}
+#habits table{width:100%;border-collapse:collapse;font-size:14px}#habits th,#habits td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}#habits tbody th{text-align:left;font-weight:400}#habits thead th{font-size:12px;color:var(--mut)}
 .newbest{font-weight:700;margin:4px 0;color:var(--ink)}.goalmet{margin:10px 0 4px;color:var(--ok);font-weight:700}.tease{color:var(--mut);font-size:14px;margin:10px 0}
 .bestline{margin:8px 0 0;text-align:center}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
@@ -166,7 +171,7 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.6.0',build:'ed650566'};//@stamp
+const APP={version:'0.6.0',build:'3d13e0d6'};//@stamp
 const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -183,8 +188,8 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
    Mirror: localStorage[KEY], written synchronously on every save. On load the copy with the higher `rev` wins,
    so a failure of either store cannot lose progress. Schema 1 = old localStorage-only shape (migrated on first load). */
 const SCHEMA=2,SNAPS=7,BACKUP_DAYS=14;
-const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null,goal:5,freeze:{have:0,used:[]},prefs:{hideStreak:false,badge:false,haptics:true,sound:false,conf:true},bests:{combo:0,typedMs:0},next:null,cal:[]});
-function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);o.freeze=Object.assign(fresh().freeze,x.freeze);o.prefs=Object.assign(fresh().prefs,x.prefs);o.bests=Object.assign(fresh().bests,x.bests);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
+const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null,goal:5,freeze:{have:0,used:[]},prefs:{hideStreak:false,badge:false,haptics:true,sound:false,conf:true},bests:{combo:0,typedMs:0},next:null,cal:[],ach:{},wager:null,stat:{typedRun:0,comebacks:0,boss:0,cleared:[],dom:{}},added:null});
+function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);o.freeze=Object.assign(fresh().freeze,x.freeze);o.prefs=Object.assign(fresh().prefs,x.prefs);o.bests=Object.assign(fresh().bests,x.bests);o.stat=Object.assign(fresh().stat,x.stat);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
 const DB={db:null,ok:false,
  open(){return new Promise(res=>{try{const r=indexedDB.open('lakedrill',2);
   r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('state'))d.createObjectStore('state');if(!has('log'))d.createObjectStore('log',{autoIncrement:true});if(!has('snap'))d.createObjectStore('snap');if(!has('content'))d.createObjectStore('content')};
@@ -250,6 +255,7 @@ function newByDomain(prev,next){ // ids in next that are not in prev, counted pe
 function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='upd';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>e.remove(),7000)}
 function adoptPending(render){if(!pending||ses)return false;const prev=CUR,next=pending;pending=null;applyContent(next);
  const c=newByDomain(prev,next),n=Object.values(c).reduce((a,b)=>a+b,0);
+ if(n){const had=new Set(Object.values(prev.files).flatMap(f=>f.data.questions).map(q=>q.id));S.added={d:today(),ids:Object.values(next.files).flatMap(f=>f.data.questions).filter(q=>!q.retired&&!had.has(q.id)).map(q=>q.id).slice(0,500)};save()}
  toast(n?(n+' new question'+(n>1?'s':'')+' in '+Object.entries(c).map(([k,v])=>Object.keys(c).length>1?k+' ('+v+')':k).join(', ')):'Questions updated');
  if(render&&!sheetOpen&&!document.querySelector('details[open]'))home();return true}
 async function syncContent(force){
@@ -280,17 +286,59 @@ const doneToday=()=>S.days[today()]?.a||0;
 // Days missed since the last counted day are covered by freezes (applied automatically); otherwise the streak ends.
 function settle(){if(!S.last||!S.streak)return false;const t=dn(today()),missed=t-dn(S.last)-1;if(missed<=0)return false;
  if(missed<=S.freeze.have){const used=S.freeze.used.slice();for(let i=1;i<=missed;i++)used.push(fromDn(dn(S.last)+i));S.freeze={have:S.freeze.have-missed,used:used.slice(-120)};S.last=fromDn(t-1)}
- else S.streak=0;return true}
+ else{S.streak=0;S.wager=null}return true}
 // The streak grows on the day the daily goal is reached.
 function bump(){const t=today();if(S.last===t||doneToday()<goalN())return;settle();S.streak++;S.best=Math.max(S.best,S.streak);S.last=t;
- if(S.streak%FREEZE_EVERY===0&&S.freeze.have<FREEZE_MAX)S.freeze={have:S.freeze.have+1,used:S.freeze.used}}
+ if(S.streak%FREEZE_EVERY===0&&S.freeze.have<FREEZE_MAX)S.freeze={have:S.freeze.have+1,used:S.freeze.used}
+ if(S.wager&&S.streak-S.wager.base>=WAGER_DAYS){S.wager=null;S.xp+=WAGER_XP;S.stat={...S.stat,wager:true}}}
+const WAGER_DAYS=7,WAGER_XP=100;
+/* ---------- achievements (learning behaviour only; never removed) ---------- */
+const stat=p=>{S.stat={...S.stat,...p}};
+const unitsOf=d=>Object.keys(TOP).filter(u=>domOf(u)===d&&Q.some(q=>q.tp===u));
+const domQs=d=>Q.filter(q=>domOf(q.tp)===d);
+const domains=()=>DOM.map(d=>d[0]).filter(d=>domQs(d).length);
+const masteredShare=()=>Math.max(0,...domains().map(d=>domQs(d).filter(q=>mastered(q.id)).length/domQs(d).length));
+const threeInARow=a=>{const n=a.map(dn).sort((x,y)=>x-y);return n.some((v,i)=>n[i+1]===v+1&&n[i+2]===v+2)};
+const ACH=[
+ ['recall','Said it yourself','Rate your first recall card',()=>S.stat.recall],
+ ['typed','Exactly right','Get a typed answer exactly right',()=>S.stat.typedOk],
+ ['typed10','Ten in a row','Ten typed answers right in a row',()=>S.stat.typedRun>=10],
+ ['comeback1','Next-day fix','Fix a miss the very next day',()=>S.stat.quick],
+ ['comeback5','Comeback habit','Five comebacks',()=>S.stat.comebacks>=5],
+ ['units','Well travelled','Practise every unit of one subject',()=>domains().some(d=>unitsOf(d).every(u=>Q.some(q=>q.tp===u&&card(q.id))))],
+ ['half','Half the lake','Master half of one subject',()=>masteredShare()>=.5],
+ ['full','Full lake','Master a whole subject',()=>masteredShare()>=1],
+ ['calib','Well calibrated','At least 80 % right over 50 "sure" answers',()=>S.cal.length>=50&&S.cal.reduce((a,v)=>a+v,0)>=40],
+ ['wager','Word kept','Keep a 7-day wager',()=>S.stat.wager],
+ ['streak30','A month of days','30-day streak',()=>S.best>=30],
+ ['streak100','One hundred days','100-day streak',()=>S.best>=100],
+ ['boss10','Boss regular','Get ten boss questions right',()=>S.stat.boss>=10],
+ ['perfect','Clean daily','A perfect daily drill',()=>S.stat.perfect],
+ ['allsix','All-rounder','Practise every subject within one week',()=>domains().length>1&&domains().every(d=>S.stat.dom[d]&&dn(today())-dn(S.stat.dom[d])<7)],
+ ['notes10','Own words','Ten notes on why an answer was tempting',()=>Object.values(S.cards).filter(c=>c.note).length>=10],
+ ['cleared3','Inbox zero','Clear every due card three days in a row',()=>threeInARow(S.stat.cleared)],
+ ['fresh','Early reader','Answer a new question within a day of it arriving',()=>S.stat.fresh],
+ ['backup','Safe keeping','Have a backup less than 14 days old',()=>S.lastBackup&&dn(today())-dn(S.lastBackup)<14]];
+function checkAch(){const got=ACH.filter(a=>!S.ach[a[0]]&&a[3]());if(!got.length)return;
+ S.ach={...S.ach,...Object.fromEntries(got.map(a=>[a[0],today()]))};save();
+ let e=document.getElementById('achtoast');if(!e){e=document.createElement('div');e.id='achtoast';e.className='upd top';e.setAttribute('role','status');document.body.appendChild(e)}
+ e.textContent='\u2605 '+(got.length>2?got.length+' achievements unlocked':'Achievement: '+got.map(a=>a[1]).join(', '));clearTimeout(checkAch.t);checkAch.t=setTimeout(()=>e.remove(),4000)}
+// "Your habits": from the review log only, last 28 days against the 28 before.
+function habits(log,now){const day=r=>dn(ymd(new Date(r.ts))),part=(from,to)=>{const l=log.filter(r=>{const d=day(r);return d>from&&d<=to}),days=new Set(l.map(day)).size;
+  const ts=l.map(r=>r.ts).sort((a,b)=>a-b),lens=[];for(let i=0,start=0;i<ts.length;i++)if(i===ts.length-1||ts[i+1]-ts[i]>3e5){lens.push((ts[i]-ts[start])/6e4);start=i+1}lens.sort((a,b)=>a-b);
+  const rev=l.filter(r=>r.late!==undefined),pct=(n,d)=>d?Math.round(n/d*100)+' %':'\u2013';
+  return[(days/4).toFixed(1),lens.length?Math.max(1,Math.round(lens[lens.length>>1]))+' min':'\u2013',days?Math.round(l.length/days):'\u2013',pct(rev.filter(r=>r.late===0).length,rev.length),pct(rev.filter(r=>r.ok).length,rev.length)]};
+ return{now:part(now-28,now),before:part(now-56,now-28)}}
+async function fillHabits(){const el=document.getElementById('habits');if(!el)return;const log=(await DB.all('log'))||[];if(!el.isConnected)return;
+ const h=habits(log,dn(today())),names=['Active days per week','Median session','Answers per active day','Due reviews on time','Accuracy on reviews'];
+ el.innerHTML='<table><thead><tr><th></th><th>Last 4 weeks</th><th>4 before</th></tr></thead><tbody>'+names.map((n,i)=>'<tr><th>'+n+'</th><td>'+h.now[i]+'</td><td>'+h.before[i]+'</td></tr>').join('')+'</tbody></table>'}
 // Time estimates use my own recent answer times.
 let recentMs=[];
 DB.all('log').then(l=>{recentMs=(l||[]).slice(-200).map(r=>r.ms).filter(m=>m>0&&m<300000).concat(recentMs)});
 function minutesFor(n){const a=recentMs.slice(-200).sort((x,y)=>x-y),med=a.length?a[a.length>>1]:20000;return Math.max(1,Math.round(n*med/6e4))}
 // Home-screen icon badge with the number of due cards (opt-in; iOS also needs notification permission).
 function updateBadge(){if(!('setAppBadge' in navigator))return;const n=S.prefs.badge?dueIds().length:0;try{(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
-function grade(id,ok,ms,r,conf){ensureSnapshot();if(ms>0&&ms<300000)recentMs.push(ms);DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{},conf?{conf}:{}));if(conf==='sure')S.cal=S.cal.concat(ok?1:0).slice(-50);const c=S.cards[id]||{b:0,n:0,ok:0};
+function grade(id,ok,ms,r,conf){ensureSnapshot();const prev=S.cards[id],late=prev&&prev.due<=dn(today())?dn(today())-prev.due:undefined;if(ms>0&&ms<300000)recentMs.push(ms);DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{},conf?{conf}:{},late!==undefined?{late}:{}));if(conf==='sure')S.cal=S.cal.concat(ok?1:0).slice(-50);const c=S.cards[id]||{b:0,n:0,ok:0};
  // Leitner box: a miss resets; Hard keeps the box (at least 1), Good moves up one, Easy two
  c.b=!ok?0:r===2?Math.max(c.b,1):Math.min(c.b+(r===4?2:1),INT.length-1);c.due=dn(today())+INT[c.b];c.n++;if(!ok)c.miss=today();else if(isComeback(c))delete c.miss;if(ok)c.ok++;c.l=today();S.cards[id]=c;
  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;bump();if(S.daily&&S.daily.id===id&&S.daily.d===today())S.daily.done=true;save()}
@@ -338,6 +386,7 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
   <div class="row3"><button class="btn alt" data-act="quick">Quick 3</button>${main.act==='daily'?`<button class="btn alt" data-act="review" ${due?'':'disabled'}>Review · ${due}</button>`:`<button class="btn alt" data-act="daily">Daily again</button>`}<button class="btn alt" data-act="mix">Mixed · 10</button></div>
  </div></div></section>
  <div class="wrap">
+  ${hide?'':S.wager?`<p class="wager">Wager: ${Math.max(0,S.streak-S.wager.base)} of ${WAGER_DAYS} goal days <span class="wbar"><i style="width:${Math.max(0,S.streak-S.wager.base)/WAGER_DAYS*100}%"></i></span></p>`:`<button class="btn alt wagerbtn" data-act="wager">Commit to ${WAGER_DAYS} days in a row · +${WAGER_XP} XP</button>`}
   <div class="stats"><div class="stat"><b>${seen}/${Q.length}</b><span>seen</span></div><div class="stat"><b>${mast}</b><span>mastered</span></div><div class="stat"><b>${S.best}</b><span>best streak</span></div></div>
   ${S.bests.combo>=3||S.bests.typedMs?`<p class="note bestline">${[S.bests.combo>=3?'Best combo ×'+S.bests.combo:'',S.bests.typedMs?'fastest typed answer '+(S.bests.typedMs/1000).toFixed(1)+' s':''].filter(Boolean).join(' · ')}</p>`:''}
   ${S.cal.length>=10?`<p class="note bestline">When you say sure, you are right ${Math.round(S.cal.reduce((a,v)=>a+v,0)/S.cal.length*100)} % of the time (last ${S.cal.length}).</p>`:''}
@@ -359,6 +408,10 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
   <label class="sw"><input type="checkbox" id="pHaptics" ${S.prefs.haptics?'checked':''}> <span>Vibrate on answers (not available on iPhone)</span></label>
   <label class="sw"><input type="checkbox" id="pSound" ${S.prefs.sound?'checked':''}> <span>Sounds</span></label>
   <p>The icon number updates while the app is open or when you return to it. iPhone also needs notification permission; no notifications are sent.</p>
+  <h3 class="sub2">Achievements · ${ACH.filter(a=>S.ach[a[0]]).length} of ${ACH.length}</h3>
+  <ul class="achs">${ACH.map(a=>`<li class="${S.ach[a[0]]?'got':''}"><b>${S.ach[a[0]]?'★ ':''}${esc(a[1])}</b><span>${esc(a[2])}</span>${S.ach[a[0]]?`<small>${esc(S.ach[a[0]])}</small>`:''}</li>`).join('')}</ul>
+  <h3 class="sub2">Your habits</h3>
+  <div id="habits">Calculating…</div>
   <h3 class="sub2">Backup</h3>
   <p>Progress lives only on this device. Copy it to move it to another device or keep a backup.</p>
   <div class="row2"><button class="btn alt" data-act="copy">Copy progress</button><button class="btn alt" data-act="dl">Download file</button></div>
@@ -376,7 +429,7 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
  </section>`;
  document.body.classList.toggle('locked',sheetOpen);
  if(sheetOpen)app.querySelector('.sheet').scrollTop=sheetTop;
- fillStorage();updateBadge();
+ fillStorage();updateBadge();checkAch();if(sheetOpen)fillHabits();
 }
 const verLine=()=>'v'+APP.version+' · build '+APP.build+' · content '+String(MAN.version||'?').slice(0,7);
 const backupAge=()=>dn(today())-dn(S.lastBackup||S.since||today());
@@ -402,6 +455,8 @@ function parseBackup(text){let j;try{j=JSON.parse(text)}catch(e){return{err:'Tha
  if(!x.days||typeof x.days!=='object'||Array.isArray(x.days))return{err:'The history in the backup is invalid. Nothing was changed.'}
  if(!Number.isInteger(x.goal)||x.goal<1||x.goal>50||!Number.isInteger(x.freeze.have)||x.freeze.have<0||x.freeze.have>FREEZE_MAX||!Array.isArray(x.freeze.used))return{err:'The goal or streak data in the backup is invalid. Nothing was changed.'}
  if(![x.bests.combo,x.bests.typedMs].every(n=>Number.isFinite(n)&&n>=0))return{err:'The personal bests in the backup are invalid. Nothing was changed.'}
+ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ if(!obj(x.ach)||!Object.values(x.ach).every(v=>typeof v==='string')||!(x.wager===null||obj(x.wager)&&Number.isFinite(x.wager.base))||!obj(x.stat)||!obj(x.stat.dom)||!Array.isArray(x.stat.cleared)||!(x.added===null||obj(x.added)&&Array.isArray(x.added.ids)))return{err:'The achievement data in the backup is invalid. Nothing was changed.'}
  const log=Array.isArray(j.log)?j.log:[];
  if(!log.every(r=>r&&typeof r.id==='string'&&Number.isFinite(r.ts)&&(r.ok===0||r.ok===1)))return{err:'The review log in the backup is invalid. Nothing was changed.'}
  return{s:x,log}}
@@ -410,7 +465,7 @@ async function applyState(x,log,note){ // replace progress; the old state is kep
  x.rev=Math.max(S.rev||0,x.rev||0);S=x;save();
  if(DB.ok&&log){await DB.clear('log');for(const r of log)await DB.add('log',r)}}
 async function makeBackup(){const log=(await DB.all('log'))||[];return JSON.stringify({app:'lakehouse-daily',schemaVersion:SCHEMA,exportedAt:new Date().toISOString(),state:S,log})}
-function markBackup(){S.lastBackup=today();save()}
+function markBackup(){S.lastBackup=today();save();checkAch()}
 
 /* ---------- feel ---------- */
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -443,8 +498,8 @@ function start(kind,arg){let ids=[],boss=null;
  else if(kind==='list')ids=arg.slice();
  if(!ids.length){home();return}
  sheetOpen=false;document.body.classList.remove('locked');
- ses={ids,boss,i:0,ok:0,combo:0,max:0,xp:0,wrong:[],lv0:levelIndex(S.xp),best0:S.best,combo0:S.bests.combo,typed0:S.bests.typedMs};prep();quiz();scrollTo(0,0)}
-function prep(){const q=BY[ses.ids[ses.i]];cur={q,checked:false,ok:false,isNew:!card(q.id),comeback:isComeback(card(q.id)),note:card(q.id)?.note||'',t0:performance.now()};
+ ses={ids,boss,kind,i:0,ok:0,combo:0,max:0,xp:0,wrong:[],lv0:levelIndex(S.xp),best0:S.best,combo0:S.bests.combo,typed0:S.bests.typedMs};prep();quiz();scrollTo(0,0)}
+function prep(){const q=BY[ses.ids[ses.i]];cur={q,checked:false,ok:false,isNew:!card(q.id),comeback:isComeback(card(q.id)),miss:card(q.id)?.miss,wasDue:!!card(q.id)&&card(q.id).due<=dn(today()),note:card(q.id)?.note||'',t0:performance.now()};
  if(q.t==='mcq'){cur.perm=shuffle(q.o.map((_,i)=>i));cur.sel=null}
  if(q.t==='ord'){cur.pool=shuffle(q.it.map((_,i)=>i));cur.seq=[]}
  if(q.t==='mat'){cur.rights=shuffle(q.p.map((_,i)=>i));cur.pick=q.p.map(()=>'')}
@@ -494,10 +549,20 @@ function check(r,conf){const c=cur,q=c.q;if(c.checked||!ready()||(q.t==='recall'
  if(c.ok&&q.t==='out'&&ms>0&&(!S.bests.typedMs||ms<S.bests.typedMs))S.bests={...S.bests,typedMs:ms};
  if(ses.max>S.bests.combo)S.bests={...S.bests,combo:ses.max};
  buzz(c.ok?10:[20,40,20]);if(c.ok)chime([880]);
- ses.xp+=c.gain;S.xp+=c.gain;grade(q.id,c.ok,ms,r,conf);updateBadge();quiz();
+ ses.xp+=c.gain;S.xp+=c.gain;stat({dom:{...S.stat.dom,[domOf(q.tp)]:today()}});
+ if(q.t==='recall')stat({recall:true});
+ if(q.t==='out')stat({typedRun:c.ok?S.stat.typedRun+1:0,typedOk:S.stat.typedOk||c.ok});
+ if(c.ok&&c.comeback)stat({comebacks:S.stat.comebacks+1,quick:S.stat.quick||dn(today())-dn(c.miss)===1});
+ if(c.ok&&ses.boss===q.id)stat({boss:S.stat.boss+1});
+ if(S.added&&S.added.ids.includes(q.id)&&dn(today())-dn(S.added.d)<=1)stat({fresh:true});
+ grade(q.id,c.ok,ms,r,conf);
+ if(c.wasDue&&!dueIds().length&&!S.stat.cleared.includes(today()))stat({cleared:S.stat.cleared.concat(today()).slice(-10)});
+ save();checkAch();updateBadge();quiz();
  const a=app.querySelector('.act');a&&a.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function next(){ses.i++;if(ses.i<ses.ids.length){prep();quiz();scrollTo(0,0)}else done()}
 function done(){cur=null; // no question is active: Enter must reach the focused button
+ if(ses.kind==='daily'&&ses.ok===ses.ids.length&&ses.ids.length>=3){stat({perfect:true});save()}
+ checkAch();
  const n=ses.ids.length,L=level(S.xp),li=levelIndex(S.xp),up=li>ses.lv0,perfect=ses.ok===n&&n>=3;
  const bests=[];
  if(ses.max>ses.combo0&&ses.max>=3)bests.push('New best combo ×'+ses.max);
@@ -527,6 +592,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  if(a==='settings'){sheetOpen=true;home();app.querySelector('.sheet .x').focus();return}
  if(a==='close'){sheetOpen=false;home();app.querySelector('.gear').focus();return}
  if(a==='goal'){S.goal=+b.dataset.n;bump();save();home();return}
+ if(a==='wager'){settle();S.wager={base:curStreak()};save();home();return} // counts goal days from now on
  if(a==='lvok'){app.querySelector('.levelup')?.remove();return}
  if(a==='quick')start('quick');
  else if(a==='daily')start('daily');else if(a==='review')start('review');else if(a==='mix')start('mix');else if(a==='topic')start('topic',b.dataset.k);else if(a==='dom')start('dom',b.dataset.k);
