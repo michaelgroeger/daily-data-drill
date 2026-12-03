@@ -1,0 +1,108 @@
+{
+ "domain": "system-design",
+ "unit": "sd_cache",
+ "questions": [
+  {
+   "domain": "system-design",
+   "unit": "sd_cache",
+   "id": "sd11",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What is a \"thundering herd\" in the context of caching?",
+   "o": [
+    "Many clients ask for the same uncached item at about the same time, so all of them hit the backend",
+    "A cache node crashing and losing all its data on restart",
+    "A client sending the same request many times in a loop",
+    "Evicting the most frequently used items first"
+   ],
+   "x": "It can also happen when a server joins the fleet with an empty local cache. The backend receives a burst it never sees in normal operation, which is why caches need protection such as request coalescing or pre-warming.",
+   "source_url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies",
+   "source_title": "AWS Builders' Library: Caching challenges and strategies",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_cache",
+   "id": "sd12",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What should drive the choice of a cache entry's TTL?",
+   "o": [
+    "How tolerant clients are of stale data and how static the data is",
+    "The size of the cache in gigabytes",
+    "The number of application servers",
+    "Always the longest TTL the cache allows"
+   ],
+   "x": "A TTL is an absolute time-based expiration set when the object is loaded. Slowly changing data can be cached more aggressively; data whose staleness users notice needs a short TTL or explicit invalidation.",
+   "source_url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies",
+   "source_title": "AWS Builders' Library: Caching challenges and strategies",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_cache",
+   "id": "sd13",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match each Redis eviction policy to the keys it evicts.",
+   "p": [
+    [
+     "allkeys-lru",
+     "The least recently used keys, among all keys"
+    ],
+    [
+     "allkeys-lfu",
+     "The least frequently used keys, among all keys"
+    ],
+    [
+     "volatile-ttl",
+     "Keys that have an expiration, shortest remaining TTL first"
+    ],
+    [
+     "allkeys-random",
+     "Keys picked at random, among all keys"
+    ]
+   ],
+   "x": "The allkeys-* policies consider every key; the volatile-* policies only keys with an expiration, and behave like noeviction if there are none. Pick the policy that matches your access pattern; LRU suits recency-skewed workloads, LFU suits stable hot sets.",
+   "source_url": "https://redis.io/docs/latest/develop/reference/eviction/",
+   "source_title": "Redis docs: Key eviction",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_cache",
+   "id": "sd14",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What is an inline (read-through / write-through) cache?",
+   "o": [
+    "A cache whose management is embedded in the main data access API, so callers do not manage it",
+    "A cache stored in the same process as the application",
+    "A cache that only stores data after a client explicitly writes it",
+    "A cache that never expires entries"
+   ],
+   "x": "With an inline cache the cache management becomes an implementation detail of the data access API (for example DynamoDB Accelerator). A side cache is managed by the calling code. In-process is a separate choice: on-box caches are quick to implement but are not shared.",
+   "source_url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies",
+   "source_title": "AWS Builders' Library: Caching challenges and strategies",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_cache",
+   "id": "sd15",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "A cache makes reads faster. Why can it still hurt availability?",
+   "o": [
+    "It adds modal behaviour: once the system depends on it, a cold or flushed cache sends the backend traffic it was never sized for",
+    "Caches always return stale data",
+    "A cache makes writes slower by definition",
+    "Caches cannot be used with databases"
+   ],
+   "x": "The cache turns from a helpful addition into a necessary, critical part of the system. A shift in the hit-rate distribution, such as after a restart or flush, can overload the dependency behind it, so test and size the system for the uncached case.",
+   "source_url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies",
+   "source_title": "AWS Builders' Library: Caching challenges and strategies",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}

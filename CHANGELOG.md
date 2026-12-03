@@ -13,6 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- System design deck, part 1: 20 sourced questions on reliability patterns, SRE and observability, caching, and partitioning, hashing and quorums (AWS Builders' Library, Google SRE book, Redis and Cassandra docs, Fowler).
+
 ## [0.2.0] - 2026-12-03
 
 Second release: content sync, 87 audited Databricks questions, end-to-end tests and a fix that matters for fresh installs.

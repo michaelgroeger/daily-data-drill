@@ -1,0 +1,108 @@
+{
+ "domain": "system-design",
+ "unit": "sd_part",
+ "questions": [
+  {
+   "domain": "system-design",
+   "unit": "sd_part",
+   "id": "sd16",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "In a consistent-hashing ring with replication factor 3, how are the replicas for a key found?",
+   "o": [
+    "Hash the key to a token, then walk the ring clockwise until three distinct nodes are found",
+    "Compute key modulo the number of nodes",
+    "Ask a central lookup server which nodes hold the key",
+    "Pick three nodes at random for every read"
+   ],
+   "x": "Consistent hashing moves only a small fraction of keys when nodes join or leave, unlike modulo hashing, which remaps almost everything. Cassandra and Dynamo-style systems use it for data partitioning.",
+   "source_url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html",
+   "source_title": "Apache Cassandra docs: Dynamo",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_part",
+   "id": "sd17",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "With replication factor 3, how many replicas must respond for QUORUM?",
+   "o": [
+    "2",
+    "1",
+    "3",
+    "4"
+   ],
+   "x": "QUORUM is a majority of the replicas: n/2 + 1, rounded down, so 2 of 3. ONE needs a single replica and ALL would need all three, trading availability for consistency.",
+   "source_url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html",
+   "source_title": "Apache Cassandra docs: Dynamo (consistency levels)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_part",
+   "id": "sd18",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "In a Dynamo-style store with N replicas, which condition guarantees that a read sees the latest successful write?",
+   "o": [
+    "R + W > N, so every read quorum overlaps every write quorum",
+    "R + W = N",
+    "W < R",
+    "R = 1 and W = 1"
+   ],
+   "x": "If the read and write sets together exceed N, they must share at least one replica, which holds the latest value. With R + W = N or less, a read can miss the write entirely.",
+   "source_url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html",
+   "source_title": "Apache Cassandra docs: Dynamo (R + W > N)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_part",
+   "id": "sd19",
+   "format": "mat",
+   "difficulty": 2,
+   "q": "Match each Dynamo-style mechanism to its role.",
+   "p": [
+    [
+     "Virtual nodes",
+     "Several tokens per physical node, which makes incremental scale-out easier"
+    ],
+    [
+     "Read repair",
+     "Best-effort convergence of replicas in the read path"
+    ],
+    [
+     "Hinted handoff",
+     "Best-effort convergence of replicas in the write path"
+    ],
+    [
+     "Anti-entropy repair",
+     "Compares Merkle trees of replicas to guarantee eventual consistency"
+    ]
+   ],
+   "x": "Read repair and hinted handoff are only best-effort. To guarantee eventual consistency, replicas calculate hierarchical hash trees (Merkle trees) over their data and exchange the differences.",
+   "source_url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html",
+   "source_title": "Apache Cassandra docs: Dynamo",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_part",
+   "id": "sd20",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Replication factor 3. Writes use QUORUM and reads use ONE. Can a read return stale data?",
+   "o": [
+    "Yes: R + W = 1 + 2 = 3, which is not greater than N, so the read may hit the one replica that missed the write",
+    "No: a quorum write always updates every replica",
+    "No: reads at ONE always go to the coordinator's own copy",
+    "Yes, but only if two nodes fail"
+   ],
+   "x": "A QUORUM write only has to reach 2 of the 3 replicas. A read at ONE may pick the third, so reads are only guaranteed fresh when R + W > N, for example QUORUM reads and QUORUM writes (2 + 2 > 3).",
+   "source_url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html",
+   "source_title": "Apache Cassandra docs: Dynamo (R + W > N)",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}
