@@ -23,12 +23,13 @@ test('first visit online, then the app and its content work offline', async ({ p
   await expect(page.locator('.hero h1')).toBeVisible();
 });
 
-test('a backup made under the old name still restores, and other caches are left alone', async ({ page }) => {
-  await page.addInitScript(() => { caches.open('lakedrill-old-install'); });
+test('a backup made under the old name still restores, caches of other apps are left alone', async ({ page }) => {
+  await page.addInitScript(() => { caches.open('some-other-app'); caches.open('lakedrill-0.7.0-old'); });
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter(k => k.startsWith('datadrill-')).length)).toBe(1);
-  expect(await page.evaluate(async () => (await caches.keys()).includes('lakedrill-old-install'))).toBe(true);
+  expect(await page.evaluate(async () => (await caches.keys()).includes('some-other-app'))).toBe(true);
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).some(k => k.startsWith('lakedrill-')))).toBe(false);
   await page.locator('[data-act=settings]').click();
   await page.locator('#imp').fill(JSON.stringify({ app: 'lakehouse-daily', schemaVersion: 2, state: { cards: {}, xp: 123, streak: 0, best: 4, days: {} }, log: [] }));
   await page.locator('[data-act=imp]').click();

@@ -54,7 +54,7 @@ Add to these two lists whenever the owner gives new feedback. Record what they s
 - The link check does not notice JavaScript redirects.
 
 ### Never
-- Rename the storage names (`lakedrill.v1` in localStorage, IndexedDB `lakedrill`): saved progress would be lost.
+- Rename the storage names (`datadrill.v1` in localStorage, IndexedDB `datadrill`) without a migration: saved progress would be lost.
 - Commit anything from `files/` (reference books, ignored by git) or copy their text or figures.
 - Reuse or change a question id, or delete a question (retire it).
 - Lose the owner's progress: new state fields need defaults in `fresh()`, a merge in `upgrade()` and validation in `parseBackup()`.

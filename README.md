@@ -17,12 +17,7 @@ Other options: Netlify Drop (drag the folder onto app.netlify.com/drop) or Cloud
 
 ## Moving from the old address (Lakehouse Daily)
 
-The old address stopped working when the repository was renamed, but an installed copy still opens from its offline cache.
-
-1. In the **old** app, make a backup: Settings → Download file.
-2. Open https://michaelgroeger.github.io/daily-data-drill/ in Chrome (or Safari) and install it.
-3. Check your streak and XP. If they are missing (iPhone keeps each installed app separately), use Settings → Restore.
-4. Remove the old icon. **Do not tick "also delete data"** when Android asks: both apps share the same stored progress.
+The old address stopped working when the repository was renamed. Open https://michaelgroeger.github.io/daily-data-drill/ in Chrome (or Safari), install it and remove the old icon. Progress starts fresh; to keep it, first use *Settings → Download file* in the old app and *Restore* it in the new one (old backups are accepted).
 
 ## How it works
 

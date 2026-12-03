@@ -14,8 +14,9 @@ The version and build id are shown at the bottom of the home screen.
 ## [Unreleased]
 
 ### Changed
-- The app is now called **Daily Data Drill** and lives at https://michaelgroeger.github.io/daily-data-drill/ (the old address no longer works). Install it again from the new address; progress is stored per site, so Android browsers carry it over. Make a backup first.
-- The offline cache only removes its own old versions, not other caches on the same site.
+- The app is now called **Daily Data Drill** and lives at https://michaelgroeger.github.io/daily-data-drill/ (the old address no longer works). Install it again from the new address.
+- Storage was renamed with the app, so progress starts fresh. To keep it, make a backup in the old app and restore it in the new one.
+- The offline cache only removes this app's own old versions, not other caches on the same site.
 
 ### Changed
 - 64 questions reworded so they describe a situation and ask a full question, and define the symbols, tables and columns they use (for example the `T` in the generic-function question, and R, W and N in the quorum questions). Ids and correct answers are unchanged, so progress carries over.

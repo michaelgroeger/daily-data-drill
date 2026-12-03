@@ -3,7 +3,7 @@ import { test, expect, contentServer, drill, seenCount } from './helpers.mjs';
 
 test.use({ serviceWorkers: 'block', timezoneId: 'UTC' });
 
-const state = page => page.evaluate(() => { const s = JSON.parse(localStorage['lakedrill.v1']); return { cards: s.cards, xp: s.xp, streak: s.streak, best: s.best, last: s.last, days: s.days }; });
+const state = page => page.evaluate(() => { const s = JSON.parse(localStorage['datadrill.v1']); return { cards: s.cards, xp: s.xp, streak: s.streak, best: s.best, last: s.last, days: s.days }; });
 
 test('export, reset, import restores identical progress', async ({ page }) => {
   await contentServer().install(page);

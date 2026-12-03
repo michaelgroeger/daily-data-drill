@@ -170,9 +170,8 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.7.0',build:'1f26e42f'};//@stamp
-// Storage names keep the app's former name on purpose: renaming them would lose saved progress.
-const KEY='lakedrill.v1',INT=[0,1,2,4,8,16,32];
+const APP={version:'0.7.0',build:'729da475'};//@stamp
+const KEY='datadrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -184,14 +183,14 @@ const fromDn=n=>new Date(n*864e5).toISOString().slice(0,10);
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- progress storage ----------
-   Primary: IndexedDB ('lakedrill'): state (current), log (append-only review log), snap (daily snapshots + 'safety').
+   Primary: IndexedDB ('datadrill'): state (current), log (append-only review log), snap (daily snapshots + 'safety').
    Mirror: localStorage[KEY], written synchronously on every save. On load the copy with the higher `rev` wins,
    so a failure of either store cannot lose progress. Schema 1 = old localStorage-only shape (migrated on first load). */
 const SCHEMA=2,SNAPS=7,BACKUP_DAYS=14;
 const fresh=()=>({schemaVersion:SCHEMA,rev:0,since:today(),lastBackup:null,cards:{},xp:0,streak:0,best:0,last:null,days:{},daily:null,goal:5,freeze:{have:0,used:[]},prefs:{hideStreak:false,badge:false,vibrate:false,sound:false,conf:true},bests:{combo:0,typedMs:0},next:null,cal:[],ach:{},wager:null,stat:{typedRun:0,comebacks:0,boss:0,cleared:[],dom:{}},added:null});
 function upgrade(x){if(!x||typeof x!=='object'||!x.cards||typeof x.cards!=='object'||Array.isArray(x.cards))return null;const o=Object.assign(fresh(),x);o.freeze=Object.assign(fresh().freeze,x.freeze);o.prefs=Object.assign(fresh().prefs,x.prefs);o.bests=Object.assign(fresh().bests,x.bests);o.stat=Object.assign(fresh().stat,x.stat);delete o.v;o.schemaVersion=SCHEMA;o.rev=+o.rev||0;return o}
 const DB={db:null,ok:false,
- open(){return new Promise(res=>{try{const r=indexedDB.open('lakedrill',2);
+ open(){return new Promise(res=>{try{const r=indexedDB.open('datadrill',2);
   r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('state'))d.createObjectStore('state');if(!has('log'))d.createObjectStore('log',{autoIncrement:true});if(!has('snap'))d.createObjectStore('snap');if(!has('content'))d.createObjectStore('content')};
   r.onsuccess=()=>{DB.db=r.result;DB.ok=true;res(true)};r.onerror=r.onblocked=()=>res(false)}catch(e){res(false)}})},
  run(store,mode,fn){return new Promise(res=>{if(!DB.ok)return res(null);try{const t=DB.db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&'result' in r?r.result:true);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}})},
