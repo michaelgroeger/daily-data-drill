@@ -1,0 +1,95 @@
+{
+ "domain": "system-design",
+ "unit": "sd_plat",
+ "questions": [
+  {
+   "domain": "system-design",
+   "unit": "sd_plat",
+   "id": "sd36",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "In the stream-only approach Kreps describes, how do you reprocess after changing the processing code?",
+   "o": [
+    "Start a second job instance from the beginning of the retained log, write to a new output table, switch readers when it has caught up, then retire the old job",
+    "Stop the stream and run a separate batch system on the same data",
+    "Rewrite the old output table in place while the stream keeps running",
+    "Reprocessing is impossible without a batch layer"
+   ],
+   "x": "Keep the input log long enough (for example 30 days in Kafka), run the new version in parallel, swap when it catches up and delete the old output. Reverting is a matter of pointing the application back at the old table.",
+   "source_url": "https://www.oreilly.com/radar/questioning-the-lambda-architecture/",
+   "source_title": "Jay Kreps: Questioning the Lambda Architecture",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_plat",
+   "id": "sd37",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "Discord partitioned messages by channel plus a time bucket. What is a \"hot partition\"?",
+   "o": [
+    "One partition that receives a large share of concurrent reads, hurting latency across the whole cluster",
+    "A partition kept in memory on purpose",
+    "A partition that was recently repaired",
+    "A partition that stores only the newest messages"
+   ],
+   "x": "Lots of concurrent reads as users interact with a busy server hotspot a channel and bucket pair. Because a hot partition frequently affected latency across the database cluster, Discord needed protection upstream of the database.",
+   "source_url": "https://discord.com/blog/how-discord-stores-trillions-of-messages",
+   "source_title": "Discord: How Discord Stores Trillions of Messages",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_plat",
+   "id": "sd38",
+   "format": "ord",
+   "difficulty": 1,
+   "q": "Put Discord's message storage choices in the order they were adopted.",
+   "it": [
+    "MongoDB",
+    "Cassandra",
+    "ScyllaDB"
+   ],
+   "x": "Discord started on MongoDB, moved to Cassandra for scalability and fault tolerance, then to ScyllaDB, a Cassandra-compatible database with a shard-per-core architecture and no garbage collector, after JVM garbage collection pauses and hot partitions caused trouble.",
+   "source_url": "https://discord.com/blog/how-discord-stores-trillions-of-messages",
+   "source_title": "Discord: How Discord Stores Trillions of Messages",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_plat",
+   "id": "sd39",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "A Debezium connector captures a quiet Postgres database on a server that also hosts a busy database. WAL on the server grows without bound. What is the usual cause and fix?",
+   "o": [
+    "The connector sees no changes in its own database, so it does not acknowledge WAL positions; add a heartbeat that writes to a table so it can confirm its position",
+    "Debezium deletes WAL files itself, so the fix is to disable cleanup",
+    "The busy database must be moved to another server first",
+    "Postgres never retains WAL for logical replication"
+   ],
+   "x": "A replication slot keeps WAL until the consumer acknowledges its position (LSN). With little traffic in its own database the connector has nothing to acknowledge, so the shared WAL accumulates. A heartbeat statement lets it acknowledge LSNs and prevents unbounded WAL growth.",
+   "source_url": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html",
+   "source_title": "Debezium: PostgreSQL connector",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_plat",
+   "id": "sd40",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "What is the main feature of Discord's data services in front of the database?",
+   "o": [
+    "Request coalescing: simultaneous requests for the same row share one database query",
+    "Caching every query result for a day",
+    "Rewriting queries into SQL joins",
+    "Replacing the database with a queue"
+   ],
+   "x": "With Cassandra, high traffic to one partition meant unbounded concurrency and cascading latency. If many users request the same row at once, the first request starts a worker task and the others subscribe to it, so the database is queried once.",
+   "source_url": "https://discord.com/blog/how-discord-stores-trillions-of-messages",
+   "source_title": "Discord: How Discord Stores Trillions of Messages",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}

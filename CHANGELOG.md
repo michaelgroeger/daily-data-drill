@@ -13,6 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- System design deck, part 2: 20 sourced questions on consistency and consensus (Raft, Jepsen, CAP and PACELC), messaging and streaming (Kafka, transactional outbox), estimation and latency numbers, and data-platform design (Kreps, Discord, Debezium). Together with part 1 the deck has 40 questions in 8 units.
+
 ## [0.2.0] - 2026-12-03
 
 Second release: content sync, 87 audited Databricks questions, end-to-end tests and a fix that matters for fresh installs.

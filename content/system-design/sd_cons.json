@@ -1,0 +1,97 @@
+{
+ "domain": "system-design",
+ "unit": "sd_cons",
+ "questions": [
+  {
+   "domain": "system-design",
+   "unit": "sd_cons",
+   "id": "sd21",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "What does \"consistency\" mean in the CAP theorem?",
+   "o": [
+    "Linearizability: a very strong guarantee about the order of operations, unrelated to the C in ACID",
+    "That every row satisfies its integrity constraints, as in ACID",
+    "That replicas will converge eventually",
+    "That transactions are serializable"
+   ],
+   "x": "In the CAP proof, consistency means linearizability, and availability has a similarly narrow meaning. It has nothing to do with the C in ACID, so labelling a whole database \"CP\" or \"AP\" says very little about what it guarantees.",
+   "source_url": "https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html",
+   "source_title": "Martin Kleppmann: Please stop calling databases CP or AP",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_cons",
+   "id": "sd22",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "A Raft cluster has 5 servers. How many can fail while the cluster keeps making progress?",
+   "o": [
+    "2",
+    "1",
+    "3",
+    "4"
+   ],
+   "x": "Consensus algorithms make progress while any majority is available. With 5 servers the majority is 3, so 2 failures are tolerated; with more failures the cluster stops making progress, but it never returns an incorrect result.",
+   "source_url": "https://raft.github.io/",
+   "source_title": "The Raft Consensus Algorithm",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_cons",
+   "id": "sd23",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Put the Raft commit path for one client command in order.",
+   "it": [
+    "The client sends the command to the leader",
+    "The leader appends the command to its own log",
+    "The leader replicates the entry to followers with AppendEntries",
+    "Once a majority has stored the entry, the leader commits it and applies it to its state machine",
+    "The leader returns the result to the client"
+   ],
+   "x": "A log entry is committed once the leader that created it has replicated it on a majority of the servers. This also commits all preceding entries. Committed entries are durable and will eventually be executed by every available state machine.",
+   "source_url": "https://raft.github.io/raft.pdf",
+   "source_title": "Ongaro and Ousterhout: In Search of an Understandable Consensus Algorithm (Raft)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_cons",
+   "id": "sd24",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Which statement about serializability is correct?",
+   "o": [
+    "Transactions behave as if run in some serial order, but with no real-time guarantee: a read that starts after a write completes need not see it",
+    "A read that starts after a write completes always sees that write",
+    "It is the same as linearizability",
+    "It forbids write skew only if the database uses locks"
+   ],
+   "x": "Serializability does not impose real-time or even per-process constraints. For real-time guarantees you need strict serializability, which combines serializability with linearizability. Serializable implies repeatable read and snapshot isolation.",
+   "source_url": "https://jepsen.io/consistency/models/serializable",
+   "source_title": "Jepsen: Serializable",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_cons",
+   "id": "sd25",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "PACELC extends CAP. What does it say about a replicated system that is running normally, with no partition?",
+   "o": [
+    "It still trades off latency against consistency",
+    "It can have both full consistency and the lowest latency",
+    "It must give up availability",
+    "There is no trade-off until a partition happens"
+   ],
+   "x": "PACELC: if there is a partition (P), trade off availability and consistency (A and C); else (E), trade off latency and consistency (L and C). The latency/consistency trade-off only applies to systems that replicate data.",
+   "source_url": "https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf",
+   "source_title": "Daniel Abadi: Consistency tradeoffs in modern distributed database system design (PACELC)",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}

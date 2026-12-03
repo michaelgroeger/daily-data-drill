@@ -1,0 +1,110 @@
+{
+ "domain": "system-design",
+ "unit": "sd_est",
+ "questions": [
+  {
+   "domain": "system-design",
+   "unit": "sd_est",
+   "id": "sd31",
+   "format": "mcq",
+   "difficulty": 1,
+   "q": "In the common latency table, about how many times slower is an HDD seek (10 ms) than a main memory reference (100 ns)?",
+   "o": [
+    "About 100,000 times",
+    "About 100 times",
+    "About 1,000 times",
+    "About 10 times"
+   ],
+   "x": "10 ms is 10,000,000 ns and a memory reference is 100 ns, so the ratio is 100,000. The table models spinning disks; SSD random reads (about 150 microseconds) sit in between.",
+   "source_url": "https://github.com/donnemartin/system-design-primer",
+   "source_title": "System Design Primer: Latency numbers every programmer should know",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_est",
+   "id": "sd32",
+   "format": "mat",
+   "difficulty": 1,
+   "q": "Match each operation to its approximate latency.",
+   "p": [
+    [
+     "Main memory reference",
+     "About 100 ns"
+    ],
+    [
+     "Round trip within the same datacenter",
+     "About 500 microseconds"
+    ],
+    [
+     "HDD seek",
+     "About 10 ms"
+    ],
+    [
+     "Packet from California to the Netherlands and back",
+     "About 150 ms"
+    ]
+   ],
+   "x": "Each step is roughly one to two orders of magnitude: memory is nanoseconds, a datacenter round trip is sub-millisecond, a disk seek is milliseconds, and crossing an ocean costs a hundred milliseconds or more.",
+   "source_url": "https://github.com/donnemartin/system-design-primer",
+   "source_title": "System Design Primer: Latency numbers every programmer should know",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_est",
+   "id": "sd33",
+   "format": "ord",
+   "difficulty": 2,
+   "q": "Order these operations from fastest to slowest.",
+   "it": [
+    "L1 cache reference (0.5 ns)",
+    "Main memory reference (100 ns)",
+    "Random 4 KB read from SSD (150 microseconds)",
+    "Round trip within the same datacenter (500 microseconds)",
+    "HDD seek (10 ms)",
+    "Packet CA to Netherlands and back (150 ms)"
+   ],
+   "x": "Memorizing these magnitudes lets you sanity-check designs: a design that does a cross-datacenter call per item, or a disk seek per row, is slow by construction.",
+   "source_url": "https://github.com/donnemartin/system-design-primer",
+   "source_title": "System Design Primer: Latency numbers every programmer should know",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_est",
+   "id": "sd34",
+   "format": "mcq",
+   "difficulty": 2,
+   "q": "Your service is designed for 99.99 % availability and has hard dependencies on two independent services, each 99.99 %. What availability can the workload theoretically reach?",
+   "o": [
+    "About 99.97 %",
+    "About 99.99 %",
+    "About 99.999 %",
+    "About 99.9 %"
+   ],
+   "x": "With hard dependencies the availabilities multiply: 99.99 % x 99.99 % x 99.99 % is about 99.97 %. A dependency whose failure you can compensate for (a soft dependency) does not count against you.",
+   "source_url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html",
+   "source_title": "AWS Well-Architected Reliability Pillar: Availability",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "domain": "system-design",
+   "unit": "sd_est",
+   "id": "sd35",
+   "format": "mcq",
+   "difficulty": 3,
+   "q": "Two independent redundant components, each 99.9 % available, back each other up. What is the theoretical availability of the pair?",
+   "o": [
+    "99.9999 %",
+    "99.99 %",
+    "99.8 %",
+    "100 %"
+   ],
+   "x": "For redundant independent components the unavailabilities multiply: 100 % - (0.1 % x 0.1 %) = 99.9999 %. It is theoretical: shared failure causes, such as the same deployment or the same region, break the independence assumption.",
+   "source_url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html",
+   "source_title": "AWS Well-Architected Reliability Pillar: Availability",
+   "verified_at": "2026-12-03"
+  }
+ ]
+}
