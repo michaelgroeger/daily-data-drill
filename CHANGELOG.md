@@ -13,6 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Changed
+- Time series deck: 25 of 26 questions checked against primary sources and no longer `draft`. Corrections: the sensor-layout answer now matches the documented "long/medium" layout, the event-time question is now about event versus processing time, and two unsupported version claims were removed. `ts26` (seasonal baselines for alerting) stays `draft`.
+
 ### Added
 - Data management (DAMA) deck: 30 questions on the DMBOK framework and governance roles, data quality, metadata, architecture and modeling, and master data, security and lifecycle. Written for an engineering-manager view; marked `draft` until checked against DMBOK2.
 - Time series engineering deck: 26 questions on storing (partitioning, BRIN, layouts, retention, compression), processing (windows, late data, gap filling, as-of joins, time zones, idempotent ingestion) and analysing (moving averages, percentiles, counters, time-weighted averages, backtesting). Marked `draft` until each source is checked.

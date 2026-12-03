@@ -26,7 +26,7 @@
    "x": "Tumbling windows give exactly one bucket per event; sliding windows put an event into several buckets; session windows follow activity and so have no fixed length. Session windows keep state until the gap has passed, which makes them the most expensive.",
    "source_url": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html",
    "source_title": "Spark docs: Types of time windows",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts11",
@@ -42,7 +42,9 @@
     "Time zones change every day"
    ],
    "x": "Events arrive late: offline devices, retries and backfills deliver yesterday's events today. Make the job idempotent and let it rebuild a lookback window (for example the last three days) by overwriting those partitions or with MERGE, instead of only appending the newest day.",
-   "draft": true
+   "source_url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+   "source_title": "Apache Flink docs: Lateness",
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts12",
@@ -60,7 +62,7 @@
    "x": "Aggregating only the events can never produce a row for an empty hour. Generate the complete time spine with generate_series(start, stop, interval '1 hour'), LEFT JOIN the aggregated data to it and use COALESCE for the empty buckets.",
    "source_url": "https://www.postgresql.org/docs/current/functions-srf.html",
    "source_title": "PostgreSQL docs: Set returning functions (generate_series)",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts13",
@@ -76,10 +78,10 @@
     "round(ts, '15 minutes')",
     "extract(minute FROM ts) / 15"
    ],
-   "x": "date_trunc only cuts to named units such as hour or day. date_bin(stride, source, origin), available since PostgreSQL 14, bins to any interval aligned to the origin you pass.",
+   "x": "date_trunc only cuts to named units such as hour or day. date_bin(stride, source, origin) bins timestamps into any interval, aligned to the origin you pass.",
    "source_url": "https://www.postgresql.org/docs/current/functions-datetime.html",
    "source_title": "PostgreSQL docs: Date/time functions (date_bin)",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts14",
@@ -97,7 +99,7 @@
    "x": "merge_asof is a left join on the nearest key instead of an equal key. By default it searches backward (the last row whose key is less than or equal to the left key). Both frames must be sorted by the key; use by= to match within a symbol and tolerance= to refuse stale matches.",
    "source_url": "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html",
    "source_title": "pandas docs: merge_asof",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts15",
@@ -115,7 +117,7 @@
    "x": "resample groups rows into time buckets, like GROUP BY on a truncated timestamp. Going to a coarser frequency (downsampling) needs an aggregation; going to a finer one (upsampling) creates empty rows that you must fill or interpolate on purpose.",
    "source_url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.resample.html",
    "source_title": "pandas docs: DataFrame.resample",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts16",
@@ -133,7 +135,7 @@
    "x": "Truncating the UTC instant cuts the day at UTC midnight, which is 01:00 or 02:00 in Berlin. Convert to local time first, then truncate. Remember that local days are 23 or 25 hours long at the daylight saving switches, so never assume 24 hours per day.",
    "source_url": "https://www.postgresql.org/docs/current/functions-datetime.html",
    "source_title": "PostgreSQL docs: Date/time functions (AT TIME ZONE, date_trunc)",
-   "draft": true
+   "verified_at": "2026-12-03"
   },
   {
    "id": "ts17",
@@ -149,7 +151,9 @@
     "A larger batch size"
    ],
    "x": "At-least-once delivery cannot be turned into exactly-once by hoping. Give each point a natural key (series id and event timestamp, plus a sequence number if several points can share a timestamp) and write idempotently with MERGE or an upsert, so replays overwrite instead of adding rows.",
-   "draft": true
+   "source_url": "https://docs.databricks.com/aws/en/delta/merge",
+   "source_title": "Databricks docs: Upsert and deduplicate with MERGE",
+   "verified_at": "2026-12-03"
   }
  ]
 }
