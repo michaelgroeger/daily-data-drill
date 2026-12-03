@@ -13,6 +13,11 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- "Not sure" / "Sure" check buttons (can be switched off): sure and correct earns 3 bonus XP, sure and wrong highlights the explanation, and the home screen shows how often "sure" was right.
+- Comeback round: cards missed on an earlier day come first in the daily drill, reviews and Quick 3, with double XP when answered correctly.
+- "Why was it tempting?" note after a miss, offered (collapsed) the next time the card appears.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added

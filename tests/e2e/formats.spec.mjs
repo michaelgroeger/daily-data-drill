@@ -13,7 +13,7 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
 test('typed output: check needs text, spacing and smart quotes are forgiven, Enter checks', async ({ page }) => {
   await start(page, ['t1']);
   const input = page.locator('#ans');
-  await expect(page.locator('button[data-act=check]')).toBeDisabled();
+  await expect(page.locator('button[data-act=check]').last()).toBeDisabled();
   await input.fill('  [1,2]   a b ');
   await input.press('Enter');
   await expect(page.locator('.fb.ok strong')).toHaveText('Correct');
@@ -23,7 +23,7 @@ test('typed output: check needs text, spacing and smart quotes are forgiven, Ent
 test('typed output: a wrong answer shows the expected output; case matters', async ({ page }) => {
   await start(page, ['t1']);
   await page.locator('#ans').fill('[1, 2] A B');
-  await page.locator('button[data-act=check]').click();
+  await page.locator('button[data-act=check]').last().click();
   await expect(page.locator('.fb.bad pre')).toHaveText(Q.t1.a[0]);
   await expect(page.locator('.fb p').last()).toContainText(Q.t1.x);
   expect((await card(page, 't1')).b).toBe(0);

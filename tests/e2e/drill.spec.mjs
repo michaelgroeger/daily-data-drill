@@ -23,7 +23,7 @@ test('every format renders, grades wrong and right answers, shows explanation an
   for (let i = 0; i < 3; i++) {
     const q = await answer(page, false);
     await expect(page.locator('.fb.bad strong')).toHaveText('Not quite');
-    await expect(page.locator('.fb p')).toContainText(q.x);
+    await expect(page.locator('.fb p:not(.look)')).toContainText(q.x);
     const link = page.locator('.fb a');
     await expect(link).toHaveAttribute('href', q.source_url);
     await expect(link).toContainText(q.source_title);
@@ -45,7 +45,7 @@ test('check is disabled until an answer is complete', async ({ page }) => {
   await contentServer(['o1']).install(page);
   await page.goto('/');
   await page.locator('[data-act=daily]').first().click();
-  await expect(page.locator('button[data-act=check]')).toBeDisabled();
+  await expect(page.locator('button[data-act=check]').last()).toBeDisabled();
   await page.locator('button[data-act=pick]').first().click();
-  await expect(page.locator('button[data-act=check]')).toBeDisabled();
+  await expect(page.locator('button[data-act=check]').last()).toBeDisabled();
 });
