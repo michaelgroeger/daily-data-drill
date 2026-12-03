@@ -14,6 +14,11 @@ The version and build id are shown at the bottom of the home screen.
 ## [Unreleased]
 
 ### Added
+- Session feel: a pulse on correct answers and a small shake on misses, a combo meter that turns into a flame, optional vibration (not on iPhone) and sound (off by default).
+- The daily drill ends with a "boss" question of difficulty 3 (when one is due or new) with bonus XP.
+- Results screen: new personal bests, a "done for today" line, a teaser for tomorrow's question, "Keep the momentum: 3 more", confetti for a perfect run, and a level-up card.
+
+### Added
 - Daily goal (3, 5, 10 or 20 questions) with a filling goal tank, and streak freezes: one is earned every 7 streak days (at most 2) and covers a missed day automatically; covered days are blue in the calendar.
 - A single main button that offers the daily drill, then due reviews, then extra practice, with an estimated time from your own answer speed; a "Quick 3" mode.
 - Optional due-card badge on the app icon (updates while the app is open; iPhone needs notification permission, no notifications are sent).
