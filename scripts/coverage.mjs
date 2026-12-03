@@ -56,7 +56,7 @@ if (process.argv.includes('--md') || process.env.GITHUB_STEP_SUMMARY) {
     '| | Domain / unit | Qs | D1/D2/D3 | non-MCQ | sourced | oldest verified | to fix |',
     '|---|---|--:|---|--:|--:|---|---|',
     ...rows.map(r => `| ${mark(r)} | ${r.level === 'domain' ? '**' + r.name + '**' : '&nbsp;&nbsp;' + r.name} | ${r.s.n} | ${r.s.lv.join('/')} | ${pct(r.s.nonMcq, r.s.n)}% | ${pct(r.s.sourced, r.s.n)}% | ${r.s.oldest || '–'} | ${r.problems.join(', ')} |`),
-    '', `${red} red row(s). Version-specific questions with \`valid_for\`: ${qs.filter(q => q.valid_for).length}. Drafts: ${qs.filter(q => q.draft).length}.`,
+    '', `${red} red row(s). Version-specific questions with \`valid_for\`: ${qs.filter(q => q.valid_for).length}. Drafts: ${qs.filter(q => q.draft).length}. Formats: ${['mcq', 'ord', 'mat', 'out', 'recall'].map(k => `${k} ${qs.filter(q => q.format === k).length}`).join(', ')}.`,
   ].join('\n') + '\n';
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   if (process.argv.includes('--md')) console.log(md);
@@ -67,5 +67,9 @@ if (!process.argv.includes('--md')) {
     console.log(`${mark(r)} ${ind}${r.name.padEnd(r.level === 'domain' ? 30 : 28)} ${String(r.s.n).padStart(3)} qs  D${r.s.lv.join('/')}  nonMCQ ${String(pct(r.s.nonMcq, r.s.n)).padStart(3)}%  sourced ${String(pct(r.s.sourced, r.s.n)).padStart(3)}%  ${r.problems.join(', ')}`);
   }
   console.log(`\n${red} red row(s)`);
+}
+if (!process.argv.includes('--md')) {
+  const f = ['mcq', 'ord', 'mat', 'out', 'recall'].map(k => `${k} ${qs.filter(q => q.format === k).length}`);
+  console.log(`formats: ${f.join(', ')}`);
 }
 if (process.argv.includes('--strict') && red) process.exit(1);

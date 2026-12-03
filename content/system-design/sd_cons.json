@@ -92,6 +92,32 @@
    "source_url": "https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf",
    "source_title": "Daniel Abadi: Consistency tradeoffs in modern distributed database system design (PACELC)",
    "verified_at": "2026-12-03"
+  },
+  {
+   "id": "rec1",
+   "domain": "system-design",
+   "unit": "sd_cons",
+   "format": "recall",
+   "difficulty": 3,
+   "q": "Explain what PACELC adds to the CAP theorem.",
+   "answer": "CAP only describes what happens during a partition: trade availability against consistency. PACELC adds the normal case: else, without a partition, a replicated system still trades latency against consistency.",
+   "x": "A good answer names both halves and notes that the latency and consistency trade-off applies to systems that replicate data, which is the everyday case.",
+   "source_url": "https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf",
+   "source_title": "Daniel Abadi: Consistency tradeoffs in modern distributed database system design (PACELC)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "rec2",
+   "domain": "system-design",
+   "unit": "sd_cons",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "Explain why \"CP or AP\" says little about a database.",
+   "answer": "CAP uses very narrow definitions: consistency means linearizability (not the C in ACID) and availability is equally strict. Many databases meet neither definition, so the two labels do not describe their actual guarantees.",
+   "x": "Look for the point that consistency in CAP is linearizability. State the concrete guarantees instead: isolation level, replication mode and behaviour under failure.",
+   "source_url": "https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html",
+   "source_title": "Martin Kleppmann: Please stop calling databases CP or AP",
+   "verified_at": "2026-12-03"
   }
  ]
 }

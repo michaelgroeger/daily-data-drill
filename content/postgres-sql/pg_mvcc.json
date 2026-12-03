@@ -109,6 +109,19 @@
    "source_url": "https://www.postgresql.org/docs/current/storage-hot.html",
    "source_title": "PostgreSQL docs: Heap-only tuples (HOT)",
    "verified_at": "2026-12-03"
+  },
+  {
+   "id": "rec3",
+   "domain": "postgres-sql",
+   "unit": "pg_mvcc",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "Explain how MVCC lets readers and writers avoid blocking each other, and what it costs.",
+   "answer": "An update writes a new row version and keeps the old one, and each reader sees the version matching its snapshot. The cost is dead row versions that vacuum has to clean up, and bloat if long transactions hold back the cleanup.",
+   "x": "The core is snapshots over row versions. The cost side (dead tuples, vacuum, bloat) is what turns this into operational knowledge.",
+   "source_url": "https://www.postgresql.org/docs/current/mvcc-intro.html",
+   "source_title": "PostgreSQL docs: MVCC introduction",
+   "verified_at": "2026-12-03"
   }
  ]
 }

@@ -1,47 +1,386 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://michaelgroeger.github.io/lakehouse-daily/content/schema.json",
-  "title": "Lakehouse Daily content file (schema v2)",
+  "title": "Lakehouse Daily content file (schema v3: adds out and recall formats)",
   "type": "object",
-  "required": ["domain", "unit", "questions"],
+  "required": [
+    "domain",
+    "unit",
+    "questions"
+  ],
   "additionalProperties": false,
   "properties": {
-    "domain": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-    "unit": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-    "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } }
+    "domain": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/question"
+      }
+    }
   },
   "$defs": {
-    "text": { "type": "string", "minLength": 1 },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
     "question": {
       "type": "object",
-      "required": ["id", "domain", "unit", "format", "difficulty", "q", "x"],
+      "required": [
+        "id",
+        "domain",
+        "unit",
+        "format",
+        "difficulty",
+        "q",
+        "x"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z]+[0-9]+$", "description": "Stable forever, never reused. Progress is keyed on it." },
-        "domain": { "type": "string" },
-        "unit": { "type": "string" },
-        "format": { "enum": ["mcq", "ord", "mat"] },
-        "difficulty": { "enum": [1, 2, 3] },
-        "q": { "$ref": "#/$defs/text" },
-        "code": { "type": "string" },
-        "o": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "$ref": "#/$defs/text" }, "description": "mcq: first option is correct, shuffled on screen" },
-        "it": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/text" }, "description": "ord: items in the correct order" },
-        "p": { "type": "array", "minItems": 3, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/text" } }, "description": "mat: [left, right] pairs" },
-        "x": { "$ref": "#/$defs/text", "description": "Explanation" },
-        "source_url": { "type": "string", "format": "uri", "pattern": "^https://" },
-        "source_title": { "$ref": "#/$defs/text" },
-        "verified_at": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Date someone confirmed the fact on the source page" },
-        "valid_for": { "type": "string", "description": "e.g. postgresql>=18, python>=3.14" },
-        "changed_recently": { "type": "boolean", "description": "True when the fact changed in the last ~18 months" },
-        "draft": { "type": "boolean", "description": "Not yet sourced or verified. Counts as unfinished in coverage; a draft must not ship in v1.0" },
-        "retired": { "type": "boolean", "description": "Set instead of deleting a question" }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+[0-9]+$",
+          "description": "Stable forever, never reused. Progress is keyed on it."
+        },
+        "domain": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "mcq",
+            "ord",
+            "mat",
+            "out",
+            "recall"
+          ]
+        },
+        "difficulty": {
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "q": {
+          "$ref": "#/$defs/text"
+        },
+        "code": {
+          "type": "string"
+        },
+        "o": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "description": "mcq: first option is correct, shuffled on screen"
+        },
+        "it": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "description": "ord: items in the correct order"
+        },
+        "p": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "description": "mat: [left, right] pairs"
+        },
+        "x": {
+          "$ref": "#/$defs/text",
+          "description": "Explanation"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "source_title": {
+          "$ref": "#/$defs/text"
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Date someone confirmed the fact on the source page"
+        },
+        "valid_for": {
+          "type": "string",
+          "description": "e.g. postgresql>=18, python>=3.14"
+        },
+        "changed_recently": {
+          "type": "boolean",
+          "description": "True when the fact changed in the last ~18 months"
+        },
+        "draft": {
+          "type": "boolean",
+          "description": "Not yet sourced or verified. Counts as unfinished in coverage; a draft must not ship in v1.0"
+        },
+        "retired": {
+          "type": "boolean",
+          "description": "Set instead of deleting a question"
+        },
+        "a": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "description": "out: accepted typed answers, the first is shown on a miss"
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 40,
+          "description": "recall: model answer shown before self-grading"
+        }
       },
       "allOf": [
-        { "if": { "properties": { "format": { "const": "mcq" } } }, "then": { "required": ["o"], "not": { "anyOf": [{ "required": ["it"] }, { "required": ["p"] }] } } },
-        { "if": { "properties": { "format": { "const": "ord" } } }, "then": { "required": ["it"], "not": { "anyOf": [{ "required": ["o"] }, { "required": ["p"] }] } } },
-        { "if": { "properties": { "format": { "const": "mat" } } }, "then": { "required": ["p"], "not": { "anyOf": [{ "required": ["o"] }, { "required": ["it"] }] } } },
-        { "if": { "not": { "required": ["draft"] } }, "then": { "required": ["source_url", "source_title", "verified_at"] } },
-        { "if": { "required": ["draft"], "properties": { "draft": { "const": false } } }, "then": { "required": ["source_url", "source_title", "verified_at"] } }
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "mcq"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "o"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "it"
+                  ]
+                },
+                {
+                  "required": [
+                    "p"
+                  ]
+                },
+                {
+                  "required": [
+                    "a"
+                  ]
+                },
+                {
+                  "required": [
+                    "answer"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "ord"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "it"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "o"
+                  ]
+                },
+                {
+                  "required": [
+                    "p"
+                  ]
+                },
+                {
+                  "required": [
+                    "a"
+                  ]
+                },
+                {
+                  "required": [
+                    "answer"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "mat"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "p"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "o"
+                  ]
+                },
+                {
+                  "required": [
+                    "it"
+                  ]
+                },
+                {
+                  "required": [
+                    "a"
+                  ]
+                },
+                {
+                  "required": [
+                    "answer"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "out"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "a"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "o"
+                  ]
+                },
+                {
+                  "required": [
+                    "it"
+                  ]
+                },
+                {
+                  "required": [
+                    "p"
+                  ]
+                },
+                {
+                  "required": [
+                    "answer"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "recall"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "answer"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "o"
+                  ]
+                },
+                {
+                  "required": [
+                    "it"
+                  ]
+                },
+                {
+                  "required": [
+                    "p"
+                  ]
+                },
+                {
+                  "required": [
+                    "a"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "required": [
+                "draft"
+              ]
+            }
+          },
+          "then": {
+            "required": [
+              "source_url",
+              "source_title",
+              "verified_at"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "draft"
+            ],
+            "properties": {
+              "draft": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source_url",
+              "source_title",
+              "verified_at"
+            ]
+          }
+        }
       ]
     }
   }

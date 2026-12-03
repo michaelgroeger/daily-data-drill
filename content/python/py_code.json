@@ -315,6 +315,118 @@
    "source_url": "https://docs.python.org/3/library/collections.html",
    "source_title": "Python docs: collections",
    "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyo1",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "out",
+   "difficulty": 1,
+   "q": "Type exactly what this prints.",
+   "code": "xs = [1, 2, 3]\nys = xs\nys += [4]\nprint(xs)",
+   "a": [
+    "[1, 2, 3, 4]"
+   ],
+   "x": "ys = xs binds a second name to the same list, and += on a list extends it in place, so xs sees the change. ys = ys + [4] would have built a new list instead.",
+   "source_url": "https://docs.python.org/3/faq/programming.html",
+   "source_title": "Python docs: Programming FAQ",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyo2",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "out",
+   "difficulty": 2,
+   "q": "Type exactly what this prints.",
+   "code": "t = (1, 2)\nu = t\nu += (3,)\nprint(t, u)",
+   "a": [
+    "(1, 2) (1, 2, 3)"
+   ],
+   "x": "Tuples are immutable, so += builds a new tuple and rebinds u only; t keeps the old object. The same operator mutates a list but rebinds a tuple.",
+   "source_url": "https://docs.python.org/3/faq/programming.html",
+   "source_title": "Python docs: Programming FAQ",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyo3",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "out",
+   "difficulty": 2,
+   "q": "Type exactly what this prints.",
+   "code": "g = (c.upper() for c in \"abc\")\nprint(next(g), \"\".join(g))",
+   "a": [
+    "A BC"
+   ],
+   "x": "next consumes the first item of the generator, so join only receives the remaining two. A generator can be consumed once.",
+   "source_url": "https://docs.python.org/3/glossary.html",
+   "source_title": "Python docs: Glossary (generator, exhausted)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyo4",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "out",
+   "difficulty": 2,
+   "q": "Type exactly what this prints.",
+   "code": "d = {\"b\": 1, \"a\": 2}\nd[\"b\"] = 3\nprint(list(d))",
+   "a": [
+    "['b', 'a']"
+   ],
+   "x": "Dictionaries keep insertion order, and updating an existing key does not move it. Only deleting and re-adding a key puts it at the end.",
+   "source_url": "https://docs.python.org/3/builtins/stdtypes.html",
+   "source_title": "Python docs: Mapping types (dict)",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyo5",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "out",
+   "difficulty": 1,
+   "q": "Type exactly what this prints.",
+   "code": "print(7 // 2, -7 // 2, 7 % -2)",
+   "a": [
+    "3 -4 -1"
+   ],
+   "x": "Floor division rounds toward negative infinity, so -7 // 2 is -4, and the remainder takes the sign of the divisor.",
+   "source_url": "https://docs.python.org/3/reference/expressions.html",
+   "source_title": "Python reference: Binary arithmetic operations",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyo6",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "out",
+   "difficulty": 2,
+   "q": "Type exactly what this prints.",
+   "code": "print(sorted([\"b10\", \"b9\", \"a2\"]))",
+   "a": [
+    "['a2', 'b10', 'b9']"
+   ],
+   "x": "Strings sort character by character, so b10 comes before b9 because \"1\" is smaller than \"9\". Sort with a key that converts the number if you want numeric order.",
+   "source_url": "https://docs.python.org/3/howto/sorting.html",
+   "source_title": "Python docs: Sorting techniques",
+   "verified_at": "2026-12-03"
+  },
+  {
+   "id": "pyo7",
+   "domain": "python",
+   "unit": "py_code",
+   "format": "out",
+   "difficulty": 2,
+   "q": "Type exactly what this prints.",
+   "code": "from collections import Counter\nc = Counter(\"aab\") - Counter(\"abbb\")\nprint(dict(c))",
+   "a": [
+    "{'a': 1}"
+   ],
+   "x": "Subtracting counters keeps only positive counts: a is 2 - 1 = 1, while b would be 1 - 3 and is dropped.",
+   "source_url": "https://docs.python.org/3/library/collections.html",
+   "source_title": "Python docs: collections.Counter",
+   "verified_at": "2026-12-03"
   }
  ]
 }

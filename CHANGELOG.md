@@ -13,6 +13,14 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- Typed-answer questions (`out`): type what a Python snippet prints or a SQL query returns. Indentation, spacing around punctuation and phone "smart quotes" are forgiven; case is not. A miss shows the expected output. 12 questions, every answer produced by running the code.
+- Recall questions (`recall`): answer in your own words, reveal the model answer and rate yourself Again, Hard, Good or Easy; the rating sets when the card returns. 12 questions across all six subjects.
+- The review log records the self-rating, for later use by FSRS.
+
+### Changed
+- Content schema is now version 3. An app that has not updated yet ignores the new content until it has, instead of breaking on question types it does not know.
+
 ## [0.4.2] - 2026-12-03
 
 ### Changed

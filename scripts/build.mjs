@@ -26,7 +26,7 @@ export function build({ write = true } = {}) {
   }
   const units = fs.readFileSync(path.join(CONTENT, 'units.json'));
   const contentHash = sha(files.map(f => f.sha256).join('') + sha(units, 64), 12);
-  const manifest = JSON.stringify({ schema: 2, version: contentHash, units: 'units.json', files }, null, 1) + '\n';
+  const manifest = JSON.stringify({ schema: 3, version: contentHash, units: 'units.json', files }, null, 1) + '\n';
 
   // 2. + 3. app version and build id
   const version = readJSON(path.join(ROOT, 'package.json')).version;

@@ -166,6 +166,19 @@
    "source_url": "https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/",
    "source_title": "DAMA-DMBOK2 (2017), ch. 3 Data Governance, policies, standards and procedures",
    "verified_at": "2026-12-03"
+  },
+  {
+   "id": "rec6",
+   "domain": "data-management",
+   "unit": "dm_gov",
+   "format": "recall",
+   "difficulty": 2,
+   "q": "Explain to a new manager the difference between data governance and data management.",
+   "answer": "Governance holds the decision rights and oversight: who may decide about data, the policies, and checking they are followed. Management is the work of building and operating data and systems under that oversight.",
+   "x": "Strong answers add an example of each, such as approving a retention policy (governance) versus implementing the deletion job (management).",
+   "source_url": "https://dama.org/about-dama/what-is-data-management/",
+   "source_title": "DAMA International: What is data management?",
+   "verified_at": "2026-12-03"
   }
  ]
 }
