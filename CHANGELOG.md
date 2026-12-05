@@ -13,6 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Removed
+- The time estimate ("about X min") on the home screen. The number of due cards stays.
+
 ## [0.9.0] - 2026-12-03
 
 ### Added

@@ -101,7 +101,7 @@ test('the app badge shows due cards only after opting in', async ({ page }) => {
 test('the main button offers the daily drill, then reviews or extra practice', async ({ page }) => {
   await open(page, seven);
   await expect(page.locator('.btn.go')).toContainText('Start daily drill');
-  await expect(page.locator('.est')).toContainText('about');
+  await expect(page.locator('.est')).toHaveText(/^\d+ cards? due$/);
   await drill(page, true);
   await page.locator('[data-act=home]').click();
   await expect(page.locator('.btn.go')).toContainText('Practice');
