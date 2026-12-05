@@ -25,6 +25,7 @@ Daily Data Drill (formerly Lakehouse Daily) is the owner's personal, offline-fir
 - **Shaking, jumping or replaying animation** when answering.
 - **Vague questions** ("Best way to xyz?") and **undefined terms** (a `<T>` that is never explained).
 - Being told something is done or merged when it is not.
+- A **time estimate** for the daily drill: "I do not think it is necessary."
 
 Add to these two lists whenever the owner gives new feedback. Record what they said, not what you guess.
 

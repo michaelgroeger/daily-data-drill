@@ -175,7 +175,7 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.9.0',build:'83b94519'};//@stamp
+const APP={version:'0.9.0',build:'4a041194'};//@stamp
 const KEY='datadrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -363,13 +363,9 @@ function habits(log,now){const day=r=>dn(ymd(new Date(r.ts))),part=(from,to)=>{c
 async function fillHabits(){const el=document.getElementById('habits');if(!el)return;const log=(await DB.all('log'))||[];if(!el.isConnected)return;
  const h=habits(log,dn(today())),names=['Active days per week','Median session','Answers per active day','Due reviews on time','Accuracy on reviews'];
  el.innerHTML='<table><thead><tr><th></th><th>Last 4 weeks</th><th>4 before</th></tr></thead><tbody>'+names.map((n,i)=>'<tr><th>'+n+'</th><td>'+h.now[i]+'</td><td>'+h.before[i]+'</td></tr>').join('')+'</tbody></table>'}
-// Time estimates use my own recent answer times.
-let recentMs=[];
-DB.all('log').then(l=>{recentMs=(l||[]).slice(-200).map(r=>r.ms).filter(m=>m>0&&m<300000).concat(recentMs)});
-function minutesFor(n){const a=recentMs.slice(-200).sort((x,y)=>x-y),med=a.length?a[a.length>>1]:20000;return Math.max(1,Math.round(n*med/6e4))}
 // Home-screen icon badge with the number of due cards (opt-in; iOS also needs notification permission).
 function updateBadge(){if(!('setAppBadge' in navigator))return;const n=S.prefs.badge?dueIds().length:0;try{(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
-function grade(id,ok,ms,r,conf){ensureSnapshot();const prev=S.cards[id],late=prev&&prev.due<=dn(today())?dn(today())-prev.due:undefined;if(ms>0&&ms<300000)recentMs.push(ms);DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{},conf?{conf}:{},late!==undefined?{late}:{}));if(conf==='sure')S.cal=S.cal.concat(ok?1:0).slice(-50);const c=S.cards[id]||{b:0,n:0,ok:0};
+function grade(id,ok,ms,r,conf){ensureSnapshot();const prev=S.cards[id],late=prev&&prev.due<=dn(today())?dn(today())-prev.due:undefined;DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{},conf?{conf}:{},late!==undefined?{late}:{}));if(conf==='sure')S.cal=S.cal.concat(ok?1:0).slice(-50);const c=S.cards[id]||{b:0,n:0,ok:0};
  // Leitner box: a miss resets; Hard keeps the box (at least 1), Good moves up one, Easy two
  c.b=!ok?0:r===2?Math.max(c.b,1):Math.min(c.b+(r===4?2:1),INT.length-1);c.due=dn(today())+INT[c.b];c.n++;if(!ok)c.miss=today();else if(isComeback(c))delete c.miss;if(ok)c.ok++;c.l=today();S.cards[id]=c;
  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;bump();if(S.daily&&S.daily.id===id&&S.daily.d===today())S.daily.done=true;save()}
@@ -396,8 +392,8 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
   return`<details class="dom"><summary>${ring(dp,Math.round(dp)+'%')}<b>${esc(dname)}</b><small>${ds}/${dq.length} seen · ${dm} mastered</small></summary><div class="topics"><button class="btn alt" data-act="dom" data-k="${dk}">Practice ${esc(dname)} · 10</button>${Object.entries(TOP).filter(([k])=>domOf(k)===dk).map(([k,name])=>{const qs=Q.filter(q=>q.tp===k),m=qs.filter(q=>mastered(q.id)).length,sn=qs.filter(q=>card(q.id)).length;
   return`<button class="topic" data-act="topic" data-k="${esc(k)}"><b>${esc(name)}</b><small>${sn}/${qs.length} seen · ${m} mastered</small><span class="tm"><i style="width:${qs.length?m/qs.length*100:0}%"></i></span></button>`}).join('')}</div></details>`}).join('');
  // The one big button: today's drill first, then due reviews, then extra practice.
- const nDaily=Math.min(5,Q.length),nRev=Math.min(due,15);
- const main=!S.daily.done?{act:'daily',label:`Start daily drill · ${nDaily} questions`,n:nDaily}:due?{act:'review',label:`Review ${nRev} due`,n:nRev}:{act:'mix',label:'Practice 10 mixed',n:Math.min(10,Q.length)};
+ const nDaily=Math.min(5,Q.length);
+ const main=!S.daily.done?{act:'daily',label:`Start daily drill · ${nDaily} questions`}:due?{act:'review',label:`Review ${Math.min(due,15)} due`}:{act:'mix',label:'Practice 10 mixed'};
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  const sheetTop=app.querySelector('.sheet')?.scrollTop||0;
  app.innerHTML=`
@@ -413,7 +409,7 @@ function home(){ses=null;cur=null;adoptPending(false);if(settle())save();
   <span class="chip${S.daily.done?' ok':''}">${S.daily.done?'Done today ✓':"Today's question"}</span> <span class="chip">${esc(TOP[d.tp])}</span>
   <div class="q">${inline(d.q,d)}</div>
   <button class="btn go" data-act="${main.act}">${main.label}</button>
-  <p class="est">${due} card${due===1?'':'s'} due · about ${minutesFor(main.n)} min</p>
+  <p class="est">${due} card${due===1?'':'s'} due</p>
   <div class="row3"><button class="btn alt" data-act="quick">Quick 3</button>${main.act==='daily'?`<button class="btn alt" data-act="review" ${due?'':'disabled'}>Review · ${due}</button>`:`<button class="btn alt" data-act="daily">Daily again</button>`}<button class="btn alt" data-act="mix">Mixed · 10</button></div>
  </div></div></section>
  <div class="wrap">
