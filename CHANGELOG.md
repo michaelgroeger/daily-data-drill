@@ -13,6 +13,9 @@ The version and build id are shown at the bottom of the home screen.
 
 ## [Unreleased]
 
+### Added
+- A "Read first" link to the question's source on the question card, so you can study the source before you answer. An answer given after opening it counts as open book: a correct one keeps the card where it is instead of moving it up, the "How sure are you?" question is skipped, and the review log marks it (`peek`).
+
 ### Removed
 - The time estimate ("about X min") on the home screen. The number of due cards stays.
 
