@@ -137,6 +137,7 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 .fb strong{font-size:18px}.fb.ok strong{color:var(--ok)}.fb.bad strong{color:var(--bad)}
 .fb p{margin:6px 0 8px;font-size:15px}
 .fb a{color:inherit;font-weight:600;font-size:14px}
+.read{margin:8px 0 0;font-size:14px}.read a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;overflow-wrap:anywhere}.read small{display:block;color:var(--mut)}
 .fb ol{margin:6px 0 8px;padding-left:22px;font-size:15px}
 .done{text-align:center;padding:40px 0 20px}
 .done .big{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
@@ -175,7 +176,7 @@ textarea.ans{min-height:76px;resize:vertical}textarea.ans.prose{font:16px/1.5 sy
 (async()=>{
 const app0=document.getElementById('app');
 let Q=[],TOP={},DOM=[],UNIT_DOM={},MAN={},BY={};
-const APP={version:'0.9.0',build:'4a041194'};//@stamp
+const APP={version:'0.9.0',build:'2894a51b'};//@stamp
 const KEY='datadrill.v1',INT=[0,1,2,4,8,16,32];
 const LV=[[0,'Landing zone'],[100,'Bronze'],[300,'Silver'],[650,'Gold'],[1100,'Serving layer'],[1800,'Platform engineer'],[2800,'Lakehouse architect'],[4200,'Principal']];
 const app=document.getElementById('app');
@@ -365,9 +366,10 @@ async function fillHabits(){const el=document.getElementById('habits');if(!el)re
  el.innerHTML='<table><thead><tr><th></th><th>Last 4 weeks</th><th>4 before</th></tr></thead><tbody>'+names.map((n,i)=>'<tr><th>'+n+'</th><td>'+h.now[i]+'</td><td>'+h.before[i]+'</td></tr>').join('')+'</tbody></table>'}
 // Home-screen icon badge with the number of due cards (opt-in; iOS also needs notification permission).
 function updateBadge(){if(!('setAppBadge' in navigator))return;const n=S.prefs.badge?dueIds().length:0;try{(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
-function grade(id,ok,ms,r,conf){ensureSnapshot();const prev=S.cards[id],late=prev&&prev.due<=dn(today())?dn(today())-prev.due:undefined;DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{},conf?{conf}:{},late!==undefined?{late}:{}));if(conf==='sure')S.cal=S.cal.concat(ok?1:0).slice(-50);const c=S.cards[id]||{b:0,n:0,ok:0};
- // Leitner box: a miss resets; Hard keeps the box (at least 1), Good moves up one, Easy two
- c.b=!ok?0:r===2?Math.max(c.b,1):Math.min(c.b+(r===4?2:1),INT.length-1);c.due=dn(today())+INT[c.b];c.n++;if(!ok)c.miss=today();else if(isComeback(c))delete c.miss;if(ok)c.ok++;c.l=today();S.cards[id]=c;
+function grade(id,ok,ms,r,conf,peek){ensureSnapshot();const prev=S.cards[id],late=prev&&prev.due<=dn(today())?dn(today())-prev.due:undefined;DB.add('log',Object.assign({id,ts:Date.now(),ok:ok?1:0,ms:ms||0},r?{r}:{},conf?{conf}:{},peek?{peek:1}:{},late!==undefined?{late}:{}));if(conf==='sure')S.cal=S.cal.concat(ok?1:0).slice(-50);const c=S.cards[id]||{b:0,n:0,ok:0};
+ // Leitner box: a miss resets; Hard keeps the box (at least 1), Good moves up one, Easy two.
+ // An answer given after reading the source first is open book, not recall: it counts like Hard.
+ c.b=!ok?0:r===2||peek?Math.max(c.b,1):Math.min(c.b+(r===4?2:1),INT.length-1);c.due=dn(today())+INT[c.b];c.n++;if(!ok)c.miss=today();else if(isComeback(c))delete c.miss;if(ok)c.ok++;c.l=today();S.cards[id]=c;
  const d=S.days[today()]||{a:0,c:0};d.a++;if(ok)d.c++;S.days[today()]=d;bump();if(S.daily&&S.daily.id===id&&S.daily.d===today())S.daily.done=true;save()}
 // A comeback is a card missed on an earlier day and not yet answered correctly since.
 function isComeback(c){return!!(c&&c.miss&&c.miss<today())}
@@ -548,7 +550,7 @@ function quiz(){const c=cur,q=c.q,n=ses.ids.length;
  if(q.t==='recall')body=`<textarea id="ans" class="ans prose" data-act="text" aria-label="Your answer" ${c.revealed?'disabled':''} placeholder="Answer in your own words, then reveal">${esc(c.text)}</textarea>${c.revealed?`<div class="model"><b>Model answer</b>${md(q.answer,q)}</div>`:''}`;
  let act;
  if(!c.checked&&q.t==='recall')act=c.revealed?`<p class="how">How well did you know it?</p><div class="rate">${[['Again',1],['Hard',2],['Good',3],['Easy',4]].map(([t,r])=>`<button class="btn alt" data-act="rate" data-r="${r}">${t}</button>`).join('')}</div>`:`<button class="btn" data-act="reveal">Show answer</button>`;
- else if(!c.checked)act=S.prefs.conf?`<p class="how">Check your answer. How sure are you?</p><div class="row2 conf"><button class="btn alt" data-act="check" data-conf="unsure" ${ready()?'':'disabled'}>Not sure</button><button class="btn" data-act="check" data-conf="sure" ${ready()?'':'disabled'}>Sure</button></div>`:`<button class="btn" data-act="check" ${ready()?'':'disabled'}>Check</button>`;
+ else if(!c.checked)act=S.prefs.conf&&!c.peek?`<p class="how">Check your answer. How sure are you?</p><div class="row2 conf"><button class="btn alt" data-act="check" data-conf="unsure" ${ready()?'':'disabled'}>Not sure</button><button class="btn" data-act="check" data-conf="sure" ${ready()?'':'disabled'}>Sure</button></div>`:`<button class="btn" data-act="check" ${ready()?'':'disabled'}>Check</button>`;
  else{const extra=q.t==='ord'&&!c.ok?`<ol>${q.it.map(s=>`<li>${inline(s,q)}</li>`).join('')}</ol>`:q.t==='out'&&!c.ok?`<p>Expected:</p><pre><code>${esc(q.a[0])}</code></pre>`:'';
   act=`<div class="fb ${c.ok?'ok':'bad'}${!c.ok&&c.conf==='sure'?' surewrong':''} pop">${!c.ok&&c.conf==='sure'?'<p class="look">You were sure about this one, so it is worth a second look.</p>':''}<strong>${q.t==='recall'?(c.ok?'Noted':'It comes back'):c.ok?'Correct':'Not quite'}</strong> <span class="dots xp">+${c.gain} XP</span>${extra}${md(q.x,q)}<a href="${esc(deeper(q))}" target="_blank" rel="noopener">${q.st?esc(q.st):'Go deeper'} ↗</a></div>
   ${c.ok?'':`<label class="why">Why was it tempting? <small>optional, shown to you next time</small><input type="text" id="note" maxlength="200" autocomplete="off" value="${esc(card(q.id)?.note||'')}"></label>`}
@@ -558,11 +560,12 @@ function quiz(){const c=cur,q=c.q,n=ses.ids.length;
    <div class="bar" aria-label="Progress ${ses.i+1} of ${n}"><i style="width:${(ses.i+(c.checked?1:0))/n*100}%"></i></div><span class="combo${ses.combo>=8?' f3':ses.combo>=5?' f2':ses.combo>=3?' f1':''}">${ses.combo>1?(ses.combo>=3?'🔥':'')+'×'+ses.combo:''}</span></div>
   <article class="qc${ses.boss===q.id?' boss':''}${c.checked?(c.ok?' good':' miss'):''}${c.drawn?'':' enter'}">${ses.boss===q.id?'<span class="chip bosschip">Boss question · bonus XP</span> ':''}<span class="chip">${esc(TOP[q.tp])}</span> <span class="chip">${c.isNew?'New':'Review'}</span>${c.comeback?' <span class="chip back">Comeback · double XP</span>':''}<span class="dots">${lvDots(q.lv||1)} · ${ses.i+1}/${n}</span>
    ${c.note&&!c.checked?`<details class="mynote"><summary>You left a note on this one</summary><p>${esc(c.note)}</p></details>`:''}
-   <h3>${inline(q.q,q)}</h3>${q.code?codeBlock(q.code,q):''}${body}</article>
+   <h3>${inline(q.q,q)}</h3>${q.code?codeBlock(q.code,q):''}${q.s&&!c.checked?`<p class="read"><a href="${esc(q.s)}" target="_blank" rel="noopener" data-act="peek">📖 Read first: ${q.st?esc(q.st):'the source'} ↗</a>${c.peek?'<small>Open book: a correct answer keeps this card where it is.</small>':''}</p>`:''}${body}</article>
   <div class="act${c.checked?' fbk':''}">${act}</div></div>`;
  c.drawn=true;
 }
 function check(r,conf){const c=cur,q=c.q;if(c.checked||!ready()||(q.t==='recall'&&!(c.revealed&&r)))return;
+ if(c.peek)conf=undefined; // open book: confidence is not measured
  if(q.t==='mcq')c.ok=c.perm[c.sel]===0;
  if(q.t==='ord')c.ok=c.seq.every((oi,j)=>oi===j);
  if(q.t==='mat')c.ok=c.pick.every((v,i)=>+v===i);
@@ -584,7 +587,7 @@ function check(r,conf){const c=cur,q=c.q;if(c.checked||!ready()||(q.t==='recall'
  if(c.ok&&c.comeback)stat({comebacks:S.stat.comebacks+1,quick:S.stat.quick||dn(today())-dn(c.miss)===1});
  if(c.ok&&ses.boss===q.id)stat({boss:S.stat.boss+1});
  if(S.added&&S.added.ids.includes(q.id)&&dn(today())-dn(S.added.d)<=1)stat({fresh:true});
- grade(q.id,c.ok,ms,r,conf);
+ grade(q.id,c.ok,ms,r,conf,c.peek);
  if(c.wasDue&&!dueIds().length&&!S.stat.cleared.includes(today()))stat({cleared:S.stat.cleared.concat(today()).slice(-10)});
  save();checkAch();updateBadge();quiz();
  const a=app.querySelector('.act');a&&a.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
@@ -632,6 +635,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  else if(a==='unpick'){cur.seq.splice(+b.dataset.j,1);quiz()}
  else if(a==='check')check(undefined,b.dataset.conf);else if(a==='next')next();
  else if(a==='reveal'){cur.revealed=true;quiz()}
+ else if(a==='peek'){if(cur&&!cur.peek){cur.peek=true;setTimeout(quiz)}} // the link still opens; re-render after it
  else if(a==='rate')check(+b.dataset.r);
  else if(a==='upd'){if(!navigator.serviceWorker){msg('Updates are not supported in this browser.');return}msg('Checking…');syncContent(true).then(r=>{if(r==='updated')msg('Questions updated.');else if(r==='needs-app-update')msg('New questions need a newer app version; reload to update the app.')});navigator.serviceWorker.getRegistration().then(r=>r?r.update().then(()=>setTimeout(()=>{if(!document.getElementById('upd'))msg('You are on the latest version: '+verLine())},2500)):msg('Not installed as an app yet; reload the page.')).catch(()=>msg('Could not check right now. Are you online?'))}
  else if(a==='copy'){makeBackup().then(t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{markBackup();msg('Copied. Paste it somewhere safe.');fillStorage()},()=>{const ta=document.getElementById('imp');ta.value=t;ta.select();msg('Copy blocked here; the backup is selected in the box above.')})})}

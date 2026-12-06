@@ -19,6 +19,7 @@ Daily Data Drill (formerly Lakehouse Daily) is the owner's personal, offline-fir
 - Engagement features that make them want to practise, built on how learning works.
 - Plain reports: what changed for them, what was and was not tested.
 - Care with cost: they work on a usage budget.
+- Being able to open a question's source before answering, to study it first and then answer based on it (#63).
 
 ## What the owner dislikes
 
